@@ -1,0 +1,2858 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>小四普通話：四聲與半三聲・互動音頻教材</title>
+  <style>
+    /* ==========================================================================
+       設計系統與色彩變數（零外部依賴，明亮溫暖的小四課堂風格）
+       ========================================================================== */
+    :root {
+      --bg-page: #faf7f0;
+      --bg-card: #ffffff;
+      --bg-soft: #f4efe4;
+      --border-soft: #e7dfd0;
+      --text-main: #1e293b;
+      --text-sub: #526071;
+      --text-muted: #7b8794;
+
+      /* 聲調專屬代表色 */
+      --t1-color: #0284c7;      /* 第一聲 55：天藍 */
+      --t1-bg: #e0f2fe;
+      --t2-color: #059669;      /* 第二聲 35：翠綠 */
+      --t2-bg: #d1fae5;
+      --t3-color: #ea580c;      /* 全三聲 214：暖橘 */
+      --t3-bg: #ffedd5;
+      --t3h-color: #e11d48;     /* 半三聲 211：珊瑚紅 */
+      --t3h-bg: #ffe4e6;
+      --t4-color: #7c3aed;      /* 第四聲 51：靛紫 */
+      --t4-bg: #ede9fe;
+
+      --accent-primary: #0284c7;
+      --accent-warm: #ea580c;
+      --accent-ok: #16a34a;
+      --accent-warn: #d97706;
+
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+      --shadow-card: 0 8px 24px rgba(100, 82, 52, 0.07);
+      --shadow-btn: 0 4px 12px rgba(15, 23, 42, 0.08);
+
+      --font-ui: -apple-system, BlinkMacSystemFont, "PingFang HK", "Microsoft JhengHei", sans-serif;
+      --font-kai: "標楷體-港澳", "BiauKai", "DFKai-SB", "PingFang HK", "Microsoft JhengHei", sans-serif;
+      --font-pinyin: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: radial-gradient(circle at top right, #fff5e1 0%, var(--bg-page) 48%, #f3f8fc 100%);
+      color: var(--text-main);
+      font-family: var(--font-ui);
+      min-height: 100vh;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    button, select {
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .app-shell {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 16px 16px 40px;
+    }
+
+    /* ==========================================================================
+       頂部標題與三大分頁導覽
+       ========================================================================== */
+    .top-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #0284c7, #38bdf8);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      box-shadow: 0 6px 14px rgba(2, 132, 199, 0.25);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 1.3rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      color: var(--text-main);
+    }
+
+    .brand-sub {
+      font-size: 0.85rem;
+      color: var(--text-sub);
+      font-weight: 600;
+    }
+
+    .tab-nav {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background: var(--bg-card);
+      padding: 6px;
+      border-radius: 18px;
+      border: 1.5px solid var(--border-soft);
+      box-shadow: var(--shadow-card);
+      margin-bottom: 14px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-sub);
+      font-size: 1rem;
+      font-weight: 700;
+      padding: 12px 10px;
+      border-radius: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+      min-height: 50px;
+    }
+
+    .tab-btn:hover {
+      background: var(--bg-soft);
+      color: var(--text-main);
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, #0284c7, #0ea5e9);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.28);
+    }
+
+    .tab-btn .tab-emoji {
+      font-size: 1.25rem;
+    }
+
+    /* ==========================================================================
+       全域音頻設定列（語音選單、語速、跟讀停頓開關）
+       ========================================================================== */
+    .audio-bar {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px 18px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 16px;
+    }
+
+    .control-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .control-label {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-sub);
+      white-space: nowrap;
+    }
+
+    .voice-select {
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 0.9rem;
+      background: #f8fafc;
+      color: var(--text-main);
+      max-width: 240px;
+      min-height: 40px;
+      font-weight: 600;
+    }
+
+    .speed-group {
+      display: inline-flex;
+      background: var(--bg-soft);
+      border-radius: 11px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .speed-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-sub);
+      font-size: 0.86rem;
+      font-weight: 700;
+      padding: 7px 11px;
+      border-radius: 8px;
+      min-height: 36px;
+      transition: all 0.15s ease;
+    }
+
+    .speed-btn.active {
+      background: #ffffff;
+      color: var(--accent-primary);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    }
+
+    /* 跟讀停頓開關 */
+    .toggle-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      user-select: none;
+      padding: 4px 6px;
+      border-radius: 10px;
+    }
+
+    .toggle-input {
+      display: none;
+    }
+
+    .toggle-track {
+      width: 46px;
+      height: 26px;
+      border-radius: 999px;
+      background: #cbd5e1;
+      position: relative;
+      transition: background 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .toggle-track::after {
+      content: "";
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #fff;
+      top: 3px;
+      left: 3px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+      transition: transform 0.2s ease;
+    }
+
+    .toggle-input:checked + .toggle-track {
+      background: var(--accent-ok);
+    }
+
+    .toggle-input:checked + .toggle-track::after {
+      transform: translateX(20px);
+    }
+
+    .voice-alert {
+      width: 100%;
+      background: #fffbeb;
+      border: 1.5px solid #fcd34d;
+      color: #92400e;
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      display: none;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .voice-alert.show {
+      display: flex;
+    }
+
+    /* ==========================================================================
+       分頁內容容器
+       ========================================================================== */
+    .tab-panel {
+      display: none;
+      animation: fadeSlide 0.22s ease;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 16px;
+    }
+
+    /* ==========================================================================
+       動態五度聲調 SVG 容器
+       ========================================================================== */
+    .svg-box {
+      background: #fdfbf7;
+      border: 1.5px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 10px 12px 6px;
+      position: relative;
+      width: 100%;
+    }
+
+    .svg-caption {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+
+    .tone-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 800;
+    }
+
+    .badge-t1 { background: var(--t1-bg); color: var(--t1-color); }
+    .badge-t2 { background: var(--t2-bg); color: var(--t2-color); }
+    .badge-t3 { background: var(--t3-bg); color: var(--t3-color); }
+    .badge-t3h { background: var(--t3h-bg); color: var(--t3h-color); }
+    .badge-t4 { background: var(--t4-bg); color: var(--t4-color); }
+    .badge-neutral { background: #e2e8f0; color: #334155; }
+
+    .tone-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      max-height: 195px;
+    }
+
+    /* ==========================================================================
+       分頁一：音頻課堂（大型有聲書播放器）
+       ========================================================================== */
+    .stage-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 18px;
+      align-items: stretch;
+      margin-bottom: 16px;
+    }
+
+    .focus-board {
+      background: linear-gradient(145deg, #ffffff 0%, #f8fbff 100%);
+      border: 2px solid #dbeafe;
+      border-radius: var(--radius-md);
+      padding: 18px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      min-height: 225px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .focus-track-tag {
+      position: absolute;
+      top: 12px;
+      left: 14px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--accent-primary);
+      background: #e0f2fe;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .focus-pinyin {
+      font-family: var(--font-pinyin);
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: var(--accent-primary);
+      letter-spacing: 0.04em;
+      margin-top: 22px;
+      min-height: 36px;
+    }
+
+    .focus-word {
+      font-family: var(--font-kai);
+      font-size: clamp(2.4rem, 5.5vw, 3.8rem);
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.25;
+      margin: 4px 0 8px;
+      letter-spacing: 0.06em;
+    }
+
+    .focus-word.poem-mode {
+      font-size: clamp(1.55rem, 3.6vw, 2.25rem);
+      line-height: 1.45;
+    }
+
+    .hl-t3h {
+      color: var(--t3h-color);
+      text-decoration: underline;
+      text-decoration-thickness: 3px;
+      text-underline-offset: 6px;
+    }
+
+    .hl-t3 {
+      color: var(--t3-color);
+      text-decoration: underline;
+      text-decoration-thickness: 3px;
+      text-underline-offset: 6px;
+    }
+
+    .hl-t2 {
+      color: var(--t2-color);
+      text-decoration: underline;
+      text-decoration-thickness: 3px;
+      text-underline-offset: 6px;
+    }
+
+    .hl-t1 { color: var(--t1-color); }
+    .hl-t4 { color: var(--t4-color); }
+
+    .focus-cue {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text-sub);
+      min-height: 26px;
+      max-width: 95%;
+    }
+
+    /* 「換你讀！」倒數提示條 */
+    .repeat-banner {
+      margin-top: 10px;
+      width: 100%;
+      max-width: 320px;
+      background: #fff7ed;
+      border: 2px solid #fb923c;
+      border-radius: 14px;
+      padding: 8px 12px;
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      animation: popIn 0.2s ease;
+    }
+
+    .repeat-banner.active {
+      display: flex;
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.94); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .repeat-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 800;
+      color: #c2410c;
+      font-size: 0.98rem;
+    }
+
+    .repeat-bar-bg {
+      height: 8px;
+      background: #fed7aa;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .repeat-bar-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #f97316, #ea580c);
+      border-radius: 999px;
+      transition: width 0.08s linear;
+    }
+
+    /* 播放進度與大控制列 */
+    .progress-wrap {
+      margin-bottom: 14px;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-sub);
+      margin-bottom: 6px;
+    }
+
+    .progress-track {
+      height: 10px;
+      background: var(--bg-soft);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #0284c7, #38bdf8);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .transport-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .btn-ctrl {
+      border: 1.5px solid var(--border-soft);
+      background: #ffffff;
+      color: var(--text-main);
+      border-radius: 16px;
+      padding: 12px 18px;
+      font-size: 1rem;
+      font-weight: 800;
+      min-height: 54px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: var(--shadow-btn);
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .btn-ctrl:active {
+      transform: scale(0.96);
+    }
+
+    .btn-ctrl:hover {
+      background: var(--bg-soft);
+    }
+
+    .btn-play-main {
+      background: linear-gradient(135deg, #ea580c, #f97316);
+      color: #ffffff;
+      border-color: transparent;
+      padding: 14px 30px;
+      font-size: 1.12rem;
+      min-width: 170px;
+      box-shadow: 0 8px 18px rgba(234, 88, 12, 0.3);
+    }
+
+    .btn-play-main:hover {
+      background: linear-gradient(135deg, #c2410c, #ea580c);
+    }
+
+    .btn-play-main.playing {
+      background: linear-gradient(135deg, #0284c7, #0ea5e9);
+      box-shadow: 0 8px 18px rgba(2, 132, 199, 0.3);
+    }
+
+    /* 5 軌課程播放清單 */
+    .playlist-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      margin: 0 0 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .track-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .track-item {
+      width: 100%;
+      text-align: left;
+      background: #fdfcf9;
+      border: 2px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 13px 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      transition: all 0.18s ease;
+      min-height: 64px;
+    }
+
+    .track-item:hover {
+      border-color: #7dd3fc;
+      background: #f0f9ff;
+    }
+
+    .track-item.active {
+      border-color: var(--accent-primary);
+      background: #e0f2fe;
+      box-shadow: 0 4px 14px rgba(2, 132, 199, 0.15);
+    }
+
+    .track-num {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: var(--bg-soft);
+      color: var(--text-main);
+      font-weight: 800;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .track-item.active .track-num {
+      background: var(--accent-primary);
+      color: #fff;
+    }
+
+    .track-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .track-name {
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .track-meta {
+      font-size: 0.84rem;
+      color: var(--text-sub);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .track-state {
+      font-size: 1.2rem;
+      flex-shrink: 0;
+    }
+
+    /* ==========================================================================
+       分頁二：點讀聲調板
+       ========================================================================== */
+    .compare-hero {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 16px;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .compare-side {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .btn-compare-big {
+      width: 100%;
+      border: none;
+      border-radius: 18px;
+      padding: 16px 18px;
+      background: linear-gradient(135deg, #ea580c, #e11d48);
+      color: #fff;
+      font-size: 1.05rem;
+      font-weight: 800;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      box-shadow: 0 8px 18px rgba(225, 29, 72, 0.25);
+      transition: transform 0.14s ease;
+    }
+
+    .btn-compare-big:active {
+      transform: scale(0.97);
+    }
+
+    .btn-compare-sub {
+      font-size: 0.86rem;
+      font-weight: 600;
+      opacity: 0.95;
+    }
+
+    .board-now-playing {
+      background: var(--bg-soft);
+      border-radius: 14px;
+      padding: 12px 14px;
+      text-align: center;
+      min-height: 76px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .board-now-word {
+      font-family: var(--font-kai);
+      font-size: 1.9rem;
+      font-weight: 700;
+      line-height: 1.15;
+    }
+
+    .board-now-sub {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+
+    /* 5 個大聲調按鈕 */
+    .tone-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .tone-card {
+      border-radius: 18px;
+      padding: 12px 10px;
+      border: 2px solid transparent;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 6px;
+      box-shadow: var(--shadow-btn);
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .tone-card.t1 { border-color: #bae6fd; background: linear-gradient(180deg, #f0f9ff, #fff); }
+    .tone-card.t2 { border-color: #a7f3d0; background: linear-gradient(180deg, #ecfdf5, #fff); }
+    .tone-card.t3 { border-color: #fed7aa; background: linear-gradient(180deg, #fff7ed, #fff); }
+    .tone-card.t3h { border-color: #fecdd3; background: linear-gradient(180deg, #fff1f2, #fff); }
+    .tone-card.t4 { border-color: #ddd6fe; background: linear-gradient(180deg, #f5f3ff, #fff); }
+
+    .tone-card.pulse {
+      transform: translateY(-2px);
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.35);
+    }
+
+    .tone-card-title {
+      font-size: 0.96rem;
+      font-weight: 800;
+    }
+
+    .tone-card-val {
+      font-size: 0.82rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .tone-card-demo {
+      font-family: var(--font-kai);
+      font-size: 1.75rem;
+      font-weight: 700;
+      line-height: 1.1;
+      margin: 2px 0;
+    }
+
+    .tone-card-py {
+      font-family: var(--font-pinyin);
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+
+    .tone-card-actions {
+      display: flex;
+      gap: 6px;
+      width: 100%;
+      margin-top: 4px;
+    }
+
+    .mini-act-btn {
+      flex: 1;
+      border: 1.5px solid #cbd5e1;
+      background: #fff;
+      color: var(--text-main);
+      border-radius: 10px;
+      padding: 7px 4px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      min-height: 38px;
+      transition: background 0.14s ease;
+    }
+
+    .mini-act-btn:hover {
+      background: var(--bg-soft);
+    }
+
+    .mini-act-btn.primary-tone {
+      background: var(--text-main);
+      color: #fff;
+      border-color: transparent;
+    }
+
+    /* 分類點讀詞卡 */
+    .group-section {
+      margin-bottom: 18px;
+    }
+
+    .group-section:last-child {
+      margin-bottom: 0;
+    }
+
+    .group-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .group-title {
+      font-size: 1.02rem;
+      font-weight: 800;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .word-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 10px;
+    }
+
+    .word-card {
+      border: 2px solid var(--border-soft);
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 12px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.14s ease;
+      min-height: 104px;
+      justify-content: center;
+    }
+
+    .word-card:hover {
+      border-color: #7dd3fc;
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-btn);
+    }
+
+    .word-card:active {
+      transform: scale(0.96);
+    }
+
+    .word-card.speaking {
+      border-color: var(--accent-primary);
+      background: #f0f9ff;
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.25);
+    }
+
+    .word-hanzi {
+      font-family: var(--font-kai);
+      font-size: 1.85rem;
+      font-weight: 700;
+      line-height: 1.2;
+      color: var(--text-main);
+    }
+
+    .word-py {
+      font-family: var(--font-pinyin);
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+
+    .word-rule {
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 2px 9px;
+      border-radius: 999px;
+      margin-top: 2px;
+    }
+
+    /* ==========================================================================
+       分頁三：聽力辨調挑戰（10題純聽音測驗）
+       ========================================================================== */
+    .quiz-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .quiz-pill {
+      background: var(--bg-soft);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      color: var(--text-main);
+    }
+
+    .quiz-score-pill {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .quiz-stage {
+      text-align: center;
+      padding: 12px 8px 6px;
+    }
+
+    .quiz-prompt-label {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-sub);
+      margin-bottom: 12px;
+    }
+
+    .btn-listen-big {
+      border: none;
+      background: linear-gradient(135deg, #0284c7, #0ea5e9);
+      color: #fff;
+      font-size: 1.22rem;
+      font-weight: 800;
+      padding: 18px 34px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 10px 22px rgba(2, 132, 199, 0.3);
+      transition: transform 0.14s ease;
+      margin-bottom: 18px;
+      min-height: 64px;
+    }
+
+    .btn-listen-big:active {
+      transform: scale(0.95);
+    }
+
+    .quiz-word-box {
+      font-family: var(--font-kai);
+      font-size: clamp(2.8rem, 6vw, 4rem);
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      margin: 6px 0 8px;
+      color: var(--text-main);
+    }
+
+    .quiz-target-char {
+      display: inline-block;
+      color: #ea580c;
+      background: #ffedd5;
+      border: 3px solid #fb923c;
+      border-radius: 16px;
+      padding: 0 12px;
+      margin: 0 4px;
+      line-height: 1.2;
+    }
+
+    .quiz-hint-text {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--text-sub);
+      margin-bottom: 20px;
+    }
+
+    .quiz-options {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      max-width: 760px;
+      margin: 0 auto 16px;
+    }
+
+    .quiz-opt-btn {
+      border: 2.5px solid var(--border-soft);
+      background: #ffffff;
+      border-radius: 18px;
+      padding: 18px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.16s ease;
+      min-height: 96px;
+      justify-content: center;
+    }
+
+    .quiz-opt-btn:hover:not(:disabled) {
+      border-color: var(--accent-primary);
+      background: #f0f9ff;
+      transform: translateY(-2px);
+    }
+
+    .quiz-opt-btn:disabled {
+      cursor: default;
+    }
+
+    .quiz-opt-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .quiz-opt-desc {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+
+    .quiz-opt-btn.opt-correct {
+      border-color: #16a34a;
+      background: #dcfce7;
+      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.25);
+    }
+
+    .quiz-opt-btn.opt-wrong {
+      border-color: #dc2626;
+      background: #fee2e2;
+    }
+
+    .quiz-feedback {
+      max-width: 760px;
+      margin: 0 auto;
+      border-radius: 16px;
+      padding: 14px 18px;
+      font-size: 1rem;
+      font-weight: 700;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      text-align: left;
+    }
+
+    .quiz-feedback.show {
+      display: flex;
+    }
+
+    .quiz-feedback.ok {
+      background: #dcfce7;
+      border: 2px solid #86efac;
+      color: #14532d;
+    }
+
+    .quiz-feedback.ng {
+      background: #fff1f2;
+      border: 2px solid #fda4af;
+      color: #881337;
+    }
+
+    .quiz-result-box {
+      display: none;
+      text-align: center;
+      padding: 20px 10px;
+    }
+
+    .quiz-result-box.show {
+      display: block;
+    }
+
+    .result-score-big {
+      font-size: 3.2rem;
+      font-weight: 900;
+      color: var(--accent-warm);
+      margin: 6px 0;
+    }
+
+    .result-review-list {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin: 16px 0 22px;
+    }
+
+    .review-chip {
+      border: 1.5px solid var(--border-soft);
+      background: #fff;
+      border-radius: 12px;
+      padding: 8px 14px;
+      font-weight: 700;
+      font-size: 0.94rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* ==========================================================================
+       響應式設計（平板與手機）
+       ========================================================================== */
+    @media (max-width: 820px) {
+      .stage-grid,
+      .compare-hero {
+        grid-template-columns: 1fr;
+      }
+
+      .tone-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .tone-grid .tone-card:last-child {
+        grid-column: span 2;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .app-shell {
+        padding: 12px 10px 32px;
+      }
+
+      .tab-btn {
+        font-size: 0.88rem;
+        padding: 10px 6px;
+        flex-direction: column;
+        gap: 3px;
+      }
+
+      .quiz-options {
+        grid-template-columns: 1fr;
+      }
+
+      .quiz-opt-btn {
+        min-height: 74px;
+        padding: 12px;
+      }
+
+      .voice-select {
+        max-width: 100%;
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 頂部品牌標題 -->
+    <header class="top-header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">🎧</div>
+        <div>
+          <h1 class="brand-title">小四普通話・四聲與半三聲</h1>
+          <div class="brand-sub">離線互動有聲教材｜聽課・跟讀・辨調</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- 三大分頁標籤 -->
+    <nav class="tab-nav" role="tablist" aria-label="教材分頁">
+      <button class="tab-btn active" role="tab" aria-selected="true" data-tab="classroom">
+        <span class="tab-emoji">🎧</span><span>音頻課堂</span>
+      </button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="board">
+        <span class="tab-emoji">🎹</span><span>點讀聲調板</span>
+      </button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="quiz">
+        <span class="tab-emoji">🎯</span><span>聽力辨調挑戰</span>
+      </button>
+    </nav>
+
+    <!-- 全域音頻設定列 -->
+    <section class="audio-bar" aria-label="語音與播音設定">
+      <div class="control-group">
+        <label class="control-label" for="voiceSelect">🗣️ 普通話語音</label>
+        <select id="voiceSelect" class="voice-select" aria-label="選擇普通話語音">
+          <option value="">偵測語音中…</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <span class="control-label">⏱️ 語速</span>
+        <div class="speed-group" role="group" aria-label="語速切換">
+          <button type="button" class="speed-btn" data-rate="0.7">0.7x 慢讀</button>
+          <button type="button" class="speed-btn active" data-rate="0.85">0.85x 標準</button>
+          <button type="button" class="speed-btn" data-rate="1.0">1.0x 自然</button>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <label class="toggle-wrap" for="pauseToggle">
+          <input type="checkbox" id="pauseToggle" class="toggle-input" checked>
+          <span class="toggle-track"></span>
+          <span class="control-label">🎤 跟讀停頓（1.5秒）</span>
+        </label>
+      </div>
+
+      <div id="voiceAlert" class="voice-alert" role="status">
+        <span>⚠️ 未在裝置偵測到普通話（zh-CN）語音。你仍可使用「純音高模擬」，建議於系統設定下載普通話語音包以啟用真人朗讀。</span>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         分頁一：音頻課堂（像有聲書一樣連續播放）
+         ====================================================================== -->
+    <main id="tab-classroom" class="tab-panel active">
+      <section class="card">
+        <div class="stage-grid">
+          <!-- 超大字詞與拼音焦點區 -->
+          <div class="focus-board">
+            <div id="focusTrackTag" class="focus-track-tag">第 1 軌 / 共 5 軌</div>
+            <div id="focusPinyin" class="focus-pinyin">mā · má · mǎ · mà</div>
+            <div id="focusWord" class="focus-word">按下開始聽課</div>
+            <div id="focusCue" class="focus-cue">點擊下方播放鍵，像聽有聲書一樣跟著讀！</div>
+
+            <!-- 跟讀倒數提示條 -->
+            <div id="repeatBanner" class="repeat-banner" aria-live="polite">
+              <div class="repeat-top">
+                <span>🎤 換你讀！大聲跟讀一次</span>
+                <span id="repeatSec">1.5s</span>
+              </div>
+              <div class="repeat-bar-bg">
+                <div id="repeatBarFill" class="repeat-bar-fill"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 同步動態五度聲調 SVG -->
+          <div class="svg-box">
+            <div class="svg-caption">
+              <span>五度音高走勢圖</span>
+              <span id="classroomToneBadge" class="tone-badge badge-neutral">準備播放</span>
+            </div>
+            <svg id="classroomSvg" class="tone-svg" viewBox="0 0 360 205" role="img" aria-label="五度聲調曲線動畫圖"></svg>
+          </div>
+        </div>
+
+        <!-- 課程進度條 -->
+        <div class="progress-wrap">
+          <div class="progress-meta">
+            <span id="progressLabel">第 1 軌：認識普通話四聲</span>
+            <span id="progressStep">0 / 0</span>
+          </div>
+          <div class="progress-track">
+            <div id="progressFill" class="progress-fill"></div>
+          </div>
+        </div>
+
+        <!-- 大型播放器控制列 -->
+        <div class="transport-bar">
+          <button type="button" id="btnPrevTrack" class="btn-ctrl" aria-label="上一軌">⏮ 上一軌</button>
+          <button type="button" id="btnPlayPause" class="btn-ctrl btn-play-main">▶️ 播放整課</button>
+          <button type="button" id="btnStop" class="btn-ctrl" aria-label="停止播放">⏹ 停止</button>
+          <button type="button" id="btnNextTrack" class="btn-ctrl" aria-label="下一軌">⏭ 下一軌</button>
+        </div>
+      </section>
+
+      <!-- 5 個音頻課軌清單 -->
+      <section class="card">
+        <h2 class="playlist-title">📻 音頻課程目錄（點擊即播，播完自動接下一軌）</h2>
+        <div id="trackList" class="track-list"></div>
+      </section>
+    </main>
+
+    <!-- ======================================================================
+         分頁二：點讀聲調板（即點即聽）
+         ====================================================================== -->
+    <main id="tab-board" class="tab-panel">
+      <section class="card">
+        <div class="compare-hero">
+          <div class="svg-box">
+            <div class="svg-caption">
+              <span>即時音高曲線（點擊下方聲調觸發）</span>
+              <span id="boardToneBadge" class="tone-badge badge-t3h">點一下聽聲音</span>
+            </div>
+            <svg id="boardSvg" class="tone-svg" viewBox="0 0 360 205" role="img" aria-label="點讀聲調五度音高圖"></svg>
+          </div>
+
+          <div class="compare-side">
+            <button type="button" id="btnCompareHalf" class="btn-compare-big">
+              <span>⚡ 一鍵對比：全三聲 214 vs 半三聲 211</span>
+              <span class="btn-compare-sub">連播純音高與「好」vs「老師」示範</span>
+            </button>
+
+            <div class="board-now-playing">
+              <div id="boardNowWord" class="board-now-word">點擊卡片發音</div>
+              <div id="boardNowSub" class="board-now-sub">支援純音高滑音與真人普通話示範</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5 大聲調對比按鈕 -->
+        <div id="toneButtonsGrid" class="tone-grid"></div>
+      </section>
+
+      <!-- 分類點讀詞卡 -->
+      <section class="card" id="wordCardsContainer"></section>
+    </main>
+
+    <!-- ======================================================================
+         分頁三：聽力辨調挑戰（10 題純聽音測驗）
+         ====================================================================== -->
+    <main id="tab-quiz" class="tab-panel">
+      <section class="card">
+        <div class="quiz-top">
+          <div id="quizCounter" class="quiz-pill">第 1 / 10 題</div>
+          <div id="quizScore" class="quiz-pill quiz-score-pill">得分：0 分</div>
+        </div>
+
+        <!-- 測驗進行區 -->
+        <div id="quizActiveArea" class="quiz-stage">
+          <div class="quiz-prompt-label">先按下播放鍵，仔細聽框起來的字實際怎麼讀！</div>
+
+          <button type="button" id="btnQuizPlay" class="btn-listen-big">
+            <span>🔊</span><span>播放題目音頻</span>
+          </button>
+
+          <div id="quizWordBox" class="quiz-word-box"></div>
+          <div id="quizHintText" class="quiz-hint-text"></div>
+
+          <div id="quizOptions" class="quiz-options">
+            <button type="button" class="quiz-opt-btn" data-choice="full">
+              <span class="quiz-opt-title" style="color: var(--t3-color);">全三聲 (214)</span>
+              <span class="quiz-opt-desc">先降到最底，再揚起</span>
+            </button>
+            <button type="button" class="quiz-opt-btn" data-choice="half">
+              <span class="quiz-opt-title" style="color: var(--t3h-color);">半三聲 (211)</span>
+              <span class="quiz-opt-desc">只降不升，切掉尾巴</span>
+            </button>
+            <button type="button" class="quiz-opt-btn" data-choice="second">
+              <span class="quiz-opt-title" style="color: var(--t2-color);">變讀二聲 (35)</span>
+              <span class="quiz-opt-desc">直接爽快往上升</span>
+            </button>
+          </div>
+
+          <div id="quizFeedback" class="quiz-feedback" aria-live="polite">
+            <div id="quizFeedbackText"></div>
+            <button type="button" id="btnQuizNext" class="btn-ctrl btn-play-main" style="min-width: 130px; padding: 10px 20px;">下一題 ➡️</button>
+          </div>
+        </div>
+
+        <!-- 測驗結算區 -->
+        <div id="quizResultArea" class="quiz-result-box">
+          <div style="font-size: 3rem;">🏆</div>
+          <h2 id="resultHeadline" style="margin: 4px 0;">挑戰完成！</h2>
+          <div id="resultScoreBig" class="result-score-big">10 / 10</div>
+          <p id="resultComment" style="font-weight: 700; color: var(--text-sub); margin-top: 0;"></p>
+          <div id="resultReviewTitle" style="font-weight: 800; margin-top: 14px; font-size: 0.95rem;">點擊下方詞語重聽複習：</div>
+          <div id="resultReviewList" class="result-review-list"></div>
+          <button type="button" id="btnQuizRestart" class="btn-ctrl btn-play-main">🔄 再挑戰一次</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       1. 核心資料定義（香港繁體顯示 + 簡體準確語音文本 + 五度聲調規格）
+       ========================================================================== */
+    const TONE_DEFS = {
+      t1: {
+        id: "t1",
+        name: "第一聲",
+        sub: "陰平・高平調",
+        val: "55",
+        badgeClass: "badge-t1",
+        color: "#0284c7",
+        demoWord: "媽",
+        demoSpeak: "妈",
+        demoPinyin: "mā",
+        duration: 0.62,
+        points: [[0, 5], [1, 5]]
+      },
+      t2: {
+        id: "t2",
+        name: "第二聲",
+        sub: "陽平・中升調",
+        val: "35",
+        badgeClass: "badge-t2",
+        color: "#059669",
+        demoWord: "麻",
+        demoSpeak: "麻",
+        demoPinyin: "má",
+        duration: 0.62,
+        points: [[0, 3], [0.22, 3.15], [1, 5]]
+      },
+      t3: {
+        id: "t3",
+        name: "全三聲",
+        sub: "上聲・先降後升",
+        val: "214",
+        badgeClass: "badge-t3",
+        color: "#ea580c",
+        demoWord: "馬",
+        demoSpeak: "马",
+        demoPinyin: "mǎ",
+        duration: 0.88,
+        points: [[0, 2], [0.36, 1], [0.56, 1], [1, 4]]
+      },
+      t3h: {
+        id: "t3h",
+        name: "半三聲",
+        sub: "只降不升・切尾巴",
+        val: "211",
+        badgeClass: "badge-t3h",
+        color: "#e11d48",
+        demoWord: "老(師)",
+        demoSpeak: "老师",
+        demoPinyin: "lǎoshī",
+        duration: 0.54,
+        points: [[0, 2], [0.42, 1], [1, 1]]
+      },
+      t4: {
+        id: "t4",
+        name: "第四聲",
+        sub: "去聲・全降調",
+        val: "51",
+        badgeClass: "badge-t4",
+        color: "#7c3aed",
+        demoWord: "罵",
+        demoSpeak: "骂",
+        demoPinyin: "mà",
+        duration: 0.48,
+        points: [[0, 5], [0.16, 4.8], [1, 1]]
+      }
+    };
+
+    // 五度標記法對應頻率（Hz）
+    const LEVEL_FREQ = {
+      1: 185,
+      2: 215,
+      3: 255,
+      4: 300,
+      5: 355
+    };
+
+    // 五個音頻課堂課軌（全部短句設計，確保播音穩定、大字焦點清楚）
+    const AUDIO_TRACKS = [
+      {
+        id: 1,
+        title: "認識普通話四聲（55、35、214、51）",
+        meta: "四聲滑音示範 ＋ 領讀「媽麻馬罵」「八拔把爸」",
+        steps: [
+          { type: "speak", word: "普通話四聲", py: "55 · 35 · 214 · 51", cue: "聽一聽四個基本聲調的高低走勢", speak: "欢迎来到小四普通话有声课堂！第一课，我们先听一听普通话的四个声调。" },
+          { type: "speak", word: "第一聲 (55)", py: "高高平平", cue: "像高空走鋼絲，穩住不升降", tone: "t1", speak: "第一声，五五，高高平平的。听一听音高！" },
+          { type: "pitch", word: "第一聲 55", py: "mā", cue: "純音高模擬：5 保持到 5", tone: "t1" },
+          { type: "speak", word: "<span class='hl-t1'>媽</span>", py: "mā", cue: "跟我讀：媽", tone: "t1", speak: "妈", pause: true },
+
+          { type: "speak", word: "第二聲 (35)", py: "由中往高升", cue: "爽快向上揚起，像問「吓？」", tone: "t2", speak: "第二声，三五，从中间爽快往上升。听一听音高！" },
+          { type: "pitch", word: "第二聲 35", py: "má", cue: "純音高模擬：3 升到 5", tone: "t2" },
+          { type: "speak", word: "<span class='hl-t2'>麻</span>", py: "má", cue: "跟我讀：麻", tone: "t2", speak: "麻", pause: true },
+
+          { type: "speak", word: "第三聲 (214)", py: "先降到底再揚起", cue: "像過山車衝到谷底再爬坡", tone: "t3", speak: "第三声，二一四，先压到最底，再拐弯扬起来。听一听音高！" },
+          { type: "pitch", word: "全三聲 214", py: "mǎ", cue: "純音高模擬：2 降到 1 再升到 4", tone: "t3" },
+          { type: "speak", word: "<span class='hl-t3'>馬</span>", py: "mǎ", cue: "跟我讀：馬", tone: "t3", speak: "马", pause: true },
+
+          { type: "speak", word: "第四聲 (51)", py: "從最高直降到底", cue: "像滑梯從頂直衝到底，短而有力", tone: "t4", speak: "第四声，五一，从最高点干脆滑到底。听一听音高！" },
+          { type: "pitch", word: "第四聲 51", py: "mà", cue: "純音高模擬：5 直降到 1", tone: "t4" },
+          { type: "speak", word: "<span class='hl-t4'>罵</span>", py: "mà", cue: "跟我讀：罵", tone: "t4", speak: "骂", pause: true },
+
+          { type: "speak", word: "媽・麻・馬・罵", py: "mā · má · mǎ · mà", cue: "四聲連讀練習", speak: "现在连起来读一次：妈，麻，马，骂。", pause: true },
+          { type: "speak", word: "<span class='hl-t1'>八</span>", py: "bā", cue: "換一組字！第一聲：八", tone: "t1", speak: "换一组字跟我读：八", pause: true },
+          { type: "speak", word: "<span class='hl-t2'>拔</span>", py: "bá", cue: "第二聲：拔", tone: "t2", speak: "拔", pause: true },
+          { type: "speak", word: "<span class='hl-t3'>把</span>", py: "bǎ", cue: "第三聲：把", tone: "t3", speak: "把", pause: true },
+          { type: "speak", word: "<span class='hl-t4'>爸</span>", py: "bà", cue: "第四聲：爸", tone: "t4", speak: "爸", pause: true },
+          { type: "speak", word: "八・拔・把・爸", py: "bā · bá · bǎ · bà", cue: "四聲連讀，做得很好！", speak: "连起来再读一次：八，拔，把，爸。", pause: true }
+        ]
+      },
+      {
+        id: 2,
+        title: "全三聲（214）怎麼讀？",
+        meta: "單字或句尾讀全三聲 ＋ 領讀「好、馬、水、鉛筆、很好」",
+        steps: [
+          { type: "speak", word: "全三聲 (214)", py: "單字・詞尾・句尾", cue: "只有單獨讀或在句子最後，才讀完整拐彎", tone: "t3", speak: "第二课，全三声怎么读？记住：只有单独读一个字，或者在词尾、句尾停顿时，才读完整的全三声。" },
+          { type: "speak", word: "關鍵：壓到最低", py: "2 → 1 → 4", cue: "輕輕點一下頭，讓聲音沉到底再揚起", tone: "t3", speak: "发音的重点是先把声音压到最低，再慢慢扬起。听一听全三声的音高！" },
+          { type: "pitch", word: "全三聲 214", py: "2 → 1 → 4", cue: "先沉底，再爬坡", tone: "t3" },
+          { type: "speak", word: "<span class='hl-t3'>好</span>", py: "hǎo", cue: "單字讀全三聲：好", tone: "t3", speak: "跟我读单字：好", pause: true },
+          { type: "speak", word: "<span class='hl-t3'>馬</span>", py: "mǎ", cue: "單字讀全三聲：馬", tone: "t3", speak: "马", pause: true },
+          { type: "speak", word: "<span class='hl-t3'>水</span>", py: "shuǐ", cue: "單字讀全三聲：水", tone: "t3", speak: "水", pause: true },
+          { type: "speak", word: "鉛<span class='hl-t3'>筆</span>", py: "qiān bǐ", cue: "「筆」在詞尾，讀全三聲", tone: "t3", speak: "接下来听词尾的全三声：铅笔", pause: true },
+          { type: "speak", word: "很<span class='hl-t3'>好</span>", py: "hěn hǎo", cue: "「好」在句尾，讀全三聲", tone: "t3", speak: "很好", pause: true }
+        ]
+      },
+      {
+        id: 3,
+        title: "最常用的半三聲（211）",
+        meta: "只降不升切尾巴 ＋ 214 與 211 音高對比 ＋ 四組詞語領讀",
+        steps: [
+          { type: "speak", word: "半三聲 (211)", py: "只降不升・切掉尾巴", cue: "三聲接一、二、四聲或輕聲時，一律讀半三聲", tone: "t3h", speak: "第三课，最常用的半三声！平时说话，三声后面跟着一声、二声、四声或者轻声时，只降不升，把翘起的尾巴切掉！" },
+          { type: "speak", word: "對比：全三聲 214", py: "先降後升", cue: "先聽完整的 214（有上揚尾巴）", tone: "t3", speak: "先听全三声二一四。" },
+          { type: "pitch", word: "全三聲 214", py: "2 → 1 → 4", cue: "有翹起的尾巴", tone: "t3" },
+          { type: "speak", word: "對比：半三聲 211", py: "只降不升 ✂️", cue: "再聽半三聲 211（切掉上揚尾巴）", tone: "t3h", speak: "再听半三声二一一，注意听，尾巴切掉了！" },
+          { type: "pitch", word: "半三聲 211", py: "2 → 1 → 1", cue: "壓低穩住，不往上翹", tone: "t3h" },
+
+          { type: "speak", word: "三聲 ＋ 一聲", py: "211 ＋ 55", cue: "前字沉底，後字高高推出", tone: "t3h", speak: "第一组，三声加一声。前字压低，后字高平。跟我读：" },
+          { type: "speak", word: "<span class='hl-t3h'>老</span>師", py: "lǎoshī", cue: "「老」讀半三聲（不要翹尾巴）", tone: "t3h", speak: "老师", pause: true },
+          { type: "speak", word: "<span class='hl-t3h'>早</span>餐", py: "zǎocān", cue: "「早」讀半三聲", tone: "t3h", speak: "早餐", pause: true },
+
+          { type: "speak", word: "三聲 ＋ 二聲", py: "211 ＋ 35", cue: "前字壓低，後字爽快往上升", tone: "t3h", speak: "第二组，三声加二声。跟我读：" },
+          { type: "speak", word: "<span class='hl-t3h'>語</span>言", py: "yǔyán", cue: "「語」讀半三聲", tone: "t3h", speak: "语言", pause: true },
+          { type: "speak", word: "<span class='hl-t3h'>旅</span>行", py: "lǚxíng", cue: "「旅」讀半三聲", tone: "t3h", speak: "旅行", pause: true },
+
+          { type: "speak", word: "三聲 ＋ 四聲", py: "211 ＋ 51", cue: "前字短沉，後字高起直落", tone: "t3h", speak: "第三组，三声加四声。跟我读：" },
+          { type: "speak", word: "<span class='hl-t3h'>準</span>備", py: "zhǔnbèi", cue: "「準」讀半三聲", tone: "t3h", speak: "准备", pause: true },
+          { type: "speak", word: "<span class='hl-t3h'>感</span>謝", py: "gǎnxiè", cue: "「感」讀半三聲", tone: "t3h", speak: "感谢", pause: true },
+
+          { type: "speak", word: "三聲 ＋ 輕聲", py: "211 ＋ 輕", cue: "前字壓低，後字輕短帶過", tone: "t3h", speak: "第四组，三声加轻声。跟我读：" },
+          { type: "speak", word: "<span class='hl-t3h'>我</span>的", py: "wǒde", cue: "「我」讀半三聲", tone: "t3h", speak: "我的", pause: true },
+          { type: "speak", word: "<span class='hl-t3h'>椅</span>子", py: "yǐzi", cue: "「椅」讀半三聲", tone: "t3h", speak: "椅子", pause: true }
+        ]
+      },
+      {
+        id: 4,
+        title: "三聲碰三聲（連讀變調）",
+        meta: "兩個三聲前變二聲 ＋ 三個三聲分組變調 ＋ 寫拼音口訣",
+        steps: [
+          { type: "speak", word: "三聲 ＋ 三聲", py: "前字變二聲 (35)", cue: "兩個三聲碰面，前面那個字變讀第二聲", tone: "t2", speak: "第四课，三声碰三声！两个三声连在一起时，前面那个字要变读成第二声。跟我读：" },
+          { type: "speak", word: "<span class='hl-t2'>你</span><span class='hl-t3'>好</span>", py: "nǐ hǎo → 讀 ní hǎo", cue: "「你」變二聲，「好」讀全三聲", tone: "t2", speak: "你好", pause: true },
+          { type: "speak", word: "<span class='hl-t2'>水</span><span class='hl-t3'>果</span>", py: "shuǐguǒ → 讀 shuíguǒ", cue: "「水」變二聲，「果」讀全三聲", tone: "t2", speak: "水果", pause: true },
+          { type: "speak", word: "<span class='hl-t2'>手</span><span class='hl-t3'>錶</span>", py: "shǒubiǎo → 讀 shóubiǎo", cue: "「手」變二聲，「錶」讀全三聲", tone: "t2", speak: "手表", pause: true },
+          { type: "speak", word: "<span class='hl-t2'>洗</span><span class='hl-t3'>澡</span>", py: "xǐzǎo → 讀 xízǎo", cue: "「洗」變二聲，「澡」讀全三聲", tone: "t2", speak: "洗澡", pause: true },
+
+          { type: "speak", word: "三個三聲：2 ＋ 1", py: "變二 ＋ 變二 ＋ 全三", cue: "前兩字一組，前兩個字都變二聲", tone: "t2", speak: "遇到三个三声，先分组！如果前两个字是一组，前两个字都变二声。听例子：" },
+          { type: "speak", word: "<span class='hl-t2'>水彩</span>｜<span class='hl-t3'>筆</span>", py: "shuǐcǎi bǐ → 讀 shuícái bǐ", cue: "「水、彩」都變二聲，「筆」全三聲", tone: "t2", speak: "水彩笔", pause: true },
+          { type: "speak", word: "<span class='hl-t2'>展覽</span>｜<span class='hl-t3'>館</span>", py: "zhǎnlǎn guǎn → 讀 zhánlán guǎn", cue: "「展、覽」都變二聲，「館」全三聲", tone: "t2", speak: "展览馆", pause: true },
+
+          { type: "speak", word: "三個三聲：1 ＋ 2", py: "半三 ＋ 變二 ＋ 全三", cue: "後兩字一組，第一字讀半三聲，第二字變二聲", tone: "t3h", speak: "如果后两个字是一组，第一字读半三声，第二字变二声。听例子：" },
+          { type: "speak", word: "<span class='hl-t3h'>紙</span>｜<span class='hl-t2'>老</span><span class='hl-t3'>虎</span>", py: "zhǐ lǎohǔ → 半三＋變二＋全三", cue: "「紙」半三聲，「老」變二聲", tone: "t3h", speak: "纸老虎", pause: true },
+          { type: "speak", word: "<span class='hl-t3h'>小</span>｜<span class='hl-t2'>雨</span><span class='hl-t3'>傘</span>", py: "xiǎo yǔsǎn → 半三＋變二＋全三", cue: "「小」半三聲，「雨」變二聲", tone: "t3h", speak: "小雨伞", pause: true },
+
+          { type: "speak", word: "嘴巴變調，拼音不變！", py: "nǐ hǎo（永遠標 ˇ ）", cue: "考試默寫拼音時，一定要寫原本的三聲符號", tone: "t3", speak: "最后记住最重要的口诀：嘴巴变调，写拼音不变调！写拼音时永远保留原来的三声符号喔。" }
+        ]
+      },
+      {
+        id: 5,
+        title: "兒歌跟讀《開心上學去》",
+        meta: "逐句慢讀跟讀 ＋ 最後完整流暢朗讀",
+        steps: [
+          { type: "speak", word: "《開心上學去》", py: "兒歌跟讀時間", cue: "先一句一句跟著讀，留意顏色標記的三聲變化", speak: "第五课，儿歌跟读，开心上学去！先一句一句慢慢跟我读。" },
+          { type: "speak", word: "<span class='hl-t3h'>早</span>上背書包", py: "Zǎoshang bēi shūbāo", cue: "「早」讀半三聲 (211)", tone: "t3h", speak: "早上背书包", rateOffset: -0.08, pause: true },
+          { type: "speak", word: "見面說<span class='hl-t2'>你</span><span class='hl-t3'>好</span>", py: "Jiànmiàn shuō nǐhǎo", cue: "「你」變二聲，「好」讀全三聲", tone: "t2", speak: "见面说你好", rateOffset: -0.08, pause: true },
+          { type: "speak", word: "<span class='hl-t3h'>老</span>師教<span class='hl-t3h'>寫</span>字", py: "Lǎoshī jiāo xiězì", cue: "「老」和「寫」都讀半三聲 (211)", tone: "t3h", speak: "老师教写字", rateOffset: -0.08, pause: true },
+          { type: "speak", word: "同學齊叫<span class='hl-t3'>好</span>！", py: "Tóngxué qí jiàohǎo!", cue: "句尾「好」讀完整全三聲 (214)", tone: "t3", speak: "同学齐叫好！", rateOffset: -0.08, pause: true },
+          { type: "speak", word: "完整流暢朗讀", py: "準備好了嗎？", cue: "現在完整聽一次，再一起朗讀！", speak: "太棒了！现在完整流畅地听一遍，你可以跟着一起读！" },
+          {
+            type: "speak",
+            poemMode: true,
+            word: "<span class='hl-t3h'>早</span>上背書包，見面說<span class='hl-t2'>你</span><span class='hl-t3'>好</span>。<br><span class='hl-t3h'>老</span>師教<span class='hl-t3h'>寫</span>字，同學齊叫<span class='hl-t3'>好</span>！",
+            py: "《開心上學去》完整朗讀",
+            cue: "紅字半三聲・綠字變二聲・橘字全三聲",
+            tone: "t3",
+            speak: "早上背书包，见面说你好。老师教写字，同学齐叫好！",
+            pause: true
+          },
+          { type: "speak", word: "全部課程完成 🎉", py: "去「點讀板」或「辨調挑戰」試試吧！", cue: "恭喜你聽完 5 軌有聲課！", speak: "恭喜你完成了全部五轨有声课！现在可以去点读声调板或者听力辨调挑战玩一玩。" }
+        ]
+      }
+    ];
+
+    // 分頁二：分類點讀詞卡資料
+    const WORD_GROUPS = [
+      {
+        title: "全三聲例詞（214・單字或詞尾）",
+        badgeClass: "badge-t3",
+        items: [
+          { html: "<span class='hl-t3'>好</span>", speak: "好", py: "hǎo", rule: "全三聲 214", tone: "t3", badge: "badge-t3" },
+          { html: "<span class='hl-t3'>馬</span>", speak: "马", py: "mǎ", rule: "全三聲 214", tone: "t3", badge: "badge-t3" },
+          { html: "鉛<span class='hl-t3'>筆</span>", speak: "铅笔", py: "qiānbǐ", rule: "「筆」全三聲", tone: "t3", badge: "badge-t3" },
+          { html: "很<span class='hl-t3'>好</span>", speak: "很好", py: "hěn hǎo", rule: "「好」全三聲", tone: "t3", badge: "badge-t3" }
+        ]
+      },
+      {
+        title: "半三聲例詞（211・只降不升）",
+        badgeClass: "badge-t3h",
+        items: [
+          { html: "<span class='hl-t3h'>老</span>師", speak: "老师", py: "lǎoshī", rule: "「老」半三聲", tone: "t3h", badge: "badge-t3h" },
+          { html: "<span class='hl-t3h'>早</span>餐", speak: "早餐", py: "zǎocān", rule: "「早」半三聲", tone: "t3h", badge: "badge-t3h" },
+          { html: "<span class='hl-t3h'>語</span>言", speak: "语言", py: "yǔyán", rule: "「語」半三聲", tone: "t3h", badge: "badge-t3h" },
+          { html: "<span class='hl-t3h'>旅</span>行", speak: "旅行", py: "lǚxíng", rule: "「旅」半三聲", tone: "t3h", badge: "badge-t3h" },
+          { html: "<span class='hl-t3h'>準</span>備", speak: "准备", py: "zhǔnbèi", rule: "「準」半三聲", tone: "t3h", badge: "badge-t3h" },
+          { html: "<span class='hl-t3h'>感</span>謝", speak: "感谢", py: "gǎnxiè", rule: "「感」半三聲", tone: "t3h", badge: "badge-t3h" },
+          { html: "<span class='hl-t3h'>我</span>的", speak: "我的", py: "wǒde", rule: "「我」半三聲", tone: "t3h", badge: "badge-t3h" },
+          { html: "<span class='hl-t3h'>椅</span>子", speak: "椅子", py: "yǐzi", rule: "「椅」半三聲", tone: "t3h", badge: "badge-t3h" }
+        ]
+      },
+      {
+        title: "兩個三聲變調（前字變讀二聲 35）",
+        badgeClass: "badge-t2",
+        items: [
+          { html: "<span class='hl-t2'>你</span>好", speak: "你好", py: "nǐ hǎo", rule: "「你」變二聲", tone: "t2", badge: "badge-t2" },
+          { html: "<span class='hl-t2'>水</span>果", speak: "水果", py: "shuǐguǒ", rule: "「水」變二聲", tone: "t2", badge: "badge-t2" },
+          { html: "<span class='hl-t2'>手</span>錶", speak: "手表", py: "shǒubiǎo", rule: "「手」變二聲", tone: "t2", badge: "badge-t2" },
+          { html: "<span class='hl-t2'>洗</span>澡", speak: "洗澡", py: "xǐzǎo", rule: "「洗」變二聲", tone: "t2", badge: "badge-t2" }
+        ]
+      },
+      {
+        title: "三個三聲變調（分組變調）",
+        badgeClass: "badge-t4",
+        items: [
+          { html: "<span class='hl-t2'>水彩</span><span class='hl-t3'>筆</span>", speak: "水彩笔", py: "shuǐcǎibǐ", rule: "變二＋變二＋全三", tone: "t2", badge: "badge-t2" },
+          { html: "<span class='hl-t2'>展覽</span><span class='hl-t3'>館</span>", speak: "展览馆", py: "zhǎnlǎnguǎn", rule: "變二＋變二＋全三", tone: "t2", badge: "badge-t2" },
+          { html: "<span class='hl-t3h'>紙</span><span class='hl-t2'>老</span><span class='hl-t3'>虎</span>", speak: "纸老虎", py: "zhǐlǎohǔ", rule: "半三＋變二＋全三", tone: "t3h", badge: "badge-t3h" },
+          { html: "<span class='hl-t3h'>小</span><span class='hl-t2'>雨</span><span class='hl-t3'>傘</span>", speak: "小雨伞", py: "xiǎoyǔsǎn", rule: "半三＋變二＋全三", tone: "t3h", badge: "badge-t3h" }
+        ]
+      }
+    ];
+
+    // 分頁三：10 題聽力辨調挑戰題庫
+    const QUIZ_BANK = [
+      {
+        word: "老師", targetIdx: 0, targetChar: "老", speak: "老师", py: "lǎoshī",
+        answer: "half",
+        explain: "「老」後面是一聲「師」，所以讀半三聲（211），只降不升。",
+        voiceExplain: "老师的老后面是一声，所以读半三声。"
+      },
+      {
+        word: "鉛筆", targetIdx: 1, targetChar: "筆", speak: "铅笔", py: "qiānbǐ",
+        answer: "full",
+        explain: "「筆」在詞語最尾，沒有接其他字，讀完整的全三聲（214）。",
+        voiceExplain: "铅笔的笔在词尾，读完整的全三声。"
+      },
+      {
+        word: "水果", targetIdx: 0, targetChar: "水", speak: "水果", py: "shuǐguǒ",
+        answer: "second",
+        explain: "「水」和「果」都是三聲，前字「水」要變讀第二聲（35）。",
+        voiceExplain: "水果两个字都是三声，前面的水变读第二声。"
+      },
+      {
+        word: "準備", targetIdx: 0, targetChar: "準", speak: "准备", py: "zhǔnbèi",
+        answer: "half",
+        explain: "「準」後面是四聲「備」，所以讀半三聲（211）。",
+        voiceExplain: "准备的准后面是四声，所以读半三声。"
+      },
+      {
+        word: "旅遊", targetIdx: 0, targetChar: "旅", speak: "旅游", py: "lǚyóu",
+        answer: "half",
+        explain: "「旅」後面是二聲「遊」，所以前字壓低讀半三聲（211）。",
+        voiceExplain: "旅游的旅后面是二声，所以读半三声。"
+      },
+      {
+        word: "你好", targetIdx: 1, targetChar: "好", speak: "你好", py: "nǐ hǎo",
+        answer: "full",
+        explain: "前字「你」變讀二聲，詞尾的「好」仍保持全三聲（214）。",
+        voiceExplain: "你好的好在词尾，依然读全三声。"
+      },
+      {
+        word: "洗手", targetIdx: 0, targetChar: "洗", speak: "洗手", py: "xǐshǒu",
+        answer: "second",
+        explain: "「洗」和「手」都是三聲，前字「洗」變讀第二聲（35）。",
+        voiceExplain: "洗手两个字都是三声，前面的洗变读第二声。"
+      },
+      {
+        word: "椅子", targetIdx: 0, targetChar: "椅", speak: "椅子", py: "yǐzi",
+        answer: "half",
+        explain: "「椅」後面是輕聲「子」，前字讀半三聲（211）。",
+        voiceExplain: "椅子的椅后面是轻声，所以读半三声。"
+      },
+      {
+        word: "紙老虎", targetIdx: 0, targetChar: "紙", speak: "纸老虎", py: "zhǐlǎohǔ",
+        answer: "half",
+        explain: "「紙｜老虎」是 1＋2 分組，首字「紙」讀半三聲（211）。",
+        voiceExplain: "纸老虎是纸、老虎这样分组，第一个字纸读半三声。"
+      },
+      {
+        word: "展覽館", targetIdx: 0, targetChar: "展", speak: "展览馆", py: "zhǎnlǎnguǎn",
+        answer: "second",
+        explain: "「展覽｜館」是 2＋1 分組，前兩字「展、覽」都變讀二聲（35）。",
+        voiceExplain: "展览馆是展览、馆这样分组，前面的展变读第二声。"
+      }
+    ];
+
+    const CHOICE_LABELS = {
+      full: "全三聲 (214)",
+      half: "半三聲 (211)",
+      second: "變讀二聲 (35)"
+    };
+
+    /* ==========================================================================
+       2. Web Audio API 五度音高聲波模擬器與互動音效引擎
+       ========================================================================== */
+    class PitchAudioEngine {
+      constructor() {
+        this.ctx = null;
+        this.activeNodes = [];
+      }
+
+      ensureContext() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return null;
+          this.ctx = new AudioCtx();
+        }
+        if (this.ctx.state === "suspended") {
+          this.ctx.resume().catch(() => {});
+        }
+        return this.ctx;
+      }
+
+      stopAll() {
+        this.activeNodes.forEach(n => {
+          try { n.stop(); } catch (_) {}
+          try { n.disconnect(); } catch (_) {}
+        });
+        this.activeNodes = [];
+      }
+
+      // 播放指定聲調純音高滑音，並同步回呼進度給 SVG 圓點動畫
+      playTonePitch(toneKey, onProgress, sessionCheck) {
+        return new Promise((resolve) => {
+          const def = TONE_DEFS[toneKey];
+          const ctx = this.ensureContext();
+          if (!def || !ctx) {
+            resolve();
+            return;
+          }
+
+          this.stopAll();
+          const now = ctx.currentTime + 0.02;
+          const dur = def.duration;
+
+          // 柔和正弦波 + 微量三角波，聽感溫潤清晰不刺耳
+          const oscMain = ctx.createOscillator();
+          const oscSub = ctx.createOscillator();
+          const gainMain = ctx.createGain();
+          const gainSub = ctx.createGain();
+          const master = ctx.createGain();
+
+          oscMain.type = "sine";
+          oscSub.type = "triangle";
+
+          gainMain.gain.value = 0.78;
+          gainSub.gain.value = 0.14;
+
+          // 淡入淡出包絡，徹底消除爆音
+          master.gain.setValueAtTime(0.0001, now);
+          master.gain.linearRampToValueAtTime(0.28, now + 0.035);
+          master.gain.setValueAtTime(0.28, now + Math.max(0.05, dur - 0.06));
+          master.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+          // 依五度控制點設定平滑變頻
+          const pts = def.points;
+          const levelToFreq = (lv) => {
+            const lo = Math.floor(lv);
+            const hi = Math.ceil(lv);
+            if (lo === hi) return LEVEL_FREQ[lo];
+            const frac = lv - lo;
+            return LEVEL_FREQ[lo] + (LEVEL_FREQ[hi] - LEVEL_FREQ[lo]) * frac;
+          };
+
+          const startFreq = levelToFreq(pts[0][1]);
+          oscMain.frequency.setValueAtTime(startFreq, now);
+          oscSub.frequency.setValueAtTime(startFreq, now);
+
+          for (let i = 1; i < pts.length; i++) {
+            const t = now + pts[i][0] * dur;
+            const f = levelToFreq(pts[i][1]);
+            oscMain.frequency.linearRampToValueAtTime(f, t);
+            oscSub.frequency.linearRampToValueAtTime(f, t);
+          }
+
+          oscMain.connect(gainMain);
+          oscSub.connect(gainSub);
+          gainMain.connect(master);
+          gainSub.connect(master);
+          master.connect(ctx.destination);
+
+          this.activeNodes.push(oscMain, oscSub, master);
+
+          oscMain.start(now);
+          oscSub.start(now);
+          oscMain.stop(now + dur + 0.03);
+          oscSub.stop(now + dur + 0.03);
+
+          const startPerf = performance.now();
+          const durMs = dur * 1000;
+
+          const tick = () => {
+            if (sessionCheck && !sessionCheck()) {
+              this.stopAll();
+              resolve();
+              return;
+            }
+            const elapsed = performance.now() - startPerf;
+            const p = Math.min(1, Math.max(0, elapsed / durMs));
+            if (onProgress) onProgress(p);
+            if (p < 1) {
+              requestAnimationFrame(tick);
+            } else {
+              resolve();
+            }
+          };
+          requestAnimationFrame(tick);
+        });
+      }
+
+      // 輕柔提示音效（換你讀、答對、答錯、通關）
+      playSfx(kind) {
+        const ctx = this.ensureContext();
+        if (!ctx) return;
+        const now = ctx.currentTime + 0.01;
+
+        const beep = (freq, startOffset, dur, vol = 0.16, type = "sine") => {
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now + startOffset);
+          g.gain.setValueAtTime(0.0001, now + startOffset);
+          g.gain.linearRampToValueAtTime(vol, now + startOffset + 0.015);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + startOffset + dur);
+          osc.connect(g);
+          g.connect(ctx.destination);
+          osc.start(now + startOffset);
+          osc.stop(now + startOffset + dur + 0.02);
+        };
+
+        if (kind === "turn") {
+          beep(587.33, 0, 0.14, 0.12, "sine"); // 輕柔 D5 提示開口跟讀
+        } else if (kind === "correct") {
+          beep(523.25, 0, 0.14, 0.16);
+          beep(659.25, 0.09, 0.16, 0.16);
+          beep(783.99, 0.18, 0.26, 0.18);
+        } else if (kind === "wrong") {
+          beep(311.13, 0, 0.16, 0.14, "triangle");
+          beep(261.63, 0.14, 0.24, 0.14, "triangle");
+        } else if (kind === "complete") {
+          beep(523.25, 0, 0.14, 0.16);
+          beep(659.25, 0.1, 0.14, 0.16);
+          beep(783.99, 0.2, 0.14, 0.16);
+          beep(1046.5, 0.3, 0.36, 0.18);
+        }
+      }
+    }
+
+    const pitchEngine = new PitchAudioEngine();
+
+    /* ==========================================================================
+       3. 動態 SVG 五度聲調圖渲染器（含發光圓點追蹤與半三聲剪尾巴虛線）
+       ========================================================================== */
+    class ToneSvgChart {
+      constructor(svgEl, badgeEl) {
+        this.svg = svgEl;
+        this.badge = badgeEl;
+        this.activePath = null;
+        this.dot = null;
+        this.halo = null;
+        this.animFrame = null;
+        this.render("t3");
+      }
+
+      levelToY(lv) {
+        // 5度在上方(y=26)，1度在下方(y=170)
+        return 170 - (lv - 1) * 36;
+      }
+
+      buildPathD(toneKey) {
+        const xStart = 58;
+        const xEnd = 292;
+        if (toneKey === "t1") {
+          return `M ${xStart} ${this.levelToY(5)} L ${xEnd} ${this.levelToY(5)}`;
+        }
+        if (toneKey === "t2") {
+          return `M ${xStart} ${this.levelToY(3)} Q 160 ${this.levelToY(3.3)} ${xEnd} ${this.levelToY(5)}`;
+        }
+        if (toneKey === "t3") {
+          return `M ${xStart} ${this.levelToY(2)} Q 125 ${this.levelToY(1)} 165 ${this.levelToY(1)} Q 225 ${this.levelToY(1)} ${xEnd} ${this.levelToY(4)}`;
+        }
+        if (toneKey === "t3h") {
+          // 只走到谷底保持平直，後段不揚起
+          return `M ${xStart} ${this.levelToY(2)} Q 120 ${this.levelToY(1)} 162 ${this.levelToY(1)} L 210 ${this.levelToY(1)}`;
+        }
+        if (toneKey === "t4") {
+          return `M ${xStart} ${this.levelToY(5)} Q 150 ${this.levelToY(4.2)} ${xEnd} ${this.levelToY(1)}`;
+        }
+        return "";
+      }
+
+      render(activeToneKey = null) {
+        const ns = "http://www.w3.org/2000/svg";
+        this.svg.innerHTML = "";
+
+        // 背景五度參考線與刻度文字
+        const levelNames = { 5: "5 高", 4: "4", 3: "3 中", 2: "2", 1: "1 低" };
+        for (let lv = 1; lv <= 5; lv++) {
+          const y = this.levelToY(lv);
+          const line = document.createElementNS(ns, "line");
+          line.setAttribute("x1", "46");
+          line.setAttribute("y1", y);
+          line.setAttribute("x2", "306");
+          line.setAttribute("y2", y);
+          line.setAttribute("stroke", lv === 1 || lv === 5 ? "#cbd5e1" : "#e2e8f0");
+          line.setAttribute("stroke-width", lv === 1 || lv === 5 ? "1.5" : "1.2");
+          line.setAttribute("stroke-dasharray", lv === 1 || lv === 5 ? "" : "4 4");
+          this.svg.appendChild(line);
+
+          const labelR = document.createElementNS(ns, "text");
+          labelR.setAttribute("x", "314");
+          labelR.setAttribute("y", y + 4);
+          labelR.setAttribute("font-size", "12");
+          labelR.setAttribute("font-weight", "700");
+          labelR.setAttribute("fill", "#64748b");
+          labelR.textContent = levelNames[lv];
+          this.svg.appendChild(labelR);
+        }
+
+        // 右側五度豎軸
+        const axis = document.createElementNS(ns, "line");
+        axis.setAttribute("x1", "306");
+        axis.setAttribute("y1", this.levelToY(5));
+        axis.setAttribute("x2", "306");
+        axis.setAttribute("y2", this.levelToY(1));
+        axis.setAttribute("stroke", "#94a3b8");
+        axis.setAttribute("stroke-width", "2.2");
+        this.svg.appendChild(axis);
+
+        // 淡淡的背景參考曲線（全部四聲輪廓）
+        ["t1", "t2", "t3", "t4"].forEach(k => {
+          if (k === activeToneKey) return;
+          const ghost = document.createElementNS(ns, "path");
+          ghost.setAttribute("d", this.buildPathD(k));
+          ghost.setAttribute("fill", "none");
+          ghost.setAttribute("stroke", "#cbd5e1");
+          ghost.setAttribute("stroke-width", "2.5");
+          ghost.setAttribute("stroke-linecap", "round");
+          ghost.setAttribute("opacity", "0.42");
+          this.svg.appendChild(ghost);
+        });
+
+        // 若正在顯示半三聲，用虛線畫出「被切掉的上揚尾巴」
+        if (activeToneKey === "t3h") {
+          const cutTail = document.createElementNS(ns, "path");
+          cutTail.setAttribute("d", `M 210 ${this.levelToY(1)} Q 250 ${this.levelToY(1.4)} 292 ${this.levelToY(4)}`);
+          cutTail.setAttribute("fill", "none");
+          cutTail.setAttribute("stroke", "#94a3b8");
+          cutTail.setAttribute("stroke-width", "3");
+          cutTail.setAttribute("stroke-dasharray", "6 6");
+          cutTail.setAttribute("stroke-linecap", "round");
+          this.svg.appendChild(cutTail);
+
+          const cutMark = document.createElementNS(ns, "text");
+          cutMark.setAttribute("x", "212");
+          cutMark.setAttribute("y", this.levelToY(1) + 22);
+          cutMark.setAttribute("font-size", "12");
+          cutMark.setAttribute("font-weight", "800");
+          cutMark.setAttribute("fill", "#e11d48");
+          cutMark.textContent = "✂️ 切掉上揚尾巴";
+          this.svg.appendChild(cutMark);
+        }
+
+        // 繪製主角聲調曲線與發光追蹤圓點
+        if (activeToneKey && TONE_DEFS[activeToneKey]) {
+          const def = TONE_DEFS[activeToneKey];
+          const path = document.createElementNS(ns, "path");
+          path.setAttribute("d", this.buildPathD(activeToneKey));
+          path.setAttribute("fill", "none");
+          path.setAttribute("stroke", def.color);
+          path.setAttribute("stroke-width", "6");
+          path.setAttribute("stroke-linecap", "round");
+          this.svg.appendChild(path);
+          this.activePath = path;
+
+          const startPt = path.getPointAtLength(0);
+
+          const halo = document.createElementNS(ns, "circle");
+          halo.setAttribute("cx", startPt.x);
+          halo.setAttribute("cy", startPt.y);
+          halo.setAttribute("r", "13");
+          halo.setAttribute("fill", def.color);
+          halo.setAttribute("opacity", "0.24");
+          this.svg.appendChild(halo);
+          this.halo = halo;
+
+          const dot = document.createElementNS(ns, "circle");
+          dot.setAttribute("cx", startPt.x);
+          dot.setAttribute("cy", startPt.y);
+          dot.setAttribute("r", "7.5");
+          dot.setAttribute("fill", "#ffffff");
+          dot.setAttribute("stroke", def.color);
+          dot.setAttribute("stroke-width", "4");
+          this.svg.appendChild(dot);
+          this.dot = dot;
+
+          if (this.badge) {
+            this.badge.className = `tone-badge ${def.badgeClass}`;
+            this.badge.textContent = `${def.name} (${def.val})`;
+          }
+        } else {
+          this.activePath = null;
+          this.dot = null;
+          this.halo = null;
+        }
+      }
+
+      setProgress(p) {
+        if (!this.activePath || !this.dot || !this.halo) return;
+        const len = this.activePath.getTotalLength();
+        const pt = this.activePath.getPointAtLength(Math.max(0, Math.min(1, p)) * len);
+        this.dot.setAttribute("cx", pt.x);
+        this.dot.setAttribute("cy", pt.y);
+        this.halo.setAttribute("cx", pt.x);
+        this.halo.setAttribute("cy", pt.y);
+      }
+
+      // 配合語音朗讀自動平滑跑一次曲線動畫
+      animateOver(toneKey, durationMs = 680) {
+        if (this.animFrame) cancelAnimationFrame(this.animFrame);
+        this.render(toneKey);
+        const start = performance.now();
+        const step = () => {
+          const p = Math.min(1, (performance.now() - start) / durationMs);
+          this.setProgress(p);
+          if (p < 1) {
+            this.animFrame = requestAnimationFrame(step);
+          }
+        };
+        this.animFrame = requestAnimationFrame(step);
+      }
+    }
+
+    /* ==========================================================================
+       4. 瀏覽器普通話語音合成管理器（解決 Chrome / Safari 常見中斷與語音篩選）
+       ========================================================================== */
+    const SpeechMgr = {
+      voices: [],
+      selectedVoiceURI: "",
+      rate: 0.85,
+      pauseEnabled: true,
+      hasMandarinVoice: false,
+      activeUtterance: null, // 防止 Chrome GC 導致 onend 不觸發
+
+      scoreVoice(v) {
+        const name = (v.name || "").toLowerCase();
+        const lang = (v.lang || "").replace("_", "-").toLowerCase();
+        // 排除粵語與台灣腔，只保留普通話（zh-CN / zh-Hans / cmn-Hans）
+        if (lang.includes("hk") || lang.includes("tw") || lang.includes("mo") || lang.includes("yue")) {
+          return -1;
+        }
+        const isZhCN = lang.startsWith("zh-cn") || lang.startsWith("zh-hans") || lang.startsWith("cmn-hans") || lang === "zh";
+        if (!isZhCN) return -1;
+
+        let score = 50;
+        if (name.includes("xiaoxiao")) score = 100;
+        else if (name.includes("xiaoyi")) score = 95;
+        else if (name.includes("yunxi")) score = 92;
+        else if (name.includes("yunyang")) score = 88;
+        else if (name.includes("tingting") || name.includes("ting-ting")) score = 86;
+        else if (name.includes("google") && (name.includes("普通话") || name.includes("zh-cn"))) score = 82;
+        else if (name.includes("lili") || name.includes("yaoyao") || name.includes("huihui") || name.includes("kangkang")) score = 70;
+
+        if (name.includes("natural") || name.includes("online") || name.includes("enhanced") || name.includes("premium")) {
+          score += 5;
+        }
+        return score;
+      },
+
+      loadVoices() {
+        const select = document.getElementById("voiceSelect");
+        const alertBox = document.getElementById("voiceAlert");
+        if (!("speechSynthesis" in window)) {
+          this.hasMandarinVoice = false;
+          select.innerHTML = `<option value="">瀏覽器不支援語音合成</option>`;
+          alertBox.classList.add("show");
+          return;
+        }
+
+        const raw = window.speechSynthesis.getVoices() || [];
+        const scored = raw
+          .map(v => ({ voice: v, score: this.scoreVoice(v) }))
+          .filter(item => item.score >= 0)
+          .sort((a, b) => b.score - a.score);
+
+        this.voices = scored.map(s => s.voice);
+        this.hasMandarinVoice = this.voices.length > 0;
+
+        select.innerHTML = "";
+        if (this.voices.length === 0) {
+          select.innerHTML = `<option value="">未偵測到 zh-CN 語音（僅用純音高）</option>`;
+          alertBox.classList.add("show");
+          this.selectedVoiceURI = "";
+          return;
+        }
+
+        alertBox.classList.remove("show");
+        this.voices.forEach((v, idx) => {
+          const opt = document.createElement("option");
+          opt.value = v.voiceURI;
+          opt.textContent = idx === 0 ? `★ ${v.name} (${v.lang})` : `${v.name} (${v.lang})`;
+          select.appendChild(opt);
+        });
+
+        // 若先前未選或已失效，自動選用最高分自然普通話語音
+        if (!this.selectedVoiceURI || !this.voices.some(v => v.voiceURI === this.selectedVoiceURI)) {
+          this.selectedVoiceURI = this.voices[0].voiceURI;
+        }
+        select.value = this.selectedVoiceURI;
+      },
+
+      getSelectedVoice() {
+        return this.voices.find(v => v.voiceURI === this.selectedVoiceURI) || this.voices[0] || null;
+      },
+
+      cancel() {
+        if ("speechSynthesis" in window) {
+          try { window.speechSynthesis.cancel(); } catch (_) {}
+        }
+        this.activeUtterance = null;
+      },
+
+      speak(text, { rateOffset = 0, sessionCheck = null } = {}) {
+        return new Promise((resolve) => {
+          if (!("speechSynthesis" in window) || !text) {
+            resolve();
+            return;
+          }
+
+          this.cancel();
+
+          // 延遲 50ms 避開 Chrome/Safari cancel 後立刻 speak 偶發吞音的問題
+          setTimeout(() => {
+            if (sessionCheck && !sessionCheck()) {
+              resolve();
+              return;
+            }
+
+            const u = new SpeechSynthesisUtterance(text);
+            u.lang = "zh-CN"; // 強制指定普通話
+            const chosen = this.getSelectedVoice();
+            if (chosen) u.voice = chosen;
+            u.rate = Math.max(0.55, Math.min(1.25, this.rate + rateOffset));
+            u.pitch = 1.0;
+
+            this.activeUtterance = u;
+            let settled = false;
+
+            const done = () => {
+              if (settled) return;
+              settled = true;
+              clearTimeout(watchdog);
+              if (this.activeUtterance === u) this.activeUtterance = null;
+              resolve();
+            };
+
+            u.onend = done;
+            u.onerror = done;
+
+            // 保底計時器：萬一瀏覽器遺漏 onend，自動推進避免卡死
+            const estMs = Math.max(2800, text.length * 420 / u.rate + 2500);
+            const watchdog = setTimeout(done, estMs);
+
+            try {
+              window.speechSynthesis.speak(u);
+            } catch (_) {
+              done();
+            }
+          }, 55);
+        });
+      }
+    };
+
+    /* ==========================================================================
+       5. 全域播放工作階段管理（確保切換分頁或新點擊時乾淨中斷舊聲音）
+       ========================================================================== */
+    let globalSession = 0;
+    let activeTimers = [];
+
+    function newSession() {
+      globalSession += 1;
+      activeTimers.forEach(id => clearTimeout(id));
+      activeTimers = [];
+      SpeechMgr.cancel();
+      pitchEngine.stopAll();
+      hideRepeatBanner();
+      return globalSession;
+    }
+
+    function waitMs(ms, sid) {
+      return new Promise((resolve) => {
+        const id = setTimeout(() => {
+          resolve(globalSession === sid);
+        }, ms);
+        activeTimers.push(id);
+      });
+    }
+
+    // 1.5 秒「換你讀！」倒數計時器
+    function runRepeatPause(sid) {
+      return new Promise((resolve) => {
+        if (!SpeechMgr.pauseEnabled || globalSession !== sid) {
+          resolve();
+          return;
+        }
+        const total = 1500;
+        const banner = document.getElementById("repeatBanner");
+        const secEl = document.getElementById("repeatSec");
+        const fillEl = document.getElementById("repeatBarFill");
+
+        banner.classList.add("active");
+        pitchEngine.playSfx("turn");
+
+        const start = performance.now();
+        const tick = () => {
+          if (globalSession !== sid) {
+            hideRepeatBanner();
+            resolve();
+            return;
+          }
+          const elapsed = performance.now() - start;
+          const remain = Math.max(0, total - elapsed);
+          const pct = (remain / total) * 100;
+          secEl.textContent = `${(remain / 1000).toFixed(1)}s`;
+          fillEl.style.width = `${pct}%`;
+
+          if (remain > 0) {
+            requestAnimationFrame(tick);
+          } else {
+            hideRepeatBanner();
+            resolve();
+          }
+        };
+        requestAnimationFrame(tick);
+      });
+    }
+
+    function hideRepeatBanner() {
+      const banner = document.getElementById("repeatBanner");
+      if (banner) banner.classList.remove("active");
+    }
+
+    /* ==========================================================================
+       6. 分頁一：音頻課堂播放器邏輯
+       ========================================================================== */
+    const classroomChart = new ToneSvgChart(
+      document.getElementById("classroomSvg"),
+      document.getElementById("classroomToneBadge")
+    );
+
+    const Classroom = {
+      trackIdx: 0,
+      stepIdx: 0,
+      isPlaying: false,
+      isPaused: false,
+
+      init() {
+        this.renderPlaylist();
+        this.updateUIIdle();
+
+        document.getElementById("btnPlayPause").addEventListener("click", () => {
+          pitchEngine.ensureContext();
+          if (this.isPlaying) {
+            this.pause();
+          } else {
+            this.play(this.trackIdx, this.isPaused ? this.stepIdx : 0);
+          }
+        });
+
+        document.getElementById("btnStop").addEventListener("click", () => this.stop());
+        document.getElementById("btnPrevTrack").addEventListener("click", () => {
+          pitchEngine.ensureContext();
+          const prev = (this.trackIdx - 1 + AUDIO_TRACKS.length) % AUDIO_TRACKS.length;
+          this.play(prev, 0);
+        });
+        document.getElementById("btnNextTrack").addEventListener("click", () => {
+          pitchEngine.ensureContext();
+          const next = (this.trackIdx + 1) % AUDIO_TRACKS.length;
+          this.play(next, 0);
+        });
+      },
+
+      renderPlaylist() {
+        const list = document.getElementById("trackList");
+        list.innerHTML = "";
+        AUDIO_TRACKS.forEach((tr, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "track-item" + (idx === this.trackIdx ? " active" : "");
+          btn.innerHTML = `
+            <div class="track-num">${tr.id}</div>
+            <div class="track-info">
+              <div class="track-name">第 ${tr.id} 軌：${tr.title}</div>
+              <div class="track-meta">${tr.meta}</div>
+            </div>
+            <div class="track-state">${idx === this.trackIdx && this.isPlaying ? "🔊" : "▶️"}</div>
+          `;
+          btn.addEventListener("click", () => {
+            pitchEngine.ensureContext();
+            this.play(idx, 0);
+          });
+          list.appendChild(btn);
+        });
+      },
+
+      updatePlayBtn() {
+        const btn = document.getElementById("btnPlayPause");
+        if (this.isPlaying) {
+          btn.textContent = "⏸ 暫停播放";
+          btn.classList.add("playing");
+        } else if (this.isPaused) {
+          btn.textContent = "▶️ 繼續播放";
+          btn.classList.remove("playing");
+        } else {
+          btn.textContent = "▶️ 播放整課";
+          btn.classList.remove("playing");
+        }
+      },
+
+      updateUIIdle() {
+        const tr = AUDIO_TRACKS[this.trackIdx];
+        document.getElementById("focusTrackTag").textContent = `第 ${tr.id} 軌 / 共 ${AUDIO_TRACKS.length} 軌`;
+        document.getElementById("progressLabel").textContent = `第 ${tr.id} 軌：${tr.title}`;
+        document.getElementById("progressStep").textContent = `${this.stepIdx} / ${tr.steps.length}`;
+        document.getElementById("progressFill").style.width = `${(this.stepIdx / tr.steps.length) * 100}%`;
+        this.updatePlayBtn();
+        this.renderPlaylist();
+      },
+
+      pause() {
+        newSession();
+        this.isPlaying = false;
+        this.isPaused = true;
+        this.updatePlayBtn();
+        this.renderPlaylist();
+      },
+
+      stop() {
+        newSession();
+        this.isPlaying = false;
+        this.isPaused = false;
+        this.stepIdx = 0;
+        const tr = AUDIO_TRACKS[this.trackIdx];
+        const wordEl = document.getElementById("focusWord");
+        wordEl.classList.remove("poem-mode");
+        wordEl.textContent = `第 ${tr.id} 軌已就緒`;
+        document.getElementById("focusPinyin").textContent = tr.title;
+        document.getElementById("focusCue").textContent = "按下「播放整課」即可開始聽課與跟讀";
+        classroomChart.render("t3");
+        this.updateUIIdle();
+      },
+
+      async play(trackIdx, startStep = 0) {
+        const sid = newSession();
+        this.trackIdx = trackIdx;
+        this.stepIdx = startStep;
+        this.isPlaying = true;
+        this.isPaused = false;
+        this.updatePlayBtn();
+        this.renderPlaylist();
+
+        for (let t = trackIdx; t < AUDIO_TRACKS.length; t++) {
+          if (globalSession !== sid) return;
+          this.trackIdx = t;
+          const tr = AUDIO_TRACKS[t];
+          this.renderPlaylist();
+
+          const fromStep = t === trackIdx ? startStep : 0;
+          for (let s = fromStep; s < tr.steps.length; s++) {
+            if (globalSession !== sid) return;
+            this.stepIdx = s;
+            const step = tr.steps[s];
+
+            // 更新焦點大字與進度條
+            document.getElementById("focusTrackTag").textContent = `第 ${tr.id} 軌 / 共 ${AUDIO_TRACKS.length} 軌`;
+            document.getElementById("focusPinyin").textContent = step.py || "";
+            const wordEl = document.getElementById("focusWord");
+            wordEl.classList.toggle("poem-mode", !!step.poemMode);
+            wordEl.innerHTML = step.word;
+            document.getElementById("focusCue").textContent = step.cue || "";
+
+            document.getElementById("progressLabel").textContent = `第 ${tr.id} 軌：${tr.title}`;
+            document.getElementById("progressStep").textContent = `${s + 1} / ${tr.steps.length}`;
+            document.getElementById("progressFill").style.width = `${((s + 1) / tr.steps.length) * 100}%`;
+
+            // 依步驟類型播放純音高或真人語音
+            if (step.type === "pitch") {
+              classroomChart.render(step.tone);
+              await pitchEngine.playTonePitch(
+                step.tone,
+                (p) => classroomChart.setProgress(p),
+                () => globalSession === sid
+              );
+              await waitMs(280, sid);
+            } else {
+              if (step.tone) {
+                classroomChart.animateOver(step.tone, 720);
+              } else {
+                classroomChart.render(null);
+                document.getElementById("classroomToneBadge").className = "tone-badge badge-neutral";
+                document.getElementById("classroomToneBadge").textContent = "語音講解中";
+              }
+              await SpeechMgr.speak(step.speak, {
+                rateOffset: step.rateOffset || 0,
+                sessionCheck: () => globalSession === sid
+              });
+            }
+
+            if (globalSession !== sid) return;
+
+            // 示範詞語後「換你讀！」1.5 秒跟讀留白
+            if (step.pause) {
+              await runRepeatPause(sid);
+            } else {
+              await waitMs(260, sid);
+            }
+          }
+
+          // 軌與軌之間的自然轉場留白
+          if (t < AUDIO_TRACKS.length - 1 && globalSession === sid) {
+            await waitMs(650, sid);
+          }
+        }
+
+        if (globalSession === sid) {
+          this.isPlaying = false;
+          this.isPaused = false;
+          this.stepIdx = 0;
+          this.updatePlayBtn();
+          this.renderPlaylist();
+        }
+      }
+    };
+
+    /* ==========================================================================
+       7. 分頁二：點讀聲調板（純音高 + 真人示範 + 一鍵對比 + 分類詞卡）
+       ========================================================================== */
+    const boardChart = new ToneSvgChart(
+      document.getElementById("boardSvg"),
+      document.getElementById("boardToneBadge")
+    );
+
+    const ToneBoard = {
+      init() {
+        this.renderToneButtons();
+        this.renderWordGroups();
+
+        document.getElementById("btnCompareHalf").addEventListener("click", () => {
+          pitchEngine.ensureContext();
+          this.playHalfCompare();
+        });
+      },
+
+      setNowPlaying(wordHtml, subText) {
+        document.getElementById("boardNowWord").innerHTML = wordHtml;
+        document.getElementById("boardNowSub").textContent = subText;
+      },
+
+      renderToneButtons() {
+        const grid = document.getElementById("toneButtonsGrid");
+        grid.innerHTML = "";
+        const order = ["t1", "t2", "t3", "t3h", "t4"];
+
+        order.forEach(key => {
+          const d = TONE_DEFS[key];
+          const card = document.createElement("div");
+          card.className = `tone-card ${key}`;
+          card.id = `toneCard_${key}`;
+          card.innerHTML = `
+            <div class="tone-card-title" style="color:${d.color};">${d.name}</div>
+            <div class="tone-card-val ${d.badgeClass}">調值 ${d.val}</div>
+            <div class="tone-card-demo">${d.demoWord}</div>
+            <div class="tone-card-py">${d.demoPinyin}</div>
+            <div class="tone-card-actions">
+              <button type="button" class="mini-act-btn" data-act="pitch" data-tone="${key}">🎵 純音高</button>
+              <button type="button" class="mini-act-btn primary-tone" data-act="voice" data-tone="${key}">🗣️ 示範</button>
+            </div>
+          `;
+          grid.appendChild(card);
+        });
+
+        grid.addEventListener("click", (e) => {
+          const btn = e.target.closest("button[data-act]");
+          if (!btn) return;
+          pitchEngine.ensureContext();
+          const toneKey = btn.dataset.tone;
+          const act = btn.dataset.act;
+          this.triggerToneCard(toneKey, act);
+        });
+      },
+
+      async triggerToneCard(toneKey, act) {
+        const sid = newSession();
+        Classroom.isPlaying = false;
+        Classroom.updatePlayBtn();
+        const d = TONE_DEFS[toneKey];
+
+        // 卡片高亮脈動
+        document.querySelectorAll(".tone-card").forEach(c => c.classList.remove("pulse"));
+        const card = document.getElementById(`toneCard_${toneKey}`);
+        if (card) card.classList.add("pulse");
+
+        if (act === "pitch") {
+          this.setNowPlaying(`${d.name}（${d.val}）`, `正在播放純音高滑音：${d.sub}`);
+          boardChart.render(toneKey);
+          await pitchEngine.playTonePitch(
+            toneKey,
+            (p) => boardChart.setProgress(p),
+            () => globalSession === sid
+          );
+        } else {
+          this.setNowPlaying(`${d.demoWord}（${d.demoPinyin}）`, `${d.name} ${d.val}・${d.sub}`);
+          boardChart.animateOver(toneKey, 700);
+          await SpeechMgr.speak(d.demoSpeak, { sessionCheck: () => globalSession === sid });
+        }
+      },
+
+      // 一鍵對比：全三聲 214（「好」）vs 半三聲 211（「老師」）
+      async playHalfCompare() {
+        const sid = newSession();
+        Classroom.isPlaying = false;
+        Classroom.updatePlayBtn();
+
+        // 1. 全三聲 214
+        this.setNowPlaying("<span class='hl-t3'>好</span>（全三聲 214）", "先聽全三聲純音高：先降到底，再揚起");
+        boardChart.render("t3");
+        await pitchEngine.playTonePitch("t3", p => boardChart.setProgress(p), () => globalSession === sid);
+        if (globalSession !== sid) return;
+        await waitMs(180, sid);
+        boardChart.animateOver("t3", 760);
+        await SpeechMgr.speak("好", { sessionCheck: () => globalSession === sid });
+        if (globalSession !== sid) return;
+
+        await waitMs(520, sid);
+        if (globalSession !== sid) return;
+
+        // 2. 半三聲 211
+        this.setNowPlaying("<span class='hl-t3h'>老</span>師（半三聲 211）", "再聽半三聲純音高：只降不升，切掉尾巴！");
+        boardChart.render("t3h");
+        await pitchEngine.playTonePitch("t3h", p => boardChart.setProgress(p), () => globalSession === sid);
+        if (globalSession !== sid) return;
+        await waitMs(180, sid);
+        boardChart.animateOver("t3h", 620);
+        await SpeechMgr.speak("老师", { sessionCheck: () => globalSession === sid });
+      },
+
+      renderWordGroups() {
+        const container = document.getElementById("wordCardsContainer");
+        container.innerHTML = "";
+
+        WORD_GROUPS.forEach((grp, gIdx) => {
+          const sec = document.createElement("div");
+          sec.className = "group-section";
+
+          const header = document.createElement("div");
+          header.className = "group-header";
+          header.innerHTML = `<h3 class="group-title"><span class="tone-badge ${grp.badgeClass}">點讀</span>${grp.title}</h3>`;
+          sec.appendChild(header);
+
+          const grid = document.createElement("div");
+          grid.className = "word-grid";
+
+          grp.items.forEach((item, iIdx) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "word-card";
+            btn.dataset.g = gIdx;
+            btn.dataset.i = iIdx;
+            btn.innerHTML = `
+              <div class="word-hanzi">${item.html}</div>
+              <div class="word-py">${item.py}</div>
+              <div class="word-rule ${item.badge}">${item.rule}</div>
+            `;
+            btn.addEventListener("click", () => {
+              pitchEngine.ensureContext();
+              this.speakWordCard(item, btn);
+            });
+            grid.appendChild(btn);
+          });
+
+          sec.appendChild(grid);
+          container.appendChild(sec);
+        });
+      },
+
+      async speakWordCard(item, btnEl) {
+        const sid = newSession();
+        Classroom.isPlaying = false;
+        Classroom.updatePlayBtn();
+
+        document.querySelectorAll(".word-card").forEach(el => el.classList.remove("speaking"));
+        btnEl.classList.add("speaking");
+
+        this.setNowPlaying(item.html, `${item.py} ｜ ${item.rule}`);
+        boardChart.animateOver(item.tone, 680);
+
+        await SpeechMgr.speak(item.speak, { sessionCheck: () => globalSession === sid });
+        if (globalSession === sid) {
+          btnEl.classList.remove("speaking");
+        }
+      }
+    };
+
+    /* ==========================================================================
+       8. 分頁三：聽力辨調挑戰（10 題純聽音測驗）
+       ========================================================================== */
+    const Quiz = {
+      questions: [],
+      currentIdx: 0,
+      score: 0,
+      answered: false,
+      history: [],
+
+      init() {
+        this.questions = [...QUIZ_BANK];
+        document.getElementById("btnQuizPlay").addEventListener("click", () => {
+          pitchEngine.ensureContext();
+          this.playCurrentAudio();
+        });
+
+        document.getElementById("quizOptions").addEventListener("click", (e) => {
+          const btn = e.target.closest(".quiz-opt-btn");
+          if (!btn || this.answered) return;
+          pitchEngine.ensureContext();
+          this.submitAnswer(btn.dataset.choice);
+        });
+
+        document.getElementById("btnQuizNext").addEventListener("click", () => {
+          pitchEngine.ensureContext();
+          this.nextQuestion();
+        });
+
+        document.getElementById("btnQuizRestart").addEventListener("click", () => {
+          pitchEngine.ensureContext();
+          this.restart(true);
+        });
+
+        this.renderQuestion();
+      },
+
+      restart(shuffle = false) {
+        newSession();
+        this.questions = [...QUIZ_BANK];
+        if (shuffle) {
+          for (let i = this.questions.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [this.questions[i], this.questions[j]] = [this.questions[j], this.questions[i]];
+          }
+        }
+        this.currentIdx = 0;
+        this.score = 0;
+        this.history = [];
+        document.getElementById("quizResultArea").classList.remove("show");
+        document.getElementById("quizActiveArea").style.display = "block";
+        this.renderQuestion();
+        this.playCurrentAudio();
+      },
+
+      renderQuestion() {
+        const q = this.questions[this.currentIdx];
+        this.answered = false;
+
+        document.getElementById("quizCounter").textContent = `第 ${this.currentIdx + 1} / ${this.questions.length} 題`;
+        document.getElementById("quizScore").textContent = `得分：${this.score} 分`;
+
+        // 將要聽的目標字用明顯暖色框突出
+        const chars = Array.from(q.word);
+        const wordHtml = chars.map((ch, idx) =>
+          idx === q.targetIdx ? `<span class="quiz-target-char">${ch}</span>` : ch
+        ).join("");
+
+        document.getElementById("quizWordBox").innerHTML = wordHtml;
+        document.getElementById("quizHintText").textContent = `請聽詞語中的「${q.targetChar}」字實際怎麼讀？`;
+
+        const btns = document.querySelectorAll("#quizOptions .quiz-opt-btn");
+        btns.forEach(b => {
+          b.disabled = false;
+          b.classList.remove("opt-correct", "opt-wrong");
+        });
+
+        const fb = document.getElementById("quizFeedback");
+        fb.className = "quiz-feedback";
+      },
+
+      async playCurrentAudio() {
+        const q = this.questions[this.currentIdx];
+        const sid = newSession();
+        Classroom.isPlaying = false;
+        Classroom.updatePlayBtn();
+        await SpeechMgr.speak(q.speak, { sessionCheck: () => globalSession === sid });
+      },
+
+      async submitAnswer(choice) {
+        this.answered = true;
+        const q = this.questions[this.currentIdx];
+        const isRight = choice === q.answer;
+        if (isRight) this.score += 1;
+
+        this.history.push({ q, isRight });
+        document.getElementById("quizScore").textContent = `得分：${this.score} 分`;
+
+        const btns = document.querySelectorAll("#quizOptions .quiz-opt-btn");
+        btns.forEach(b => {
+          b.disabled = true;
+          if (b.dataset.choice === q.answer) b.classList.add("opt-correct");
+          else if (b.dataset.choice === choice && !isRight) b.classList.add("opt-wrong");
+        });
+
+        const fb = document.getElementById("quizFeedback");
+        const fbText = document.getElementById("quizFeedbackText");
+        const nextBtn = document.getElementById("btnQuizNext");
+
+        fb.className = `quiz-feedback show ${isRight ? "ok" : "ng"}`;
+        fbText.innerHTML = isRight
+          ? `✅ 答對了！<strong>${q.word}（${q.py}）</strong>：${q.explain}`
+          : `💡 正確答案是 <strong>${CHOICE_LABELS[q.answer]}</strong>。<br><strong>${q.word}（${q.py}）</strong>：${q.explain}`;
+
+        nextBtn.textContent = this.currentIdx === this.questions.length - 1 ? "查看總分 🏆" : "下一題 ➡️";
+
+        const sid = newSession();
+        pitchEngine.playSfx(isRight ? "correct" : "wrong");
+        await waitMs(380, sid);
+        if (globalSession !== sid) return;
+
+        const prefix = isRight ? "答对了！" : "再听听看！";
+        await SpeechMgr.speak(prefix + q.voiceExplain, { sessionCheck: () => globalSession === sid });
+      },
+
+      nextQuestion() {
+        if (this.currentIdx < this.questions.length - 1) {
+          this.currentIdx += 1;
+          this.renderQuestion();
+          this.playCurrentAudio();
+        } else {
+          this.showResult();
+        }
+      },
+
+      async showResult() {
+        const sid = newSession();
+        document.getElementById("quizActiveArea").style.display = "none";
+        document.getElementById("quizResultArea").classList.add("show");
+        document.getElementById("resultScoreBig").textContent = `${this.score} / ${this.questions.length} 分`;
+
+        let comment = "";
+        let voiceMsg = "";
+        if (this.score === 10) {
+          comment = "太厲害了！全對滿分，你是普通話聲調小達人！";
+          voiceMsg = "太厉害了！十分满分，你是普通话声调小达人！";
+        } else if (this.score >= 8) {
+          comment = "表現非常出色！再多聽幾次半三聲和變調就拿滿分了！";
+          voiceMsg = "表现非常出色！已经掌握得很好了！";
+        } else if (this.score >= 5) {
+          comment = "進步很快喔！可以點擊下方詞語再聽一次，或回音頻課堂複習。";
+          voiceMsg = "做得不错，再多听几次半三声和变调，下次一定更高分！";
+        } else {
+          comment = "別氣餒！先到「點讀聲調板」按一鍵對比多聽幾次，再回來挑戰！";
+          voiceMsg = "别气馁，先去点读声调板多听几次，再来挑战吧！";
+        }
+
+        document.getElementById("resultComment").textContent = comment;
+
+        const reviewList = document.getElementById("resultReviewList");
+        reviewList.innerHTML = "";
+        this.history.forEach(item => {
+          const chip = document.createElement("button");
+          chip.type = "button";
+          chip.className = "review-chip";
+          chip.innerHTML = `${item.isRight ? "✅" : "❌"} <span style="font-family:var(--font-kai);font-size:1.15rem;">${item.q.word}</span> <small style="color:#64748b;">(${CHOICE_LABELS[item.q.answer]})</small>`;
+          chip.addEventListener("click", () => {
+            pitchEngine.ensureContext();
+            const rSid = newSession();
+            SpeechMgr.speak(item.q.speak, { sessionCheck: () => globalSession === rSid });
+          });
+          reviewList.appendChild(chip);
+        });
+
+        pitchEngine.playSfx("complete");
+        await waitMs(520, sid);
+        if (globalSession !== sid) return;
+        await SpeechMgr.speak(voiceMsg, { sessionCheck: () => globalSession === sid });
+      }
+    };
+
+    /* ==========================================================================
+       9. 分頁切換、全域控制綁定與初始化
+       ========================================================================== */
+    function initApp() {
+      // 分頁切換
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const target = btn.dataset.tab;
+          // 切換分頁時停止正在播放的聲音，避免重疊
+          newSession();
+          Classroom.isPlaying = false;
+          Classroom.updatePlayBtn();
+          Classroom.renderPlaylist();
+
+          document.querySelectorAll(".tab-btn").forEach(b => {
+            b.classList.toggle("active", b === btn);
+            b.setAttribute("aria-selected", b === btn ? "true" : "false");
+          });
+          document.querySelectorAll(".tab-panel").forEach(p => {
+            p.classList.toggle("active", p.id === `tab-${target}`);
+          });
+        });
+      });
+
+      // 語音選單綁定
+      document.getElementById("voiceSelect").addEventListener("change", (e) => {
+        SpeechMgr.selectedVoiceURI = e.target.value;
+      });
+
+      // 語速按鈕綁定
+      document.querySelectorAll(".speed-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          SpeechMgr.rate = parseFloat(btn.dataset.rate);
+          document.querySelectorAll(".speed-btn").forEach(b => b.classList.toggle("active", b === btn));
+        });
+      });
+
+      // 跟讀停頓開關綁定
+      document.getElementById("pauseToggle").addEventListener("change", (e) => {
+        SpeechMgr.pauseEnabled = e.target.checked;
+      });
+
+      // 載入系統普通話語音（兼容 Chrome 非同步載入與 iPad Safari 延遲載入）
+      SpeechMgr.loadVoices();
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.onvoiceschanged = () => SpeechMgr.loadVoices();
+        setTimeout(() => SpeechMgr.loadVoices(), 400);
+        setTimeout(() => SpeechMgr.loadVoices(), 1200);
+      }
+
+      Classroom.init();
+      ToneBoard.init();
+      Quiz.init();
+    }
+
+    window.addEventListener("DOMContentLoaded", initApp);
+    window.addEventListener("beforeunload", () => newSession());
+  </script>
+</body>
+</html>
