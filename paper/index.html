@@ -681,7 +681,13 @@
       height: 100%;
     }
   }
-</style>
+
+    /* Accessibility polish: visible focus + reduced motion */
+    :focus-visible { outline: 3px solid #b45309; outline-offset: 2px; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+    }
+  </style>
 <style id="dynamic-page-style"></style>
 </head>
 <body>
@@ -748,7 +754,7 @@
               </div>
             </div>
           </div>
-          <label class="checkbox-row">
+          <label class="checkbox-row" for="linedEdgeToEdge">
             <input type="checkbox" id="linedEdgeToEdge" checked onchange="update()">
             橫線延伸至紙張左右邊緣（經典單行紙樣式）
           </label>
@@ -811,7 +817,7 @@
               </select>
             </div>
           </div>
-          <label class="checkbox-row">
+          <label class="checkbox-row" for="graphSnapMajor">
             <input type="checkbox" id="graphSnapMajor" checked onchange="update()">
             外框自動對齊整數大格（避免邊緣出現半格）
           </label>
@@ -892,11 +898,11 @@
             </div>
           </div>
 
-          <label class="checkbox-row">
+          <label class="checkbox-row" for="musicSideBars">
             <input type="checkbox" id="musicSideBars" checked onchange="update()">
             左右封閉邊線（標準樂譜樣式）
           </label>
-          <label class="checkbox-row">
+          <label class="checkbox-row" for="musicFinalBar">
             <input type="checkbox" id="musicFinalBar" onchange="update()">
             最後一行結尾加上終止雙小節線
           </label>
@@ -954,11 +960,11 @@
             </div>
           </div>
 
-          <label class="checkbox-row" id="dseContinueRow">
+          <label class="checkbox-row" id="dseContinueRow" for="dseContinueCount">
             <input type="checkbox" id="dseContinueCount" checked onchange="update()">
             多頁跨頁累計字數（如第 2 頁續計 500–800 字）
           </label>
-          <label class="checkbox-row">
+          <label class="checkbox-row" for="dseMidMark">
             <input type="checkbox" id="dseMidMark" checked onchange="update()">
             顯示每行中線加粗及外框（方便快速點算字數）
           </label>
@@ -1052,11 +1058,11 @@
               <input type="color" id="engHkRedColor" value="#10b981" oninput="update()" onchange="update()">
             </div>
           </div>
-          <label class="checkbox-row">
+          <label class="checkbox-row" for="engEdgeToEdge">
             <input type="checkbox" id="engEdgeToEdge" checked onchange="update()">
             橫線延伸至紙張左右邊緣（港式功課簿樣式）
           </label>
-          <label class="checkbox-row hidden" id="engRedBaseRow" style="display:none">
+          <label class="checkbox-row hidden" id="engRedBaseRow" style="display:none" for="engRedBase">
             <input type="checkbox" id="engRedBase" checked onchange="update()">
             第三條基準線以紅色顯示（標準英文習字簿樣式）
           </label>
@@ -1126,12 +1132,12 @@
         </div>
 
         <div class="field" style="margin-top: 8px;">
-          <label>頁邊距 (mm)</label>
+          <span>頁邊距 (mm)</span>
           <div class="grid-4">
-            <input type="number" id="marginTop" value="24" min="0" max="60" step="1" title="上邊距" oninput="update()" onchange="clampAndUpdate(this, 0, 60, 24)">
-            <input type="number" id="marginBottom" value="15" min="0" max="60" step="1" title="下邊距" oninput="update()" onchange="clampAndUpdate(this, 0, 60, 15)">
-            <input type="number" id="marginLeft" value="12" min="0" max="60" step="1" title="左邊距" oninput="update()" onchange="clampAndUpdate(this, 0, 60, 12)">
-            <input type="number" id="marginRight" value="12" min="0" max="60" step="1" title="右邊距" oninput="update()" onchange="clampAndUpdate(this, 0, 60, 12)">
+            <input type="number" id="marginTop" value="24" min="0" max="60" step="1" aria-label="上邊距 (mm)" title="上邊距" oninput="update()" onchange="clampAndUpdate(this, 0, 60, 24)">
+            <input type="number" id="marginBottom" value="15" min="0" max="60" step="1" aria-label="下邊距 (mm)" title="下邊距" oninput="update()" onchange="clampAndUpdate(this, 0, 60, 15)">
+            <input type="number" id="marginLeft" value="12" min="0" max="60" step="1" aria-label="左邊距 (mm)" title="左邊距" oninput="update()" onchange="clampAndUpdate(this, 0, 60, 12)">
+            <input type="number" id="marginRight" value="12" min="0" max="60" step="1" aria-label="右邊距 (mm)" title="右邊距" oninput="update()" onchange="clampAndUpdate(this, 0, 60, 12)">
           </div>
           <div class="margin-labels">
             <span>上</span><span>下</span><span>左</span><span>右</span>
@@ -1204,7 +1210,7 @@
             <input type="color" id="redLineColor" value="#ef4444" oninput="update()" onchange="update()">
           </div>
         </div>
-        <label class="checkbox-row" id="redHeightRow">
+        <label class="checkbox-row" id="redHeightRow" for="redLineFullHeight">
           <input type="checkbox" id="redLineFullHeight" checked onchange="update()">
           紅線貫穿全頁（頂至底）
         </label>
@@ -1281,7 +1287,7 @@
           </div>
         </div>
 
-        <label class="checkbox-row" style="margin-top: 6px;">
+        <label class="checkbox-row" style="margin-top: 6px;" for="showPageNumber">
           <input type="checkbox" id="showPageNumber" onchange="update()">
           底部置中顯示頁碼（如 1 / 5）
         </label>
@@ -1301,17 +1307,17 @@
 
   <main class="preview-pane">
     <div class="preview-toolbar">
-      <div id="infoText">等待瀏覽器執行腳本…</div>
+      <div id="infoText" aria-live="polite">等待瀏覽器執行腳本…</div>
       <div class="toolbar-actions">
         <div class="page-nav hidden" id="pageNav" style="display:none">
-          <button type="button" class="zoom-btn" id="btnPrevPage" onclick="changePreviewPage(-1)">‹</button>
+          <button type="button" class="zoom-btn" id="btnPrevPage" aria-label="上一頁" onclick="changePreviewPage(-1)">‹</button>
           <span id="pageNavLabel">1 / 1 頁</span>
-          <button type="button" class="zoom-btn" id="btnNextPage" onclick="changePreviewPage(1)">›</button>
+          <button type="button" class="zoom-btn" id="btnNextPage" aria-label="下一頁" onclick="changePreviewPage(1)">›</button>
         </div>
         <div class="zoom-controls">
-          <button type="button" class="zoom-btn" onclick="changeZoom(-0.1)">－</button>
+          <button type="button" class="zoom-btn" aria-label="縮小預覽" onclick="changeZoom(-0.1)">－</button>
           <span id="zoomLabel">100%</span>
-          <button type="button" class="zoom-btn" onclick="changeZoom(0.1)">＋</button>
+          <button type="button" class="zoom-btn" aria-label="放大預覽" onclick="changeZoom(0.1)">＋</button>
           <button type="button" class="zoom-btn" onclick="resetZoom()">適應畫面</button>
         </div>
       </div>
@@ -1322,7 +1328,7 @@
         如果畫面一直停留在這個提示、按鍵沒有反應，代表你目前使用的開啟方式（例如 <b>應用程式內置檔案預覽</b> 或 <b>iOS「檔案」App 快速檢視</b>）封鎖了 HTML 腳本。<br>
         請先<b>下載／儲存此檔案</b>，再以 <b>Chrome、Edge、Safari</b> 開啟，即可正常使用全部功能。
       </div>
-      <div class="paper-sheet" id="paperSheet"></div>
+      <div class="paper-sheet" id="paperSheet" role="img" aria-label="紙張預覽"></div>
     </div>
   </main>
 </div>
