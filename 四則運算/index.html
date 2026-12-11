@@ -434,7 +434,7 @@
   .dimmed{opacity:.28;}
 
   .paren{font-weight:700;color:#475569;padding:0 2px;font-size:1.03em;}
-  .eq{color:#64748b;font-weight:700;margin:0 2px;}
+  .eq{color:#475569;font-weight:700;margin:0 2px;}
 
   .ansinput{
     font:inherit;
@@ -1037,7 +1037,7 @@
     display:inline-flex;
     align-items:center;
     justify-content:center;
-    color:#64748b;
+    color:#475569;
     font-weight:800;
     font-size:1.05rem;
     user-select:none;
@@ -1096,7 +1096,7 @@
     border:1px dashed #cbd5e1;
     border-radius:6px;
     background:#f8fafc;
-    color:#64748b;
+    color:#475569;
     font-weight:700;
   }
 
@@ -1383,7 +1383,7 @@
     grid-template-columns:repeat(var(--cols), 1ch) auto;
   }
   .v-cell{text-align:center;white-space:nowrap;}
-  .v-cell.op{color:#64748b;font-weight:700;}
+  .v-cell.op{color:#475569;font-weight:700;}
   .v-cell.res{font-weight:700;color:#0f172a;}
   .v-cell.dot{font-weight:700;}
   .v-rule{
@@ -1419,7 +1419,7 @@
   .v-cell.borrow-cell.two-digit{font-size:.71em;letter-spacing:-0.04em;}
   .v-note-cell{
     font-size:.72em;
-    color:#64748b;
+    color:#475569;
     font-weight:600;
     white-space:nowrap;
     padding-left:0.4ch;
@@ -1997,7 +1997,13 @@
     .v-div-q,.v-div-divisor,.v-div-arc,.v-div-pulled,.v-div-rem-zero,.v-div-rem-val,.v-sdiv-divisor,.v-sdiv-qrow{color:#000 !important;}
     .v-div-note,.v-div-rem-tag{background:#fff !important;border-color:#777 !important;color:#222 !important;}
   }
-</style>
+
+    /* Accessibility polish: visible focus + reduced motion */
+    :focus-visible { outline: 3px solid #b45309; outline-offset: 2px; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+    }
+  </style>
 </head>
 <body>
 
@@ -2030,7 +2036,7 @@
 <div class="panel no-print">
   <!-- 第一列：橫式出題參數 -->
   <div class="control-row">
-    <label class="field">題數
+    <label class="field" for="qCount">題數
       <select id="qCount">
         <option value="0">0 題</option>
         <option value="1">1 題</option>
@@ -2055,33 +2061,33 @@
         <option value="20">20 題</option>
       </select>
     </label>
-    <label class="field" id="qStyleWrap">題型
+    <label class="field" id="qStyleWrap" for="qStyle">題型
       <select id="qStyle">
         <option value="normal" selected>一般計算（答案在最後）</option>
         <option value="mixed">混合（含填空題）</option>
         <option value="missing">全部填空（答案不在最後）</option>
       </select>
     </label>
-    <label class="field" id="asDigitsWrap">加減位數
+    <label class="field" id="asDigitsWrap" for="asDigits">加減位數
       <select id="asDigits">
         <option value="2">2 位</option>
         <option value="3" selected>3 位</option>
         <option value="4">4 位</option>
       </select>
     </label>
-    <label class="field" id="mdDigitsWrap">乘除位數
+    <label class="field" id="mdDigitsWrap" for="mdDigits">乘除位數
       <select id="mdDigits">
         <option value="1" selected>1 位</option>
         <option value="2">2 位</option>
       </select>
     </label>
-    <label class="check-pill" id="useParenWrap">
+    <label class="check-pill" id="useParenWrap" for="useParen">
       <input type="checkbox" id="useParen" checked> 含單層括號
     </label>
-    <label class="check-pill">
+    <label class="check-pill" for="useDecimal">
       <input type="checkbox" id="useDecimal"> 含一位小數
     </label>
-    <label class="field disabled-hint" id="decCountWrap">小數次數
+    <label class="field disabled-hint" id="decCountWrap" for="decCount">小數次數
       <select id="decCount">
         <option value="1" selected>1 次</option>
         <option value="2">2 次</option>
@@ -2094,28 +2100,28 @@
   <div class="control-row">
     <div class="ops-group" role="group" aria-label="選擇包含的運算符號">
       <span class="ops-label">包含運算：</span>
-      <label class="op-toggle on" data-op="+">
-        <input type="checkbox" class="op-filter" value="+" checked>
+      <label class="op-toggle on" data-op="+" for="opAdd">
+        <input type="checkbox" class="op-filter" id="opAdd" value="+" checked>
         <span class="op-sym">＋</span> 加
       </label>
-      <label class="op-toggle on" data-op="-">
-        <input type="checkbox" class="op-filter" value="-" checked>
+      <label class="op-toggle on" data-op="-" for="opSub">
+        <input type="checkbox" class="op-filter" id="opSub" value="-" checked>
         <span class="op-sym">－</span> 減
       </label>
-      <label class="op-toggle on" data-op="×">
-        <input type="checkbox" class="op-filter" value="×" checked>
+      <label class="op-toggle on" data-op="×" for="opMul">
+        <input type="checkbox" class="op-filter" id="opMul" value="×" checked>
         <span class="op-sym">×</span> 乘
       </label>
-      <label class="op-toggle on" data-op="÷">
-        <input type="checkbox" class="op-filter" value="÷" checked>
+      <label class="op-toggle on" data-op="÷" for="opDiv">
+        <input type="checkbox" class="op-filter" id="opDiv" value="÷" checked>
         <span class="op-sym">÷</span> 除
       </label>
     </div>
 
-    <label class="check-pill vp-pill">
+    <label class="check-pill vp-pill" for="useVerticalPuzzle">
       <input type="checkbox" id="useVerticalPuzzle"> 含直式填空練習
     </label>
-    <label class="field disabled-hint" id="vpCountWrap">直式填空題數
+    <label class="field disabled-hint" id="vpCountWrap" for="vpCount">直式填空題數
       <select id="vpCount">
         <option value="1">1 題</option>
         <option value="2" selected>2 題</option>
@@ -2129,10 +2135,10 @@
         <option value="10">10 題</option>
       </select>
     </label>
-    <label class="check-pill vp-pill disabled-hint" id="vpBottomQWrap" title="預設不勾選：直式填空會保留起首為長除法（商在上方）的題目；勾選後才會加入商寫在下方的除法題型">
+    <label class="check-pill vp-pill disabled-hint" id="vpBottomQWrap" title="預設不勾選：直式填空會保留起首為長除法（商在上方）的題目；勾選後才會加入商寫在下方的除法題型" for="vpAllowBottomQ">
       <input type="checkbox" id="vpAllowBottomQ"> 含商在下方（除法）
     </label>
-    <label class="field">除法直式
+    <label class="field" for="divStyle">除法直式
       <select id="divStyle">
         <option value="long" selected>港式長除法（預設）</option>
         <option value="short">港式短除法</option>
@@ -2148,7 +2154,7 @@
     <button id="ansBtn" class="secondary">📐 顯示／隱藏直式答案</button>
     <button id="printBtn" class="secondary">🖨 列印（雙欄直式）</button>
     <button id="previewPrintBtn" class="secondary">📄 列印預覽／下載</button>
-    <label class="field" title="調整題目區字體大小（答案頁維持固定大小）">題目字體
+    <label class="field" title="調整題目區字體大小（答案頁維持固定大小）" for="qFontScale">題目字體
       <select id="qFontScale">
         <option value="0.9">較小 (90%)</option>
         <option value="1" selected>標準 (100%)</option>
@@ -2157,7 +2163,7 @@
         <option value="1.5">特大 (150%)</option>
       </select>
     </label>
-    <label class="check-pill edit-pill" title="開啟後可直接在題目上修改數字、切換運算符號或設為空格">
+    <label class="check-pill edit-pill" title="開啟後可直接在題目上修改數字、切換運算符號或設為空格" for="editModeToggle">
       <input type="checkbox" id="editModeToggle"> ✏️ 編輯
     </label>
   </div>
@@ -2208,7 +2214,7 @@
   </div>
 
   <div class="manual-opt-bar">
-    <label class="check-pill vp-pill">
+    <label class="check-pill vp-pill" for="distinctLettersOpt">
       <input type="checkbox" id="distinctLettersOpt" checked> 不同字母代表不同數字（A ≠ B ≠ C）
     </label>
   </div>
@@ -2229,7 +2235,7 @@
 <section id="answerSheet" class="hidden">
   <div class="ans-sheet-head">
     <h2>答案及港式直式計算</h2>
-    <label class="check-pill vp-pill no-print" id="vpTutToggleWrap" style="display:none;">
+    <label class="check-pill vp-pill no-print" id="vpTutToggleWrap" style="display:none;" for="showVpTutorial">
       <input type="checkbox" id="showVpTutorial" checked> 💡 顯示直式填空解題教學
     </label>
   </div>

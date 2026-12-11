@@ -1170,6 +1170,12 @@
         width: 100%;
       }
     }
+  
+    /* Accessibility polish: visible focus + reduced motion */
+    :focus-visible { outline: 3px solid #b45309; outline-offset: 2px; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+    }
   </style>
 </head>
 <body>
@@ -1383,6 +1389,9 @@
   </div>
 
   <script>
+    // Escape plain-text values before innerHTML interpolation.
+    // (step.word / item.html intentionally contain trusted highlight markup and are left as-is.)
+    function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
     /* ==========================================================================
        1. 核心資料定義（香港繁體顯示 + 簡體準確語音文本 + 五度聲調規格）
        ========================================================================== */
@@ -2302,10 +2311,10 @@
           btn.type = "button";
           btn.className = "track-item" + (idx === this.trackIdx ? " active" : "");
           btn.innerHTML = `
-            <div class="track-num">${tr.id}</div>
+            <div class="track-num">${esc(tr.id)}</div>
             <div class="track-info">
-              <div class="track-name">第 ${tr.id} 軌：${tr.title}</div>
-              <div class="track-meta">${tr.meta}</div>
+              <div class="track-name">第 ${esc(tr.id)} 軌：${esc(tr.title)}</div>
+              <div class="track-meta">${esc(tr.meta)}</div>
             </div>
             <div class="track-state">${idx === this.trackIdx && this.isPlaying ? "🔊" : "▶️"}</div>
           `;
@@ -2334,7 +2343,7 @@
       updateUIIdle() {
         const tr = AUDIO_TRACKS[this.trackIdx];
         document.getElementById("focusTrackTag").textContent = `第 ${tr.id} 軌 / 共 ${AUDIO_TRACKS.length} 軌`;
-        document.getElementById("progressLabel").textContent = `第 ${tr.id} 軌：${tr.title}`;
+        document.getElementById("progressLabel").textContent = `第 ${esc(tr.id)} 軌：${esc(tr.title)}`;
         document.getElementById("progressStep").textContent = `${this.stepIdx} / ${tr.steps.length}`;
         document.getElementById("progressFill").style.width = `${(this.stepIdx / tr.steps.length) * 100}%`;
         this.updatePlayBtn();
@@ -2393,7 +2402,7 @@
             wordEl.innerHTML = step.word;
             document.getElementById("focusCue").textContent = step.cue || "";
 
-            document.getElementById("progressLabel").textContent = `第 ${tr.id} 軌：${tr.title}`;
+            document.getElementById("progressLabel").textContent = `第 ${esc(tr.id)} 軌：${esc(tr.title)}`;
             document.getElementById("progressStep").textContent = `${s + 1} / ${tr.steps.length}`;
             document.getElementById("progressFill").style.width = `${((s + 1) / tr.steps.length) * 100}%`;
 
@@ -2481,13 +2490,13 @@
           card.className = `tone-card ${key}`;
           card.id = `toneCard_${key}`;
           card.innerHTML = `
-            <div class="tone-card-title" style="color:${d.color};">${d.name}</div>
-            <div class="tone-card-val ${d.badgeClass}">調值 ${d.val}</div>
-            <div class="tone-card-demo">${d.demoWord}</div>
-            <div class="tone-card-py">${d.demoPinyin}</div>
+            <div class="tone-card-title" style="color:${esc(d.color)};">${esc(d.name)}</div>
+            <div class="tone-card-val ${d.badgeClass}">調值 ${esc(d.val)}</div>
+            <div class="tone-card-demo">${esc(d.demoWord)}</div>
+            <div class="tone-card-py">${esc(d.demoPinyin)}</div>
             <div class="tone-card-actions">
-              <button type="button" class="mini-act-btn" data-act="pitch" data-tone="${key}">🎵 純音高</button>
-              <button type="button" class="mini-act-btn primary-tone" data-act="voice" data-tone="${key}">🗣️ 示範</button>
+              <button type="button" class="mini-act-btn" data-act="pitch" data-tone="${esc(key)}">🎵 純音高</button>
+              <button type="button" class="mini-act-btn primary-tone" data-act="voice" data-tone="${esc(key)}">🗣️ 示範</button>
             </div>
           `;
           grid.appendChild(card);
@@ -2515,7 +2524,7 @@
         if (card) card.classList.add("pulse");
 
         if (act === "pitch") {
-          this.setNowPlaying(`${d.name}（${d.val}）`, `正在播放純音高滑音：${d.sub}`);
+          this.setNowPlaying(`${esc(d.name)}（${esc(d.val)}）`, `正在播放純音高滑音：${d.sub}`);
           boardChart.render(toneKey);
           await pitchEngine.playTonePitch(
             toneKey,
@@ -2523,7 +2532,7 @@
             () => globalSession === sid
           );
         } else {
-          this.setNowPlaying(`${d.demoWord}（${d.demoPinyin}）`, `${d.name} ${d.val}・${d.sub}`);
+          this.setNowPlaying(`${esc(d.demoWord)}（${esc(d.demoPinyin)}）`, `${d.name} ${d.val}・${d.sub}`);
           boardChart.animateOver(toneKey, 700);
           await SpeechMgr.speak(d.demoSpeak, { sessionCheck: () => globalSession === sid });
         }
@@ -2568,7 +2577,7 @@
 
           const header = document.createElement("div");
           header.className = "group-header";
-          header.innerHTML = `<h3 class="group-title"><span class="tone-badge ${grp.badgeClass}">點讀</span>${grp.title}</h3>`;
+          header.innerHTML = `<h3 class="group-title"><span class="tone-badge ${grp.badgeClass}">點讀</span>${esc(grp.title)}</h3>`;
           sec.appendChild(header);
 
           const grid = document.createElement("div");
@@ -2582,8 +2591,8 @@
             btn.dataset.i = iIdx;
             btn.innerHTML = `
               <div class="word-hanzi">${item.html}</div>
-              <div class="word-py">${item.py}</div>
-              <div class="word-rule ${item.badge}">${item.rule}</div>
+              <div class="word-py">${esc(item.py)}</div>
+              <div class="word-rule ${esc(item.badge)}">${esc(item.rule)}</div>
             `;
             btn.addEventListener("click", () => {
               pitchEngine.ensureContext();
@@ -2680,7 +2689,7 @@
         // 將要聽的目標字用明顯暖色框突出
         const chars = Array.from(q.word);
         const wordHtml = chars.map((ch, idx) =>
-          idx === q.targetIdx ? `<span class="quiz-target-char">${ch}</span>` : ch
+          idx === q.targetIdx ? `<span class="quiz-target-char">${esc(ch)}</span>` : esc(ch)
         ).join("");
 
         document.getElementById("quizWordBox").innerHTML = wordHtml;
@@ -2726,8 +2735,8 @@
 
         fb.className = `quiz-feedback show ${isRight ? "ok" : "ng"}`;
         fbText.innerHTML = isRight
-          ? `✅ 答對了！<strong>${q.word}（${q.py}）</strong>：${q.explain}`
-          : `💡 正確答案是 <strong>${CHOICE_LABELS[q.answer]}</strong>。<br><strong>${q.word}（${q.py}）</strong>：${q.explain}`;
+          ? `✅ 答對了！<strong>${esc(q.word)}（${esc(q.py)}）</strong>：${esc(q.explain)}`
+          : `💡 正確答案是 <strong>${esc(CHOICE_LABELS[q.answer])}</strong>。<br><strong>${esc(q.word)}（${esc(q.py)}）</strong>：${esc(q.explain)}`;
 
         nextBtn.textContent = this.currentIdx === this.questions.length - 1 ? "查看總分 🏆" : "下一題 ➡️";
 
@@ -2780,7 +2789,7 @@
           const chip = document.createElement("button");
           chip.type = "button";
           chip.className = "review-chip";
-          chip.innerHTML = `${item.isRight ? "✅" : "❌"} <span style="font-family:var(--font-kai);font-size:1.15rem;">${item.q.word}</span> <small style="color:#64748b;">(${CHOICE_LABELS[item.q.answer]})</small>`;
+          chip.innerHTML = `${item.isRight ? "✅" : "❌"} <span style="font-family:var(--font-kai);font-size:1.15rem;">${esc(item.q.word)}</span> <small style="color:#64748b;">(${esc(CHOICE_LABELS[item.q.answer])})</small>`;
           chip.addEventListener("click", () => {
             pitchEngine.ensureContext();
             const rSid = newSession();
