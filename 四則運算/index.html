@@ -522,6 +522,22 @@
     min-width:3.8em;
     margin:0 4px;
   }
+  /* 只顯示答案列印：答案直接配在題目上，不另印答案頁 */
+  .p-answer{
+    display:inline-block;
+    min-width:3.8em;
+    border-bottom:1.5px solid #000;
+    text-align:center;
+    padding:0 6px 1px;
+    margin:0 2px;
+    font-weight:700;
+    color:#000;
+    vertical-align:baseline;
+    line-height:1.2;
+  }
+  .vp-print-answer{display:none;font-weight:700;color:#000;margin-top:6px;}
+  body.print-preview-mode .vp-print-answer{display:block;}
+  body.print-preview-mode.answer-only-print #answerSheet{display:none !important;}
 
   /* ===== 手動輸入與一鍵數學符號鍵盤列 ===== */
   details.panel summary{
@@ -1876,6 +1892,8 @@
     .ansinput::placeholder,.vp-blank-inp:not(.is-letter-inp)::placeholder{color:transparent !important;opacity:0 !important;}
     .ansinput::-moz-placeholder,.vp-blank-inp:not(.is-letter-inp)::-moz-placeholder{color:transparent !important;opacity:0 !important;}
 
+    .vp-print-answer{display:block !important;}
+    body.answer-only-print #answerSheet{display:none !important;}
     #answerSheet{
       display:block !important;
       break-before:page;
@@ -2061,6 +2079,14 @@
         <option value="20">20 題</option>
       </select>
     </label>
+    <label class="field" id="numCountWrap" for="numCount" title="每題包含的數字個數；答案的整數位數不會超過「加減位數」與「乘除位數」兩者中較大者">每題數字
+      <select id="numCount">
+        <option value="2">2 個</option>
+        <option value="3">3 個</option>
+        <option value="4" selected>4 個</option>
+        <option value="5">5 個</option>
+      </select>
+    </label>
     <label class="field" id="qStyleWrap" for="qStyle">題型
       <select id="qStyle">
         <option value="normal" selected>一般計算（答案在最後）</option>
@@ -2152,6 +2178,9 @@
     <button id="checkBtn" class="secondary">✔ 對答案</button>
     <button id="clearBtn" class="secondary">↺ 清空作答</button>
     <button id="ansBtn" class="secondary">📐 顯示／隱藏直式答案</button>
+    <label class="check-pill" title="勾選後答案區只顯示答案，不加直式步驟與解題教學詳解；列印時答案直接配在題目上，不另印答案頁" for="answerOnly">
+      <input type="checkbox" id="answerOnly"> 只顯示答案（不加詳解）
+    </label>
     <button id="printBtn" class="secondary">🖨 列印（雙欄直式）</button>
     <button id="previewPrintBtn" class="secondary">📄 列印預覽／下載</button>
     <label class="field" title="調整題目區字體大小（答案頁維持固定大小）" for="qFontScale">題目字體
@@ -2303,6 +2332,21 @@ function sigDigits(n){
   if(!Number.isFinite(n)) return 99;
   const s = fmtNum(Math.abs(n)).replace('.', '').replace(/^0+/, '');
   return Math.max(1, s.length);
+}
+
+/* 答案位數：以整數部分位數計（小數部分不計）。
+   上限取「加減位數」與「乘除位數」兩者中較大者：
+   純乘除時若只跟乘除位數（1～2 位），答案會被迫退化。 */
+function answerDigits(n){
+  if(!Number.isFinite(n)) return 99;
+  const i = Math.floor(Math.abs(cleanFloat(n)));
+  return i === 0 ? 1 : String(i).length;
+}
+function answerDigitCap(cfg){
+  return Math.max(cfg.aDigits || 0, cfg.mDigits || 0) || 3;
+}
+function numCountOf(cfg){
+  return Math.min(5, Math.max(2, parseInt(cfg.numCount, 10) || 4));
 }
 
 function checkStepDigits(op, a, b, mDigits){
@@ -2500,10 +2544,10 @@ function getSingleDivRemainder(q){
   return {q: Math.floor(a / b), r: a % b};
 }
 
-function strictCheck(node, allowDecimal, mDigits){
+function strictCheck(node, allowDecimal, mDigits, capDigits){
   if(node.v !== undefined) return cleanFloat(node.v);
-  const a = strictCheck(node.l, allowDecimal, mDigits);
-  const b = strictCheck(node.r, allowDecimal, mDigits);
+  const a = strictCheck(node.l, allowDecimal, mDigits, capDigits);
+  const b = strictCheck(node.r, allowDecimal, mDigits, capDigits);
   if(a === null || b === null) return null;
   if(!checkStepDigits(node.op, a, b, mDigits)) return null;
   let r;
@@ -2520,6 +2564,7 @@ function strictCheck(node, allowDecimal, mDigits){
       return null;
   }
   if(!Number.isFinite(r) || r < 0) return null;
+  if(capDigits && answerDigits(r) > capDigits) return null;
   if(allowDecimal){
     if(decPlaces(r) > 2) return null;
   }else{
@@ -2564,13 +2609,15 @@ function generateDivOnly(cfg){
   const loM = cfg.mDigits === 1 ? 2 : 10;
   const hiM = cfg.mDigits === 1 ? 9 : 25;
   const maxDividend = cfg.mDigits === 1 ? 2000 : 12000;
-  const targetDec = cfg.useDecimal ? Math.min(cfg.decCount || 1, 3) : 0;
+  const termCount = numCountOf(cfg);
+  const targetDec = cfg.useDecimal ? Math.min(cfg.decCount || 1, termCount) : 0;
+  const cap = answerDigitCap(cfg);
 
   for(let attempt = 0; attempt < 2500; attempt++){
-    const useNestedParen = cfg.useParen && Math.random() < 0.45;
     let toks = null;
 
-    if(useNestedParen){
+    if(termCount === 3 && cfg.useParen && Math.random() < 0.45){
+      /* a ÷ (b ÷ c) 嵌套括號型（維持原有題型） */
       const cMakeDec = targetDec > 0 && Math.random() < (targetDec === 3 ? 0.85 : 0.45);
       const c = cMakeDec
         ? makeDecimalVal(cfg.mDigits === 1 ? 0 : randInt(1, 9), true)
@@ -2596,126 +2643,94 @@ function generateDivOnly(cfg){
         {t:'(', v:'('}, {t:'num', v:b}, {t:'op', v:'÷'}, {t:'num', v:c}, {t:')', v:')'}
       ];
     }else{
-      const d1DecProb = targetDec === 3 ? 0.92 : (targetDec === 2 ? 0.6 : 0.35);
-      const d2DecProb = targetDec === 3 ? 0.92 : (targetDec === 2 ? 0.6 : 0.35);
-      const d1 = targetDec > 0 && Math.random() < d1DecProb
-        ? makeDecimalVal(cfg.mDigits === 1 ? 0 : randInt(1, 9), true)
-        : randInt(loM, hiM);
-      const d2 = targetDec > 0 && Math.random() < d2DecProb
-        ? makeDecimalVal(cfg.mDigits === 1 ? 0 : randInt(1, 9), true)
-        : randInt(loM, hiM);
-
+      /* 連除：由最終商反推被除數，保證每步除得盡 */
+      const divisors = [];
+      for(let k = 0; k < termCount - 1; k++){
+        const decProb = targetDec >= 3 ? 0.92 : (targetDec === 2 ? 0.6 : 0.35);
+        divisors.push(targetDec > 0 && Math.random() < decProb
+          ? makeDecimalVal(cfg.mDigits === 1 ? 0 : randInt(1, 9), true)
+          : randInt(loM, hiM));
+      }
       let q;
-      if(targetDec === 3 && !Number.isInteger(d2)){
+      if(targetDec >= 3 && !Number.isInteger(divisors[divisors.length - 1])){
         q = pickRandom([2, 4, 5, 6, 8, 10]);
       }else if(targetDec > 0 && Math.random() < 0.55){
         q = makeDecimalVal(randInt(1, 10), false);
       }else{
         q = randInt(2, cfg.mDigits === 1 ? 15 : 10);
       }
-
-      const mid = cleanFloat(q * d2);
-      const a = cleanFloat(mid * d1);
-
-      if(a > maxDividend || a <= 0 || mid <= 0) continue;
-      const vals = [a, d1, d2];
+      let a = q;
+      for(let k = divisors.length - 1; k >= 0; k--){
+        a = cleanFloat(a * divisors[k]);
+      }
+      if(a > maxDividend || a <= 0) continue;
+      const vals = [a].concat(divisors);
       if(cfg.useDecimal){
         if(vals.some(x => decPlaces(x) > 1)) continue;
         if(vals.filter(x => !Number.isInteger(x)).length !== targetDec) continue;
       }
-
-      if(cfg.useParen && Math.random() < 0.35){
-        toks = [
-          {t:'(', v:'('}, {t:'num', v:a}, {t:'op', v:'÷'}, {t:'num', v:d1}, {t:')', v:')'},
-          {t:'op', v:'÷'}, {t:'num', v:d2}
-        ];
-      }else{
-        toks = [
-          {t:'num', v:a}, {t:'op', v:'÷'}, {t:'num', v:d1}, {t:'op', v:'÷'}, {t:'num', v:d2}
-        ];
+      toks = [{t:'num', v:a}];
+      divisors.forEach(d => { toks.push({t:'op', v:'÷'}, {t:'num', v:d}); });
+      if(cfg.useParen && termCount >= 3 && Math.random() < 0.35){
+        toks = [{t:'(', v:'('}].concat(toks.slice(0, 3), [{t:')', v:')'}], toks.slice(3));
       }
     }
 
     try{
       const tree = parseToTree(toks.slice());
-      const v = strictCheck(tree, cfg.useDecimal, cfg.mDigits);
-      if(v !== null && v <= 200000) return toks;
+      const v = strictCheck(tree, cfg.useDecimal, cfg.mDigits, cap);
+      if(v !== null) return toks;
     }catch(e){}
   }
   return null;
 }
 
 function buildFallback(cfg){
-  const ops = cfg.allowedOps;
-  const has = op => ops.includes(op);
-  const dc = Math.min(3, Math.max(1, cfg.decCount || 1));
-  const oneMD = (cfg.mDigits || 1) === 1;
+  /* 後備題：以小數字搜尋，保證數字個數、運算、小數次數與答案位數上限同時成立 */
+  const ops = (cfg.allowedOps && cfg.allowedOps.length) ? cfg.allowedOps : ['+'];
+  const termCount = numCountOf(cfg);
+  const targetDec = cfg.useDecimal ? Math.min(cfg.decCount || 1, termCount) : 0;
+  const cap = answerDigitCap(cfg);
 
-  if(ops.length === 1){
-    const op = ops[0];
-    if(op === '+'){
-      if(!cfg.useDecimal) return [{t:'num',v:125},{t:'op',v:'+'},{t:'num',v:240},{t:'op',v:'+'},{t:'num',v:35}];
-      if(dc === 1) return [{t:'num',v:12.5},{t:'op',v:'+'},{t:'num',v:34},{t:'op',v:'+'},{t:'num',v:8}];
-      if(dc === 2) return [{t:'num',v:12.5},{t:'op',v:'+'},{t:'num',v:34.2},{t:'op',v:'+'},{t:'num',v:8}];
-      return [{t:'num',v:12.5},{t:'op',v:'+'},{t:'num',v:34.2},{t:'op',v:'+'},{t:'num',v:8.3}];
+  for(let attempt = 0; attempt < 8000; attempt++){
+    const decIndices = new Set();
+    const pool = [];
+    for(let k = 0; k < termCount; k++) pool.push(k);
+    for(let c = 0; c < targetDec; c++){
+      decIndices.add(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
     }
-    if(op === '-'){
-      if(!cfg.useDecimal) return [{t:'num',v:540},{t:'op',v:'-'},{t:'num',v:180},{t:'op',v:'-'},{t:'num',v:95}];
-      if(dc === 1) return [{t:'num',v:85.6},{t:'op',v:'-'},{t:'num',v:24},{t:'op',v:'-'},{t:'num',v:11}];
-      if(dc === 2) return [{t:'num',v:85.6},{t:'op',v:'-'},{t:'num',v:24.2},{t:'op',v:'-'},{t:'num',v:11}];
-      return [{t:'num',v:85.6},{t:'op',v:'-'},{t:'num',v:24.2},{t:'op',v:'-'},{t:'num',v:11.4}];
+    const nums = [];
+    for(let k = 0; k < termCount; k++){
+      if(decIndices.has(k)){
+        nums.push(makeDecimalVal(k === 0 ? randInt(2, 9) : randInt(0, 9), true));
+      }else if(k === 0){
+        nums.push(pickRandom([2, 3, 4, 5, 6, 8, 9, 12, 15, 18, 20, 24, 30, 36, 40, 48, 60, 72, 84, 96]));
+      }else{
+        nums.push(randInt(2, 9));
+      }
     }
-    if(op === '×'){
-      if(!cfg.useDecimal) return [{t:'num',v:12},{t:'op',v:'×'},{t:'num',v:5},{t:'op',v:'×'},{t:'num',v:4}];
-      if(dc === 1) return [{t:'num',v:4.5},{t:'op',v:'×'},{t:'num',v:2},{t:'op',v:'×'},{t:'num',v:3}];
-      if(dc === 2) return [{t:'num',v:4.5},{t:'op',v:'×'},{t:'num',v:oneMD ? 0.4 : 2.4},{t:'op',v:'×'},{t:'num',v:3}];
-      return [{t:'num',v:2.5},{t:'op',v:'×'},{t:'num',v:oneMD ? 0.4 : 1.2},{t:'op',v:'×'},{t:'num',v:3.2}];
+    const toks = [];
+    for(let k = 0; k < termCount; k++){
+      toks.push({t:'num', v:nums[k]});
+      if(k < termCount - 1) toks.push({t:'op', v:pickRandom(ops)});
     }
-    if(!cfg.useDecimal) return [{t:'num',v:144},{t:'op',v:'÷'},{t:'num',v:6},{t:'op',v:'÷'},{t:'num',v:4}];
-    if(dc === 1) return [{t:'num',v:28.8},{t:'op',v:'÷'},{t:'num',v:4},{t:'op',v:'÷'},{t:'num',v:3}];
-    if(dc === 2) return [{t:'num',v:14.4},{t:'op',v:'÷'},{t:'num',v:oneMD ? 0.4 : 1.2},{t:'op',v:'÷'},{t:'num',v:3}];
-    return [{t:'num',v:3.6},{t:'op',v:'÷'},{t:'num',v:oneMD ? 0.4 : 1.2},{t:'op',v:'÷'},{t:'num',v:oneMD ? 0.3 : 1.5}];
+    try{
+      const v = strictCheck(parseToTree(toks.slice()), cfg.useDecimal, cfg.mDigits, cap);
+      if(v !== null && v > 0) return toks;
+    }catch(e){}
   }
-
-  if(has('+') && has('×')){
-    if(!cfg.useDecimal) return [{t:'num',v:123},{t:'op',v:'+'},{t:'num',v:45},{t:'op',v:'×'},{t:'num',v:6}];
-    if(dc === 1) return [{t:'num',v:12.5},{t:'op',v:'+'},{t:'num',v:3},{t:'op',v:'×'},{t:'num',v:2}];
-    if(dc === 2) return [{t:'num',v:12.5},{t:'op',v:'+'},{t:'num',v:3.4},{t:'op',v:'×'},{t:'num',v:2}];
-    return [{t:'num',v:12.5},{t:'op',v:'+'},{t:'num',v:3.4},{t:'op',v:'×'},{t:'num',v:oneMD ? 0.5 : 1.5}];
+  /* 理論上到不了這裡：最保守的加法題 */
+  const toks = [];
+  for(let k = 0; k < termCount; k++){
+    toks.push({t:'num', v:k + 2});
+    if(k < termCount - 1) toks.push({t:'op', v:'+'});
   }
-  if(has('+') && has('-')){
-    if(!cfg.useDecimal) return [{t:'num',v:345},{t:'op',v:'+'},{t:'num',v:128},{t:'op',v:'-'},{t:'num',v:173}];
-    if(dc === 1) return [{t:'num',v:54.6},{t:'op',v:'+'},{t:'num',v:18},{t:'op',v:'-'},{t:'num',v:22}];
-    if(dc === 2) return [{t:'num',v:54.6},{t:'op',v:'+'},{t:'num',v:18.4},{t:'op',v:'-'},{t:'num',v:22}];
-    return [{t:'num',v:54.6},{t:'op',v:'+'},{t:'num',v:18.4},{t:'op',v:'-'},{t:'num',v:22.5}];
-  }
-  if(has('×') && has('÷')){
-    if(!cfg.useDecimal) return [{t:'num',v:48},{t:'op',v:'÷'},{t:'num',v:6},{t:'op',v:'×'},{t:'num',v:7}];
-    if(dc === 1) return [{t:'num',v:12.6},{t:'op',v:'÷'},{t:'num',v:3},{t:'op',v:'×'},{t:'num',v:4}];
-    if(dc === 2) return [{t:'num',v:12.6},{t:'op',v:'÷'},{t:'num',v:oneMD ? 0.3 : 1.5},{t:'op',v:'×'},{t:'num',v:4}];
-    return [{t:'num',v:3.6},{t:'op',v:'÷'},{t:'num',v:oneMD ? 0.4 : 1.5},{t:'op',v:'×'},{t:'num',v:2.5}];
-  }
-  if(has('-') && has('×')){
-    if(!cfg.useDecimal) return [{t:'num',v:120},{t:'op',v:'-'},{t:'num',v:12},{t:'op',v:'×'},{t:'num',v:6}];
-    if(dc === 1) return [{t:'num',v:50},{t:'op',v:'-'},{t:'num',v:3.5},{t:'op',v:'×'},{t:'num',v:4}];
-    if(dc === 2) return [{t:'num',v:50.5},{t:'op',v:'-'},{t:'num',v:3.5},{t:'op',v:'×'},{t:'num',v:4}];
-    return [{t:'num',v:50.5},{t:'op',v:'-'},{t:'num',v:3.5},{t:'op',v:'×'},{t:'num',v:oneMD ? 0.4 : 2.4}];
-  }
-  if(has('-') && has('÷')){
-    if(!cfg.useDecimal) return [{t:'num',v:80},{t:'op',v:'-'},{t:'num',v:48},{t:'op',v:'÷'},{t:'num',v:6}];
-    if(dc === 1) return [{t:'num',v:50},{t:'op',v:'-'},{t:'num',v:12.6},{t:'op',v:'÷'},{t:'num',v:3}];
-    if(dc === 2) return [{t:'num',v:50.5},{t:'op',v:'-'},{t:'num',v:12.6},{t:'op',v:'÷'},{t:'num',v:3}];
-    return [{t:'num',v:50.5},{t:'op',v:'-'},{t:'num',v:12.6},{t:'op',v:'÷'},{t:'num',v:oneMD ? 0.3 : 1.5}];
-  }
-  if(!cfg.useDecimal) return [{t:'num',v:72},{t:'op',v:'+'},{t:'num',v:48},{t:'op',v:'÷'},{t:'num',v:6}];
-  if(dc === 1) return [{t:'num',v:20},{t:'op',v:'+'},{t:'num',v:12.6},{t:'op',v:'÷'},{t:'num',v:3}];
-  if(dc === 2) return [{t:'num',v:20.5},{t:'op',v:'+'},{t:'num',v:12.6},{t:'op',v:'÷'},{t:'num',v:3}];
-  return [{t:'num',v:20.5},{t:'op',v:'+'},{t:'num',v:12.6},{t:'op',v:'÷'},{t:'num',v:oneMD ? 0.3 : 1.5}];
+  return toks;
 }
 
 function generateOneNormal(cfg){
   const allowed = cfg.allowedOps;
-  if(!allowed || allowed.length === 0) return buildFallback({allowedOps:['+'], useDecimal:cfg.useDecimal, decCount:cfg.decCount});
+  if(!allowed || allowed.length === 0) return buildFallback({allowedOps:['+'], useDecimal:cfg.useDecimal, decCount:cfg.decCount, aDigits:cfg.aDigits, mDigits:cfg.mDigits, numCount:cfg.numCount});
 
   if(allowed.length === 1 && allowed[0] === '÷'){
     const divToks = generateDivOnly(cfg);
@@ -2723,13 +2738,16 @@ function generateOneNormal(cfg){
     return buildFallback(cfg);
   }
 
-  const onlyMul = allowed.length === 1 && allowed[0] === '×';
   const onlySub = allowed.length === 1 && allowed[0] === '-';
-  const termCount = (onlyMul && cfg.mDigits >= 2) ? 3 : 4;
+  const termCount = numCountOf(cfg);
+  const cap = answerDigitCap(cfg);
   const opCount = termCount - 1;
   const targetDecCount = cfg.useDecimal ? Math.min(cfg.decCount || 1, termCount) : 0;
 
   for(let attempt = 0; attempt < 3500; attempt++){
+    /* 多次嘗試仍超出答案位數上限時，逐步縮小運算數範圍，保證出到題 */
+    const shrink = attempt >= 1200;
+    const shrinkMore = attempt >= 2400;
     const ops = [];
     for(let k = 0; k < opCount; k++){
       ops.push(pickRandom(allowed));
@@ -2762,25 +2780,36 @@ function generateOneNormal(cfg){
                                 (k < opCount && ops[k] === '×' && decIndices.has(k + 1));
           if(isDivisorPos || adjMulBothDec) hi = 0;
         }
-        const intPart = randInt(lo, hi);
+        let intPart = randInt(lo, hi);
+        if(shrink && !makeDec){
+          intPart = shrinkMore ? randInt(2, 9)
+            : (Math.random() < 0.6 ? randInt(2, 9) : randInt(lo, hi));
+        }
         nums.push(makeDec ? makeDecimalVal(intPart, true) : intPart);
       }else{
         let lo = Math.pow(10, cfg.aDigits - 1);
         let hi = Math.pow(10, cfg.aDigits) - 1;
         if(onlySub){
           if(k === 0){ lo = Math.floor(hi * 0.55); }
-          else{ hi = Math.max(lo, Math.floor(hi * 0.35)); }
+          else{ hi = Math.max(lo, Math.floor(hi * 0.7 / (termCount - 1))); }
         }
-        const intPart = randInt(lo, hi);
+        let intPart = randInt(lo, hi);
+        if(shrink && !onlySub){
+          intPart = shrinkMore ? randInt(2, Math.min(hi, 99))
+            : (Math.random() < 0.5 ? randInt(2, hi) : intPart);
+        }
         nums.push(makeDec ? makeDecimalVal(intPart, false) : intPart);
       }
     }
 
     let pStart = -1, pEnd = -1;
     if(cfg.useParen && termCount >= 3 && Math.random() < 0.5){
-      const pairs = termCount === 4
-        ? [[0,1],[1,2],[2,3],[0,2],[1,3]]
-        : [[0,1],[1,2]];
+      const pairs = [];
+      for(let a = 0; a < termCount; a++){
+        for(let b = a + 1; b < Math.min(termCount, a + 3); b++){
+          if(!(a === 0 && b === termCount - 1)) pairs.push([a, b]);
+        }
+      }
       const p = pickRandom(pairs);
       pStart = p[0]; pEnd = p[1];
     }
@@ -2814,7 +2843,8 @@ function generateOneNormal(cfg){
             q = randInt(2, maxQ);
           }
           const candidate = cleanFloat(divisor * q);
-          const maxCand = (sharedWithLeftMD && cfg.mDigits === 2) ? 99 : 9999;
+          const maxCand = Math.min((sharedWithLeftMD && cfg.mDigits === 2) ? 99 : 9999,
+                                   Math.pow(10, cap) - 1);
           if(candidate > 0 && candidate <= maxCand &&
              (cfg.useDecimal
                ? decPlaces(candidate) === (wantDec ? 1 : 0)
@@ -2841,8 +2871,8 @@ function generateOneNormal(cfg){
 
     try{
       const tree = parseToTree(toks.slice());
-      const v = strictCheck(tree, cfg.useDecimal, cfg.mDigits);
-      if(v === null || v > 200000) continue;
+      const v = strictCheck(tree, cfg.useDecimal, cfg.mDigits, cap);
+      if(v === null) continue;
       if(toks.filter(t => t.t === 'num').every(t => t.v === 1)) continue;
       return toks;
     }catch(e){}
@@ -2851,11 +2881,12 @@ function generateOneNormal(cfg){
   return buildFallback(cfg);
 }
 
-function tryConvertToMissing(toks, allowDecimal, mDigits){
+function tryConvertToMissing(toks, allowDecimal, mDigits, capDigits){
   let rhs;
   try{
     rhs = evalTree(parseToTree(toks.slice()));
     if(!Number.isFinite(rhs) || rhs < 0) return null;
+    if(capDigits && answerDigits(rhs) > capDigits) return null;
   }catch(e){ return null; }
 
   const numIndices = [];
@@ -2865,6 +2896,7 @@ function tryConvertToMissing(toks, allowDecimal, mDigits){
 
   for(const pos of shuffleArr(numIndices)){
     const expected = Number(toks[pos].v);
+    if(capDigits && answerDigits(expected) > capDigits) continue;
     const masked = toks.map((tk, idx) => idx === pos ? {t:'blank', v:''} : {...tk});
     try{
       const tree = parseToTree(masked.slice());
@@ -2879,6 +2911,9 @@ function tryConvertToMissing(toks, allowDecimal, mDigits){
           cleanAll = false; break;
         }
         if(!checkStepDigits(st.op, st.a, st.b, mDigits)){
+          cleanAll = false; break;
+        }
+        if(capDigits && answerDigits(st.r) > capDigits){
           cleanAll = false; break;
         }
         if(!allowDecimal){
@@ -2908,13 +2943,13 @@ function generateOneQuestion(cfg, forceMissing){
   }
   for(let tries = 0; tries < 25; tries++){
     const normalToks = generateOneNormal(cfg);
-    const converted = tryConvertToMissing(normalToks, cfg.useDecimal, cfg.mDigits);
+    const converted = tryConvertToMissing(normalToks, cfg.useDecimal, cfg.mDigits, answerDigitCap(cfg));
     if(converted){
       return makeQuestion(converted.tokens, 'missing', converted.rhs);
     }
   }
   const fb = buildFallback(cfg);
-  const convertedFb = tryConvertToMissing(fb, cfg.useDecimal, cfg.mDigits);
+  const convertedFb = tryConvertToMissing(fb, cfg.useDecimal, cfg.mDigits, answerDigitCap(cfg));
   if(convertedFb){
     return makeQuestion(convertedFb.tokens, 'missing', convertedFb.rhs);
   }
@@ -3008,7 +3043,14 @@ function evaluateQuestionObj(q){
   }
 }
 
-function buildPrintableHtml(q, idx){
+function buildPrintableHtml(q, idx, withAnswer){
+  const showAns = !!withAnswer && q.answer !== null && Number.isFinite(q.answer);
+  let shownAns = showAns ? fmtNum(q.answer) : '';
+  if(showAns && q.mode !== 'missing'){
+    const divRem = getSingleDivRemainder(q);
+    if(divRem) shownAns = divRem.q + ' ... ' + divRem.r + '（' + fmtNum(q.answer) + '）';
+  }
+  const answerHtml = '<span class="p-answer">' + escapeHtml(shownAns) + '</span>';
   const ansText = (q.userAnswer || '').trim();
   const blankHtml = (isInline) =>
     '<span class="p-blank' + (isInline ? ' inline-p-blank' : '') + '">' +
@@ -3022,7 +3064,7 @@ function buildPrintableHtml(q, idx){
     }else if(tk.t === 'op'){
       exprHtml += '<span class="p-op">' + escapeHtml(tk.v) + '</span>';
     }else if(tk.t === 'blank'){
-      exprHtml += blankHtml(true);
+      exprHtml += showAns ? answerHtml : blankHtml(true);
     }else{
       exprHtml += '<span class="p-paren">' + escapeHtml(tk.v) + '</span>';
     }
@@ -3048,13 +3090,13 @@ function buildPrintableHtml(q, idx){
     '<span class="p-qnum">' + (idx + 1) + '.</span>' +
     exprHtml +
     '<span class="p-eq">=</span>' +
-    blankHtml(false)
+    (showAns ? answerHtml : blankHtml(false))
   );
 }
 
-function updatePrintableRow(row, q, idx){
+function updatePrintableRow(row, q, idx, withAnswer){
   const pEl = row.querySelector('.q-printable');
-  if(pEl) pEl.innerHTML = buildPrintableHtml(q, idx);
+  if(pEl) pEl.innerHTML = buildPrintableHtml(q, idx, withAnswer);
 }
 
 function toggleTokenBlankInQuestion(qIdx, tokIdx){
@@ -5639,6 +5681,11 @@ function renderVerticalCard(c, isSingleStep){
    7. 答案頁渲染（兩題一列：橫式題目 + 單層／雙層／字母直式解答與逐步解題教學）
    ========================================================= */
 
+function isAnswerOnly(){
+  const el = document.getElementById('answerOnly');
+  return !!(el && el.checked);
+}
+
 function buildAnswerCardEl(q, idx){
   const card = document.createElement('div');
   card.className = 'answer-card';
@@ -5678,7 +5725,7 @@ function buildAnswerCardEl(q, idx){
   const steps = q.solveSteps || [];
   const isSingleStep = q.mode === 'normal' && steps.length === 1;
 
-  if(steps.length > 0){
+  if(steps.length > 0 && !isAnswerOnly()){
     const wrap = document.createElement('div');
     wrap.className = 'steps-wrap';
 
@@ -6429,6 +6476,31 @@ function generateVpTutorialSteps(vp){
   return steps;
 }
 
+function vpAnswerLineText(vp){
+  const info = vp.solveInfo;
+  const sol = (info && info.solutions && info.solutions[0]) || null;
+  if(!sol) return '（目前題目設定無解）';
+  const letters = getVpLetters(vp);
+  let note = '';
+  if(info.count > 1 || info.aborted){
+    note = (!info.aborted && info.count < 10)
+      ? '（共有 ' + info.count + ' 組解，此為其中一組）'
+      : '（多解題，此為其中一組解）';
+  }
+  let letterPrefix = '';
+  if(letters.length > 0 && sol.letterMap){
+    letterPrefix = letters.map(sym => sym + ' = ' + sol.letterMap[sym]).join('，') + '　｜　';
+  }
+  if(vp.layers === 1){
+    return letterPrefix + fmtNum(sol.A) + ' ' + vp.op1 + ' ' + fmtNum(sol.B) + ' = ' + fmtNum(sol.R) + note;
+  }
+  const needParen = (vp.op1 === '+' || vp.op1 === '-') && (vp.op2 === '×' || vp.op2 === '÷');
+  const part1 = needParen
+    ? '(' + fmtNum(sol.A) + ' ' + vp.op1 + ' ' + fmtNum(sol.B) + ')'
+    : fmtNum(sol.A) + ' ' + vp.op1 + ' ' + fmtNum(sol.B);
+  return letterPrefix + part1 + ' ' + vp.op2 + ' ' + fmtNum(sol.C) + ' = ' + fmtNum(sol.R) + note;
+}
+
 function buildVpAnswerCardEl(vp, vpIdx){
   const displayNum = questions.length + vpIdx + 1;
   const card = document.createElement('div');
@@ -6444,40 +6516,18 @@ function buildVpAnswerCardEl(vp, vpIdx){
 
   const line = document.createElement('div');
   line.className = 'expr-line';
-  if(sol){
-    let note = '';
-    if(info.count > 1 || info.aborted){
-      note = (!info.aborted && info.count < 10)
-        ? '（共有 ' + info.count + ' 組解，此為其中一組）'
-        : '（多解題，此為其中一組解）';
-    }
-    let letterPrefix = '';
-    if(letters.length > 0 && sol.letterMap){
-      letterPrefix = letters.map(sym => sym + ' = ' + sol.letterMap[sym]).join('，') + '　｜　';
-    }
-    if(vp.layers === 1){
-      line.textContent = letterPrefix + fmtNum(sol.A) + ' ' + vp.op1 + ' ' + fmtNum(sol.B) + ' = ' + fmtNum(sol.R) + note;
-    }else{
-      const needParen = (vp.op1 === '+' || vp.op1 === '-') && (vp.op2 === '×' || vp.op2 === '÷');
-      const part1 = needParen
-        ? '(' + fmtNum(sol.A) + ' ' + vp.op1 + ' ' + fmtNum(sol.B) + ')'
-        : fmtNum(sol.A) + ' ' + vp.op1 + ' ' + fmtNum(sol.B);
-      line.textContent = letterPrefix + part1 + ' ' + vp.op2 + ' ' + fmtNum(sol.C) + ' = ' + fmtNum(sol.R) + note;
-    }
-  }else{
-    line.textContent = '（目前題目設定無解）';
-  }
+  line.textContent = vpAnswerLineText(vp);
   card.appendChild(line);
 
   let diagramBox = null;
-  if(sol){
+  if(sol && !isAnswerOnly()){
     diagramBox = document.createElement('div');
     diagramBox.className = 'step-box';
     diagramBox.innerHTML = buildVerticalPuzzleGridHtml(vp, vpIdx, 'answer');
     card.appendChild(diagramBox);
   }
 
-  const tutSteps = generateVpTutorialSteps(vp);
+  const tutSteps = isAnswerOnly() ? [] : generateVpTutorialSteps(vp);
   if(tutSteps.length > 0){
     const showTut = document.getElementById('showVpTutorial') ? document.getElementById('showVpTutorial').checked : true;
     const tutBox = document.createElement('div');
@@ -6566,7 +6616,7 @@ function renderAnswers(){
 
   const tutToggleWrap = document.getElementById('vpTutToggleWrap');
   if(tutToggleWrap){
-    tutToggleWrap.style.display = verticalPuzzles.length > 0 ? 'inline-flex' : 'none';
+    tutToggleWrap.style.display = (verticalPuzzles.length > 0 && !isAnswerOnly()) ? 'inline-flex' : 'none';
   }
 
   const allAnswerCards = [];
@@ -7635,12 +7685,26 @@ function preparePrintContent(){
   });
   if(hadEdit) renderVerticalPuzzles();
 
+  const answerOnly = isAnswerOnly();
+  document.body.classList.toggle('answer-only-print', answerOnly);
   questions.forEach((q, idx) => {
     const row = document.querySelector('.q[data-idx="' + idx + '"]');
-    if(row) updatePrintableRow(row, q, idx);
+    if(row) updatePrintableRow(row, q, idx, answerOnly);
   });
+  /* 直式填空：只顯示答案時把答案配在題卡下方，不另印答案頁 */
+  document.querySelectorAll('.vp-print-answer').forEach(el => el.remove());
+  if(answerOnly){
+    verticalPuzzles.forEach((vp, vpIdx) => {
+      const card = document.querySelector('.vp-card[data-vpidx="' + vpIdx + '"]');
+      if(!card) return;
+      const ans = document.createElement('div');
+      ans.className = 'vp-print-answer';
+      ans.textContent = '答案：' + vpAnswerLineText(vp);
+      card.appendChild(ans);
+    });
+  }
   renderAnswers();
-  document.getElementById('answerSheet').classList.remove('hidden');
+  document.getElementById('answerSheet').classList.toggle('hidden', answerOnly);
   stripPlaceholdersForPrint();
 }
 
@@ -7654,7 +7718,12 @@ function enterPrintPreview(customMsg){
 }
 
 function exitPrintPreview(){
-  document.body.classList.remove('print-preview-mode');
+  document.body.classList.remove('print-preview-mode', 'answer-only-print');
+  questions.forEach((q, idx) => {
+    const row = document.querySelector('.q[data-idx="' + idx + '"]');
+    if(row) updatePrintableRow(row, q, idx, false);
+  });
+  document.querySelectorAll('.vp-print-answer').forEach(el => el.remove());
   restorePlaceholdersAfterPrint();
 }
 
@@ -7700,7 +7769,7 @@ function downloadPrintableHtml(){
 
   let qListHtml = '';
   questions.forEach((q, idx) => {
-    qListHtml += '<div class="q"><div class="q-printable">' + buildPrintableHtml(q, idx) + '</div></div>';
+    qListHtml += '<div class="q"><div class="q-printable">' + buildPrintableHtml(q, idx, isAnswerOnly()) + '</div></div>';
   });
 
   let vpHtml = '';
@@ -7743,6 +7812,7 @@ function downloadPrintableHtml(){
     '.vp-mirror-box{background:#fff;border:1.4px dashed #000;border-radius:3px;color:#000;}',
     '#vpSection .vp-chain .vp-grid{font-size:calc(1rem * var(--q-scale, 1));}',
     '#answerSheet{--q-scale:1;display:block;border:none;box-shadow:none;padding:16px 0 0;margin-top:22px;border-top:2px solid #334155;}',
+    '.vp-print-answer{display:block;font-weight:700;color:#000;margin-top:6px;}',
     '.export-bar{display:flex;gap:10px;justify-content:flex-end;margin-bottom:14px;}',
     '@media print{.export-bar{display:none !important;}}',
     '</style>',
@@ -7752,7 +7822,7 @@ function downloadPrintableHtml(){
     printHeaderHtml,
     qListHtml ? ('<main id="questions"' + scaleAttr + '>' + qListHtml + '</main>') : '',
     vpHtml,
-    '<section id="answerSheet"><h2>答案及港式直式計算</h2><div id="answers">', answersHtml, '</div></section>',
+    isAnswerOnly() ? '' : ('<section id="answerSheet"><h2>答案及港式直式計算</h2><div id="answers">' + answersHtml + '</div></section>'),
     '</body>',
     '</html>'
   ].join('');
@@ -7798,6 +7868,7 @@ function refreshOpUI(){
   const useVp = document.getElementById('useVerticalPuzzle').checked;
 
   document.getElementById('qStyleWrap').classList.toggle('disabled-hint', topZero);
+  document.getElementById('numCountWrap').classList.toggle('disabled-hint', topZero);
   document.getElementById('useParenWrap').classList.toggle('disabled-hint', topZero);
   document.getElementById('asDigitsWrap').classList.toggle('disabled-hint', !hasAS);
   document.getElementById('mdDigitsWrap').classList.toggle('disabled-hint', !hasMD);
@@ -7858,6 +7929,7 @@ function generate(){
     useParen      : document.getElementById('useParen').checked,
     useDecimal    : document.getElementById('useDecimal').checked,
     decCount      : Math.min(3, Math.max(1, parseInt(document.getElementById('decCount').value, 10) || 1)),
+    numCount      : Math.min(5, Math.max(2, parseInt(document.getElementById('numCount').value, 10) || 4)),
     allowedOps,
     vpAllowBottomQ: document.getElementById('vpAllowBottomQ').checked
   };
@@ -7966,6 +8038,17 @@ function init(){
     }
   });
 
+  document.getElementById('answerOnly').addEventListener('change', () => {
+    if(document.body.classList.contains('print-preview-mode')){
+      preparePrintContent();
+      return;
+    }
+    const sheet = document.getElementById('answerSheet');
+    if(sheet && !sheet.classList.contains('hidden')){
+      renderAnswers();
+    }
+  });
+
   document.getElementById('showVpTutorial').addEventListener('change', e => {
     const show = e.target.checked;
     document.querySelectorAll('.vp-tutorial-box').forEach(box => {
@@ -7997,6 +8080,21 @@ function init(){
       sheet.scrollIntoView({behavior:'smooth'});
     }else{
       sheet.classList.add('hidden');
+    }
+  });
+
+  /* 直接用瀏覽器列印（Ctrl/Cmd+P）都先準備列印內容，確保只顯示答案時答案配在題目上 */
+  window.addEventListener('beforeprint', () => {
+    if(questions.length > 0 || verticalPuzzles.length > 0) preparePrintContent();
+  });
+  window.addEventListener('afterprint', () => {
+    if(!document.body.classList.contains('print-preview-mode')){
+      document.body.classList.remove('answer-only-print');
+      questions.forEach((q, idx) => {
+        const row = document.querySelector('.q[data-idx="' + idx + '"]');
+        if(row) updatePrintableRow(row, q, idx, false);
+      });
+      document.querySelectorAll('.vp-print-answer').forEach(el => el.remove());
     }
   });
 
