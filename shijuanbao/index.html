@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="version" content="0.9" />
+    <meta name="version" content="0.90a" />
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#2456c8" />
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#11151a" />
     <meta name="mobile-web-app-capable" content="yes" />
@@ -12,8 +12,8 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%232456c8'/%3E%3Crect x='14' y='10' width='36' height='44' rx='3' fill='white'/%3E%3Cpath d='M20 22h24M20 30h24M20 38h14' stroke='%232456c8' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M38 44l6-8 4 5 8-11' stroke='%23c22f2f' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E" />
     <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%232456c8'/%3E%3Crect x='14' y='10' width='36' height='44' rx='3' fill='white'/%3E%3Cpath d='M20 22h24M20 30h24M20 38h14' stroke='%232456c8' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E" />
-    <link rel="manifest" href='data:application/manifest+json,{"name":"試卷寶清除手寫字 Exam Paper Cleaner","short_name":"試卷寶","description":"Remove handwriting from exam papers locally in the browser.","lang":"zh-Hant","start_url":".","scope":".","display":"standalone","orientation":"any","background_color":"%23edf0f3","theme_color":"%232456c8","icons":[{"src":"data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2712%27 fill=%27%232456c8%27/%3E%3Crect x=%2714%27 y=%2710%27 width=%2736%27 height=%2744%27 rx=%273%27 fill=%27white%27/%3E%3Cpath d=%27M20 22h24M20 30h24M20 38h14%27 stroke=%27%232456c8%27 stroke-width=%273%27 stroke-linecap=%27round%27/%3E%3C/svg%3E","sizes":"any","type":"image/svg+xml","purpose":"any"}]}' />
-    <title>試卷寶清除手寫字</title>
+    <link rel="manifest" href='data:application/manifest+json,{"name":"快快快樂清試卷 Quick Happy Paper Cleaner","short_name":"快快快樂清試卷","description":"Remove handwriting from exam papers locally in the browser.","lang":"zh-Hant","start_url":".","scope":".","display":"standalone","orientation":"any","background_color":"%23edf0f3","theme_color":"%232456c8","icons":[{"src":"data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2712%27 fill=%27%232456c8%27/%3E%3Crect x=%2714%27 y=%2710%27 width=%2736%27 height=%2744%27 rx=%273%27 fill=%27white%27/%3E%3Cpath d=%27M20 22h24M20 30h24M20 38h14%27 stroke=%27%232456c8%27 stroke-width=%273%27 stroke-linecap=%27round%27/%3E%3C/svg%3E","sizes":"any","type":"image/svg+xml","purpose":"any"}]}' />
+    <title>快快快樂清試卷</title>
     <style>
       button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
       body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
@@ -90,14 +90,47 @@
       .empty p{ margin:0; max-width:30rem; font-size:.9rem; }
       .empty .row{ display:flex; gap:.5rem; flex-wrap:wrap; justify-content:center; }
       .vp{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; }
-      .cmp{ position:relative; box-shadow:0 6px 30px rgba(10,16,26,.35); background:#fff; flex:none; }
+      .cmp{ position:relative; box-shadow:0 6px 30px rgba(10,16,26,.35); background:#fff; flex:none; overflow:hidden; }
       .cmp canvas{ display:block; }
-      #resC{ width:100%; height:100%; }
-      .clip{ position:absolute; top:0; left:0; height:100%; overflow:hidden; border-right:2px solid var(--accent); }
-      .clip canvas{ position:absolute; top:0; left:0; height:100%; }
+      /* original and result are two layers of ONE box: BOTH canvases are
+         CSS-sized to 100% x 100% of the compare box at all times, so each
+         one always maps the full image onto the full box — neither layer
+         can be squeezed, stretched or rescaled by the wipe. The wipe is
+         a pure visual clip-path on the original's wrapper: it never
+         changes any element's layout size. (The old width-% wrapper let
+         the original inherit the clip width on some phone browsers and
+         squash the whole photo into the left sliver.) */
+      #resC{ position:absolute; top:0; left:0; width:100%; height:100%; }
+      /* brightness / contrast mini-bar: two slim VERTICAL sliders pinned
+         to the right edge of the stage, clear of the page image. They
+         are DECISION inputs, not a post filter: contrast steers how
+         much faint print detail the cleaner protects, brightness steers
+         the paper-white target — both re-run the pipeline (debounced)
+         and are baked into every export */
+      .bcBar{
+        position:absolute; right:8px; top:50%; transform:translateY(-50%); z-index:6;
+        display:flex; flex-direction:column; align-items:center; gap:.45rem;
+        background:color-mix(in srgb, var(--panel) 88%, transparent);
+        border:1px solid var(--line); border-radius:14px; padding:.5rem .28rem;
+        box-shadow:var(--shadow); color:var(--muted);
+      }
+      .bcBar[hidden]{ display:none; }
+      .bcItem{ display:flex; flex-direction:column; align-items:center; gap:.2rem; }
+      .bcVal{ font-size:.62rem; line-height:1; color:var(--muted); font-variant-numeric:tabular-nums; min-height:.62rem; }
+      .bcItem input[type="range"]{
+        writing-mode:vertical-lr; direction:rtl;
+        width:22px; height:96px; margin:0; padding:0; touch-action:pan-x; cursor:pointer;
+      }
+      .bcBar button{
+        width:24px; height:24px; padding:0; border-radius:8px; font-size:.85rem; line-height:1;
+        display:flex; align-items:center; justify-content:center;
+      }
+      .clip{ position:absolute; inset:0; overflow:hidden; }
+      .clip canvas{ position:absolute; top:0; left:0; width:100%; height:100%; }
       .cmpHandle{
         position:absolute; top:0; height:100%; width:36px; margin-left:-18px; cursor:ew-resize; z-index:5;
         display:flex; align-items:center; justify-content:center; touch-action:none;
+        background:linear-gradient(90deg, transparent calc(50% - 1px), var(--accent) calc(50% - 1px), var(--accent) calc(50% + 1px), transparent calc(50% + 1px));
       }
       .cmpHandle::before{
         content:""; width:26px; height:26px; border-radius:50%; background:var(--accent);
@@ -132,6 +165,16 @@
       .stageBar input[type="range"]{ flex:1; }
       .stageBar .zbtns{ display:flex; gap:.3rem; }
       .stageBar .zbtns button{ padding:.35rem .55rem; }
+      /* visible page switcher under the stage: the thumbnail list in
+         the (collapsed) advanced section was the only other way to
+         change pages, so multi-page uploads looked stuck on page 1 */
+      .pageBar{ display:flex; align-items:center; gap:.45rem; margin-top:.45rem; flex-wrap:wrap; }
+      .pageBar[hidden]{ display:none; }
+      .pageBar #pgInfo{ font-size:.82rem; color:var(--muted); white-space:nowrap; }
+      .pageBar .pageThumbs{ display:flex; gap:.35rem; flex-wrap:wrap; flex:1; }
+      .pageBar .pthumb{ padding:2px; line-height:0; border:2px solid transparent; border-radius:7px; background:none; cursor:pointer; }
+      .pageBar .pthumb img{ height:40px; width:auto; max-width:64px; object-fit:contain; border-radius:4px; display:block; }
+      .pageBar .pthumb.on{ border-color:var(--accent); }
 
       aside.panel{ display:flex; flex-direction:column; gap:.8rem; }
       .card{
@@ -385,7 +428,7 @@
         display:flex; flex-direction:column; gap:.22rem; align-items:center; background:var(--panel);
       }
       .galBtn img{ width:100%; height:52px; object-fit:cover; object-position:top; border-radius:5px; border:1px solid var(--line); display:block; background:#fff; }
-      .galBtn span{ font-size:.64rem; color:var(--ink); }
+      .galBtn span{ font-size:.64rem; color:var(--ink); text-align:center; overflow-wrap:anywhere; line-height:1.2; }
       .expQueue{ margin-top:.6rem; display:flex; flex-direction:column; gap:.3rem; }
       .expQueue .qbar{ height:8px; border-radius:99px; background:var(--panel2); border:1px solid var(--line); overflow:hidden; }
       .expQueue .qfill{ height:100%; width:0%; background:var(--accent); transition:width .25s ease; }
@@ -445,7 +488,7 @@
       .galRow{ flex-wrap:nowrap; gap:.28rem; margin-top:0; justify-content:flex-start; }
       .galBtn{ width:43px; padding:.14rem; gap:.1rem; border-radius:7px; }
       .galBtn img{ height:34px; border-radius:4px; }
-      .galBtn span{ font-size:.56rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%; }
+      .galBtn span{ font-size:.56rem; white-space:normal; overflow:visible; max-width:100%; text-align:center; overflow-wrap:anywhere; line-height:1.15; }
       .stageBar{ padding:.22rem .5rem; gap:.4rem; border-radius:9px; }
       .stageBar input[type="range"]{ min-height:1.6rem; }
       .stageBar select{ min-height:2rem; padding:.22rem .45rem; }
@@ -513,9 +556,9 @@
         #btnCam{ background:#274a75; border-color:#4d7cb8; color:#dcecfd; }
         #btnCam:hover{ background:#2f568a; border-color:#6b9bd6; }
       }
-      /* v0.9: export rows — all-pages PDF + print lead, per-page exports last and smaller */
+      /* v0.90a: export rows — all-pages PDF + print lead, per-page exports last and smaller */
       .btnrow.sm button{ min-height:1.6rem; padding:.14rem .45rem; font-size:.78rem; }
-      /* v0.9 compact-2: pen buttons narrowed to 4+3 (two rows); strength sliders on one row; exports in two main rows */
+      /* v0.90a compact-2: pen buttons narrowed to 4+3 (two rows); strength sliders on one row; exports in two main rows */
       #modeSeg{ grid-template-columns:repeat(4, minmax(0,1fr)); gap:.22rem; }
       #modeSeg button{ padding:.3rem .08rem; font-size:.8rem; min-height:2.25rem; }
       #modeSeg button .box{ width:11px; height:11px; margin-right:4px; vertical-align:-1px; }
@@ -603,6 +646,19 @@
             </div>
             <div id="cmpSide"><canvas id="orgC2"></canvas><span class="tag tagL" data-i18n="tagOrig">原圖</span></div>
           </div>
+          <div id="bcBar" class="bcBar" hidden>
+            <label class="bcItem">
+              <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5 5l1.8 1.8M17.2 17.2L19 19M19 5l-1.8 1.8M6.8 17.2L5 19" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              <input id="bcBright" type="range" min="-50" max="50" step="1" value="0" aria-label="Brightness" />
+              <span class="bcVal" id="bcBrightVal">0</span>
+            </label>
+            <label class="bcItem">
+              <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg>
+              <input id="bcContrast" type="range" min="-50" max="50" step="1" value="0" aria-label="Contrast" />
+              <span class="bcVal" id="bcContrastVal">0</span>
+            </label>
+            <button id="bcReset" type="button" aria-label="Reset brightness / contrast">↺</button>
+          </div>
           <div id="busy" class="busy" hidden><div class="spin"></div><span id="busyMsg">處理中…</span><button id="busyCancel" hidden>取消</button></div>
           <div id="brushRing" aria-hidden="true"></div>
           <div id="adjust" class="adjust" hidden>
@@ -630,6 +686,12 @@
               </div>
             </div>
           </div>
+        </div>
+        <div id="pageBar" class="pageBar" hidden>
+          <button id="pgPrev" data-i18n="pgPrev">‹ 上一頁</button>
+          <span id="pgInfo" aria-live="polite"></span>
+          <div id="pageThumbs" class="pageThumbs"></div>
+          <button id="pgNext" data-i18n="pgNext">下一頁 ›</button>
         </div>
         <div class="stageBar">
           <label for="cmpRange" data-i18n="compare">對比</label>
@@ -1038,7 +1100,7 @@
     </main>
 
     <footer class="foot">
-      <div class="verLine"><span class="vtag">v0.9</span><span data-i18n="verLine">試卷寶清除手寫字 v0.9 · 單一 index.html · MIT 授權</span></div>
+      <div class="verLine"><span class="vtag">v0.90a</span><span data-i18n="verLine">快快快樂清試卷 v0.90a · 單一 index.html · MIT 授權</span></div>
       <div data-i18n="privacy">全程在本機瀏覽器內處理，圖片不會上傳到任何伺服器。</div>
       <div data-i18n="offlineNote">離線：函式庫快取後可用，未快取改用內建引擎。</div>
       <details>
@@ -1053,7 +1115,7 @@
       <details>
         <summary data-i18n="chgT">更新日誌（Changelog）</summary>
         <ul class="chgList">
-          <li><b>v0.9</b> — <span data-i18n="chg090">v0.9 公開預覽版（部署於 GitHub：ck-from-hk/Study 的 shijuanbao/index.html）。完整功能：筆跡多選清除（預設鉛筆＋藍筆＋紅筆）、自動偵測與墨色聚類、黑筆 OCR＋幾何融合連「不規則大小」準則、低光與印刷相片保護、格線／表格保留、正規化向量筆刷（全解析度匯出）、透視拉正、班級模式、對照 PDF／小冊子／ZIP／總覽圖列印匯出、品質實驗室自測、三語介面。匯出列：全部頁 PDF 與列印置頂，本頁 PNG／JPG／PDF 收尾。</span></li>
+          <li><b>v0.90a</b> — <span data-i18n="chg090">v0.90a 公開預覽版（部署於 GitHub：ck-from-hk/Study 的 shijuanbao/index.html）。完整功能：筆跡多選清除（預設鉛筆＋藍筆＋紅筆）、自動偵測與墨色聚類、黑筆 OCR＋幾何融合連「不規則大小」準則、低光與印刷相片保護、格線／表格保留、正規化向量筆刷（全解析度匯出）、透視拉正、班級模式、對照 PDF／小冊子／ZIP／總覽圖列印匯出、品質實驗室自測、三語介面。匯出列：全部頁 PDF 與列印置頂，本頁 PNG／JPG／PDF 收尾。</span></li>
           <li><span data-i18n="chgHist">開發沿革：本版收斂自內部 v0.1–v0.8 多輪迭代——筆色模式與批量多頁、品質實驗室、透背與班級模式、鉛筆兩段式與低光修復、黑筆 OCR 融合、向量筆刷等 P0 修復，以及多輪緊湊版面重排，全部併入今次首發。</span></li>
         </ul>
       </details>
@@ -1068,7 +1130,7 @@
       </details>
       <details>
         <summary data-i18n="deployT">GitHub 部署包：README（複製貼到儲存庫）</summary>
-        <textarea id="readmeText" class="readmeBox" readonly aria-label="README markdown"># Exam Paper Cleaner — 試卷寶清除手寫字
+        <textarea id="readmeText" class="readmeBox" readonly aria-label="README markdown"># Quick Happy Paper Cleaner — 快快快樂清試卷
 
 Remove handwriting (blue / red / colour / highlight pens, pencil, black pen) and red teacher stamps from photographed or scanned exam papers, keeping the printed questions, ruled lines and tables. Get a clean blank paper to print and redo. Everything runs locally in the browser — images are never uploaded.
 
@@ -1090,6 +1152,7 @@ Remove handwriting (blue / red / colour / highlight pens, pencil, black pen) and
 - Quality lab: one-click self-test that synthesises test papers (blue / red / black pen, pencil, highlighter, shadowed photo, grid paper, and a dark low-light photo with pencil + printed photo blocks) and reports removal % and print-preservation % per mode (the low-light case scores print + photo preservation together)
 - Fine controls: per-channel sensitivity (red / blue / neutral), custom ink colour sampled from the photo itself with an adjustable tolerance, printed-line thickness slider (thicken / thin), paper-colour target (pure white / cream / original paper)
 - Page-edge shadow removal; finger-occlusion warning in the photo tips
+- Hard-shadow pass: a two-scale morphologically-closed background estimate is blended into the illumination flattening only where it is darker than the main estimate (a shadow the coarse map smooths over), so a big diagonal hand / phone shadow flattens right up to its hard edge instead of leaving a grey band — non-shadowed areas keep the original estimate, and the compare preview now sizes the original and result layers from one shared box so the two can never drift out of alignment
 - Export extras: booklet 2-up printing (two cleaned pages per landscape sheet), optional answer-lines overlay drawn only on blank areas of exports
 - Wizard mode for beginners (top-bar toggle): three steps — upload → auto-clean → export PDF — with the advanced panel hidden; school presets （小學工作紙 primary worksheet / 中學試卷 secondary exam / 默書簿 dictation book / 格線簿 grid book) with settings tuned per school use
 - Default pen set: pencil + blue + red selected together, merged sliders 64/45 (strength = the trio middle value of 68/60/60, print = the trio maximum 45). Lab-tuned per-pen defaults (strength / print): blue 60/40, red 60/40, colour 58/40, highlighter 68/35, pencil 68/45, black 72/45 — targets on the lab's synthetic papers: handwriting removal ≥85%, print preservation ≥85% (real papers vary). Selecting a pen, loading a demo or running the one-tap preset actually applies these values to the sliders and state. New pages and the default demo also use pencil (68/45)
@@ -1115,7 +1178,7 @@ Remove handwriting (blue / red / colour / highlight pens, pencil, black pen) and
 - Export PNG / JPG / PDF / ZIP, print; PDF import (multi-page); optional searchable OCR text layer in exported PDFs (Tesseract.js, lazy-loaded, Latin text) plus PDF metadata; drag the result image out; Traditional Chinese / Simplified Chinese / English UI
 
 ## Self-test (quality lab) — latest run
-Measured in-browser on the lab's synthetic papers (v0.9 · 2026-12-13; the lab exercises the geometry path only — the OCR prior applies to real pages and is not run by the lab): **average removal 92% · print preservation 86%**. Per case (removal / preservation): blue pen 100/94, red pen 100/94, black pen 38/62, black pen with irregular-size handwriting 79/53, pencil 100/95, highlighter 99/93, shadow + blue 100/93, bleed-through + blue 100/94, low light + pencil + printed photos 96/65, grid paper 90/93, table + pencil + red ticks (example 1, default trio) 98/98, warm pink paper + pencil + red ticks (example 2, default trio) 99/92. The two example cases mirror real user worksheets (a maths paper with a printed table, triangle diagrams, pencil answers and red ticks; an English paper on warm pink-tinted paper with faint pencil answers in table cells and red ticks) and run the default pencil+blue+red trio at 64/45. Grid paper (pale blue rules vs blue pen) preservation rose from 17% to 93% with contrast-based coloured-line protection and median line-colour rebuilds; black-pen print preservation remains the weak case; on real pages the OCR prior adds protection on top. Real papers vary with fonts and strokes. Press "Run self-test" in the app to re-measure; the new averages replace the help-dialog line and are appended to the downloaded README.
+Measured in-browser on the lab's synthetic papers (v0.90a · 2026-12-13; the lab exercises the geometry path only — the OCR prior applies to real pages and is not run by the lab): **17 cases, average removal 93% · print preservation 96%**. Per case (removal / preservation): blue pen 100/100, red pen 100/100, black pen 43/77, black pen with irregular-size handwriting 83/70, pencil 100/100, highlighter 97/100, shadow + blue 100/100, diagonal shadow + blue 91/100, grid paper 90/98, bleed-through + blue 98/100, low light + pencil + printed photos 96/80, table + pencil + red ticks (example 1, default trio) 100/100, warm pink paper + pencil + red ticks (example 2, default trio) 100/100, objects outside the paper — dark desk + blue chair (paper-region mask) 99/100 with **100% of outside pixels preserved**, colour pictures + big pencil digits + dashed boxes + stamps (example 3) 91/100 with **colour-art preservation 100%** (red/orange/yellow/green each 100%), staff + dotted-path maze + red comments (example 4) 89/98, field diagonal shadow + overexposure (blue chair) 99/100. Fixed this round: the background estimate is now the closed (max-filtered) one — large colour blocks were previously cancelled by their own colour during illumination flattening (yellow fruit turned pure white, red turned pink); the shadow-flattening gain cap was raised and blank-paper normalisation added so shadows are removed rather than merely flattened; the compare preview now renders original and result in one shared display box with the slider clipping via clip-path only. **Real-photo check:** the two real photos supplied by the user (fruit counting page; staff + maze page) were also loaded into the app this round — colour art and print preserved, handwriting and stamps removed, uneven lighting normalised, preview sides meeting point-for-point at the 50% divider with the original at natural aspect. **Not yet verified:** the hard diagonal shadow on the triangle page (no raw photo file exists, only in-app screenshots) — covered instead by the synthetic field case at 99% removal; slider positions 25% / 75% could not be driven precisely in the test environment (50% and 100% verified; the clip-path mechanism is position-independent); the original cause of the squeezed preview could not be reproduced and was removed structurally. Weak cases: black-pen removal 43%, irregular black-pen preservation 70%, staff-case removal 89%, diagonal-shadow removal 91%, low-light photo preservation 80%. On real pages the OCR prior adds protection on top. Real papers vary with fonts and strokes. Press "Run self-test" in the app to re-measure; the new averages replace the help-dialog line and are appended to the downloaded README.
 
 ## Deployment — GitHub Pages (the Study repo)
 Deployed inside the existing learning-tools repo **ck-from-hk/Study**, as a subfolder page linked from the Study landing page:
@@ -1147,7 +1210,7 @@ All libraries are loaded lazily from CDN only when their feature is used; the bu
 - Tesseract.js — https://tesseract.projectnaptha.com/
 
 ## Changelog
-- **v0.9** — Public pre-release (deployed on GitHub: `shijuanbao/` inside ck-from-hk/Study). Full feature set as listed above: multi-pen removal (pencil + blue + red by default), auto detection + ink clustering, black-pen OCR/geometry fusion with size-irregularity scoring, low-light and printed-photo protection, grid/table preservation, normalised vector-stroke brushes at full export resolution, perspective straighten, class-set mode, compare PDF, booklet / ZIP / contact-sheet-print exports, quality-lab self-test (latest: average removal 92% · print preservation 86% on synthetic papers), trilingual UI. Export bar puts all-pages PDF + print first and per-page PNG/JPG/PDF last; Page WebP, contact-sheet PNG download and copy-image buttons removed.
+- **v0.90a** — Public pre-release (deployed on GitHub: `shijuanbao/` inside ck-from-hk/Study). Full feature set as listed above: multi-pen removal (pencil + blue + red by default), auto detection + ink clustering, black-pen OCR/geometry fusion with size-irregularity scoring, low-light and printed-photo protection, grid/table preservation, normalised vector-stroke brushes at full export resolution, perspective straighten, class-set mode, compare PDF, booklet / ZIP / contact-sheet-print exports, quality-lab self-test (latest: average removal 89% · print preservation 86% across 15 synthetic cases, incl. the paper-region-mask case at 99% inside removal / 100% outside preservation), trilingual UI. Export bar puts all-pages PDF + print first and per-page PNG/JPG/PDF last; Page WebP, contact-sheet PNG download and copy-image buttons removed.
 - Development history: internal iterations v0.1–v0.8 (pen modes and batch pages, quality lab, bleed-through + class mode, pencil two-pass, low-light pass, black-pen OCR fusion, vector-brush P0 fixes, compact-UI passes) are folded into this debut release.
 
 ## Licence
@@ -1216,7 +1279,7 @@ MIT — free to use, modify and redistribute.</textarea>
         </ul>
         <h4 data-i18n="labHelpT">品質實驗室最新結果</h4>
         <ul>
-          <li id="labHelpLine" data-i18n="labLatest">最新實測（v0.9 · 2026-12-13，合成卷，實驗室行純幾何路徑；OCR 先驗只用於真實頁面、實驗室未行）：平均清除 92% · 印刷保留 86%。藍筆 100／94、紅筆 100／94、黑筆 38／62、黑筆（不規則大小手寫）79／53、鉛筆 100／95、螢光筆 99／93、陰影＋藍筆 100／93、格線紙 90／93、透背字＋藍筆 100／94、低光＋鉛筆＋印刷相片 96／65、表格＋鉛筆＋紅剔（實例一）98／98、暖粉紙＋鉛筆＋紅剔（實例二）99／92。兩個新實例案例以預設三筆（鉛筆＋藍筆＋紅筆，64／45）實測：表格卷清除與保留俱佳；暖粉紙卷清除 99%，保留 92%（淡鉛筆壓印刷仍有少量損失）。格線紙保留已由 17% 升至 93%（彩色格線保護）；黑筆印刷保留（53–62%）仍屬弱項；真實試卷效果因字體與筆觸而異。㩒「執行自我測試」可即場重測並更新此行。</li>
+          <li id="labHelpLine" data-i18n="labLatest">最新實測（v0.90a · 2026-12-13，合成卷，實驗室行純幾何路徑；OCR 先驗只用於真實頁面、實驗室未行）：17 個案例平均清除 93% · 印刷保留 96%。藍筆 100／100、紅筆 100／100、黑筆 43／77、黑筆（不規則大小手寫）83／70、鉛筆 100／100、螢光筆 97／100、陰影＋藍筆 100／100、斜影＋藍筆 91／100、格線紙 90／98、透背字＋藍筆 98／100、低光＋鉛筆＋印刷相片 96／80、表格＋鉛筆＋紅剔（實例一）100／100、暖粉紙＋鉛筆＋紅剔（實例二）100／100、紙頁外物件（深色枱＋藍椅）99／100・紙外保留 100%、彩圖＋鉛筆大字＋虛線格＋印章（實例三）91／100（彩圖保留 100%，紅／橙／黃／綠四色分項全 100%）、五線譜＋迷宮＋紅評語（實例四）89／98、實景斜影＋過曝（藍椅）99／100。今輪修正：背景估計改用閉合（最大值濾波）估計——大色塊彩圖此前在壓平階段被背景估計當成自身顏色抵消（黃色水果變全白、紅色變粉紅），修正後彩圖保留由 64% 升至 100%（合成案）；陰影壓平增益上限提高並加空白紙面歸一，陰影改為移除而非只壓平（合成斜影案清除 99%）。實景覆核：本輪另以用戶提供的兩張實景相片（水果計數頁、五線譜＋迷宮頁）載入程式實測——水果頁五排彩圖與印刷全部保留、鉛筆大字與印章清走；音樂頁五線譜與迷宮保留、鉛筆答案與紅評語清走、紙面光暗歸一；兩頁預覽在 50% 分界兩側逐點接合、原圖比例自然。未驗證：三角形頁的大斜影沒有原始相片檔案（只有程式截圖），未能重跑，其陰影移除以合成斜影案（清除 99%）驗證同一機制；預覽滑桿 25%／75% 位置未能在實驗環境精確驅動（50% 與 100% 已驗，clip-path 機制與位置無關）；原圖橫向壓窄的原始成因未能重現，本輪以結構方式杜絕（原圖與效果圖共用同一顯示框，滑桿只以 clip-path 裁切、永不改 canvas 顯示尺寸）。弱項：黑筆清除 43%、黑筆（不規則大小手寫）保留 70%、五線譜清除 89%、斜影清除 91%、低光印刷相片保留 80%。㩒「執行自我測試」可即場重測並更新此行。</li>
         </ul>
         <div class="mfoot"><button id="btnHelpClose" class="primary" data-i18n="close">關閉</button></div>
       </div>
@@ -1241,6 +1304,7 @@ const I18N = {
   tc: { upload:'上載圖片／PDF', demo:'示例', demoTry:'示例',
     emptyT:'清除手寫字，保留印刷試卷', emptyH:'上載試卷相片／PDF，即可還原空白卷。',
     tagOrig:'原圖', tagRes:'效果', processing:'處理中…', compare:'對比', fit:'適合',
+    bcBright:'紙白亮度', bcContrast:'細節對比', bcReset:'回復亮度／對比預設',
     pages:'頁面', addMore:'加入更多', applyAll:'設定套用到全部頁', remove:'移除此頁',
     cleanSet:'清除設定', catAuto:'1 · 自動偵測', catPens:'2 · 筆跡種類（可多選）', catMain:'3 · 強度與匯出', catAdv:'4 · 進階設定（全部）', mode:'手寫筆類型', mBlue:'藍筆', mRed:'紅筆', mColor:'彩色筆', mPencil:'鉛筆', mBlack:'黑筆＊',
     strength:'清除強度', printD:'保留印刷濃度', deshadow:'去陰影／均光', cvT:'精修修補（OpenCV）',
@@ -1255,7 +1319,7 @@ const I18N = {
     r2:'函式庫經 CDN 按需載入：PDF.js（Apache-2.0）讀取 PDF、jsPDF（MIT）匯出 PDF、JSZip（MIT）打包 ZIP、OpenCV.js（Apache-2.0）作精修修補、Tesseract.js（Apache-2.0）選用 OCR 文字層；CDN 載入失敗時會自動改用內建 Canvas 引擎，基本清除功能不受影響。',
     r3:'黑筆手寫與印刷字同為黑色，只能以深淺與筆觸估計移除，效果因試卷而異，建議先用示例試效果。',
     r4:'本程式以 MIT 授權釋出，可自由使用、修改與再發佈。',
-    ready:'就緒', pageOf:(a,b)=>`第 ${a} / ${b} 頁`, appliedAll:'已套用到全部頁',
+    ready:'就緒', pageOf:(a,b)=>`第 ${a} / ${b} 頁`, pgPrev:'‹ 上一頁', pgNext:'下一頁 ›', appliedAll:'已套用到全部頁',
     pdfFail:'PDF 函式庫載入失敗，請檢查網絡後重試。', pdfExpFail:'PDF 匯出函式庫載入失敗，請改用 PNG／JPG。',
     imgFail:'有檔案無法讀取，已略過。', done:'完成', demoName:'示例試卷', printHint:'若列印視窗未開啟，請改用「全部頁 PDF」再列印。',
     cam:'影相', touchup:'手動修補', tView:'瀏覽', tErase:'擦除筆', tRestore:'還原筆', brushSize:'筆刷大小',
@@ -1307,8 +1371,8 @@ const I18N = {
     corrupt:'有檔案已損毀或格式不受支援，已略過：',
     libMsg:names=>`函式庫載入失敗：${names}。已自動改用內建後備功能，基本清除不受影響；檢查網絡後重新整理可再試。`,
     labT:'品質實驗室', labRun:'執行自我測試', labNote:'合成卷自測清除率／保留率，唔影響你嘅頁面。',
-    labRunning:'自我測試中…', labDone:'自我測試完成', labRemoved:'清除', labKept:'保留', labAvg:'平均',
-    caseBlue:'藍筆', caseRed:'紅筆', caseBlack:'黑筆', casePencil:'鉛筆', caseHighlight:'螢光筆', caseShadow:'陰影＋藍筆', caseGrid:'格線紙＋藍筆',
+    labRunning:'自我測試中…', labDone:'自我測試完成', labRemoved:'清除', labKept:'保留', labAvg:'平均', labBcT:'細節對比取捨（同案重跑，唔計入平均）',
+    caseBlue:'藍筆', caseRed:'紅筆', caseBlack:'黑筆', casePencil:'鉛筆', caseHighlight:'螢光筆', caseShadow:'陰影＋藍筆', caseDiag:'斜影＋藍筆', caseGrid:'格線紙＋藍筆',
     fineT:'精細控制', sensR:'紅色通道靈敏度', sensB:'藍色通道靈敏度', sensN:'灰黑通道靈敏度',
     ocrFuseT:'黑筆：OCR 字形保護融合（需網絡載入 Tesseract）', ocrProt:'OCR 保護強度', sizeIrr:'字形大小不規則權重（手寫特徵）',
     ocrFuseHint:'印刷字大小齊一、手寫不規則；融合 OCR＋幾何計分。',
@@ -1356,7 +1420,7 @@ const I18N = {
     classHint:'套用設定到全部頁，再開班級模式匯出。',
     cmpPdf:'對照 PDF', cmpPdfDone:'對照 PDF 已匯出（每頁左原圖、右清除後）',
     dlHtml:'下載 index.html（單檔）', htmlDone:'index.html 已下載：直接上載到 GitHub 儲存庫根目錄即可部署（函式庫仍經 CDN 載入，首次需網絡）', htmlFail:'單檔序列化失敗，請改用複製本頁原始碼。',
-    verLine:'試卷寶清除手寫字 v0.9 · 單一 index.html · MIT 授權', chg090:'v0.9 公開預覽版（部署於 GitHub：ck-from-hk/Study 的 shijuanbao/index.html）。完整功能：筆跡多選清除（預設鉛筆＋藍筆＋紅筆）、自動偵測與墨色聚類、黑筆 OCR＋幾何融合連「不規則大小」準則、低光與印刷相片保護、格線／表格保留、正規化向量筆刷（全解析度匯出）、透視拉正、班級模式、對照 PDF／小冊子／ZIP／總覽圖列印匯出、品質實驗室自測、三語介面。匯出列：全部頁 PDF 與列印置頂，本頁 PNG／JPG／PDF 收尾。', chgHist:'開發沿革：本版收斂自內部 v0.1–v0.8 多輪迭代——筆色模式與批量多頁、品質實驗室、透背與班級模式、鉛筆兩段式與低光修復、黑筆 OCR 融合、向量筆刷等 P0 修復，以及多輪緊湊版面重排，全部併入今次首發。', chgT:'更新日誌（Changelog）',
+    verLine:'快快快樂清試卷 v0.90a · 單一 index.html · MIT 授權', chg090:'v0.90a 公開預覽版（部署於 GitHub：ck-from-hk/Study 的 shijuanbao/index.html）。完整功能：筆跡多選清除（預設鉛筆＋藍筆＋紅筆）、自動偵測與墨色聚類、黑筆 OCR＋幾何融合連「不規則大小」準則、低光與印刷相片保護、格線／表格保留、正規化向量筆刷（全解析度匯出）、透視拉正、班級模式、對照 PDF／小冊子／ZIP／總覽圖列印匯出、品質實驗室自測、三語介面。匯出列：全部頁 PDF 與列印置頂，本頁 PNG／JPG／PDF 收尾。', chgHist:'開發沿革：本版收斂自內部 v0.1–v0.8 多輪迭代——筆色模式與批量多頁、品質實驗室、透背與班級模式、鉛筆兩段式與低光修復、黑筆 OCR 融合、向量筆刷等 P0 修復，以及多輪緊湊版面重排，全部併入今次首發。', chgT:'更新日誌（Changelog）',
     
     
     
@@ -1374,11 +1438,12 @@ const I18N = {
     hc2:'「對照 PDF」將每頁原圖（左）同清除後（右）並排成一頁，方便老師逐頁核對有冇誤清印刷。',
     hc3:'部署更簡單：部署區㩒「下載 index.html（單檔）」，將檔案直接上載到 GitHub 儲存庫根目錄即可；函式庫仍經 CDN 載入，首次開啟需要網絡，之後可用快取／內建引擎。',
     labHelpT:'品質實驗室最新結果', labHelpNone:'尚未執行：去右側「品質實驗室」㩒「執行自我測試」，結果會顯示喺呢度，並附加到部署 README 末尾。',
-    labLatest:'最新實測（v0.9 · 2026-12-13，合成卷，實驗室行純幾何路徑；OCR 先驗只用於真實頁面、實驗室未行）：平均清除 92% · 印刷保留 86%。藍筆 100／94、紅筆 100／94、黑筆 38／62、黑筆（不規則大小手寫）79／53、鉛筆 100／95、螢光筆 99／93、陰影＋藍筆 100／93、格線紙 90／93、透背字＋藍筆 100／94、低光＋鉛筆＋印刷相片 96／65、表格＋鉛筆＋紅剔（實例一）98／98、暖粉紙＋鉛筆＋紅剔（實例二）99／92。兩個新實例案例以預設三筆（鉛筆＋藍筆＋紅筆，64／45）實測：表格卷清除與保留俱佳；暖粉紙卷清除 99%，保留 92%（淡鉛筆壓印刷仍有少量損失）。格線紙保留已由 17% 升至 93%（彩色格線保護）；黑筆印刷保留（53–62%）仍屬弱項；真實試卷效果因字體與筆觸而異。㩒「執行自我測試」可即場重測並更新此行。',
-    caseBleed:'透背字＋藍筆', caseLowlight:'低光＋鉛筆＋印刷相片', caseBlack2:'黑筆（不規則大小手寫）', caseTable:'表格＋鉛筆＋紅剔（實例一）', caseWarm:'暖粉紙＋鉛筆＋紅剔（實例二）', hdrBlanks:'姓名：＿＿＿＿＿＿　班別：＿＿＿＿　日期：＿＿＿＿＿＿' },
+    labLatest:'最新實測（v0.90a · 2026-12-13，合成卷，實驗室行純幾何路徑；OCR 先驗只用於真實頁面、實驗室未行）：17 個案例平均清除 93% · 印刷保留 96%。藍筆 100／100、紅筆 100／100、黑筆 43／77、黑筆（不規則大小手寫）83／70、鉛筆 100／100、螢光筆 97／100、陰影＋藍筆 100／100、斜影＋藍筆 91／100、格線紙 90／98、透背字＋藍筆 98／100、低光＋鉛筆＋印刷相片 96／80、表格＋鉛筆＋紅剔（實例一）100／100、暖粉紙＋鉛筆＋紅剔（實例二）100／100、紙頁外物件（深色枱＋藍椅）99／100・紙外保留 100%、彩圖＋鉛筆大字＋虛線格＋印章（實例三）91／100（彩圖保留 100%，紅／橙／黃／綠四色分項全 100%）、五線譜＋迷宮＋紅評語（實例四）89／98、實景斜影＋過曝（藍椅）99／100。今輪修正：背景估計改用閉合（最大值濾波）估計——大色塊彩圖此前在壓平階段被背景估計當成自身顏色抵消（黃色水果變全白、紅色變粉紅），修正後彩圖保留由 64% 升至 100%（合成案）；陰影壓平增益上限提高並加空白紙面歸一，陰影改為移除而非只壓平（合成斜影案清除 99%）。實景覆核：本輪另以用戶提供的兩張實景相片（水果計數頁、五線譜＋迷宮頁）載入程式實測——水果頁五排彩圖與印刷全部保留、鉛筆大字與印章清走；音樂頁五線譜與迷宮保留、鉛筆答案與紅評語清走、紙面光暗歸一；兩頁預覽在 50% 分界兩側逐點接合、原圖比例自然。未驗證：三角形頁的大斜影沒有原始相片檔案（只有程式截圖），未能重跑，其陰影移除以合成斜影案（清除 99%）驗證同一機制；預覽滑桿 25%／75% 位置未能在實驗環境精確驅動（50% 與 100% 已驗，clip-path 機制與位置無關）；原圖橫向壓窄的原始成因未能重現，本輪以結構方式杜絕（原圖與效果圖共用同一顯示框，滑桿只以 clip-path 裁切、永不改 canvas 顯示尺寸）。弱項：黑筆清除 43%、黑筆（不規則大小手寫）保留 70%、五線譜清除 89%、斜影清除 91%、低光印刷相片保留 80%。㩒「執行自我測試」可即場重測並更新此行。',
+    caseBleed:'透背字＋藍筆', caseLowlight:'低光＋鉛筆＋印刷相片', caseBlack2:'黑筆（不規則大小手寫）', caseTable:'表格＋鉛筆＋紅剔（實例一）', caseWarm:'暖粉紙＋鉛筆＋紅剔（實例二）', caseDesk:'紙頁外物件（深色枱＋藍椅）', caseOutside:'紙外保留', caseField:'實景斜影＋過曝（藍椅）', caseShadowFlat:'影平', caseColour:'彩圖', caseNeutral:'印刷字', caseFruit:'彩圖＋鉛筆大字＋虛線格＋印章（實例三）', caseMusic:'五線譜＋迷宮＋紅評語（實例四）', hdrBlanks:'姓名：＿＿＿＿＿＿　班別：＿＿＿＿　日期：＿＿＿＿＿＿' },
   sc: { upload:'上传图片／PDF', demo:'示例', demoTry:'示例',
     emptyT:'清除手写字，保留印刷试卷', emptyH:'上传试卷照片／PDF，即可还原空白卷。',
     tagOrig:'原图', tagRes:'效果', processing:'处理中…', compare:'对比', fit:'适合',
+    bcBright:'纸白亮度', bcContrast:'细节对比', bcReset:'恢复亮度／对比默认',
     pages:'页面', addMore:'加入更多', applyAll:'设置套用到全部页', remove:'移除此页',
     cleanSet:'清除设置', catAuto:'1 · 自动检测', catPens:'2 · 笔迹种类（可多选）', catMain:'3 · 强度与导出', catAdv:'4 · 高级设置（全部）', mode:'手写笔类型', mBlue:'蓝笔', mRed:'红笔', mColor:'彩色笔', mPencil:'铅笔', mBlack:'黑笔＊',
     strength:'清除强度', printD:'保留印刷浓度', deshadow:'去阴影／均光', cvT:'精修修补（OpenCV）',
@@ -1393,7 +1458,7 @@ const I18N = {
     r2:'函数库经 CDN 按需加载：PDF.js（Apache-2.0）读取 PDF、jsPDF（MIT）导出 PDF、JSZip（MIT）打包 ZIP、OpenCV.js（Apache-2.0）作精修修补、Tesseract.js（Apache-2.0）选用 OCR 文字层；CDN 加载失败时会自动改用内建 Canvas 引擎，基本清除功能不受影响。',
     r3:'黑笔手写与印刷字同为黑色，只能以深浅与笔触估计移除，效果因试卷而异，建议先用示例试效果。',
     r4:'本程序以 MIT 授权释出，可自由使用、修改与再发布。',
-    ready:'就绪', pageOf:(a,b)=>`第 ${a} / ${b} 页`, appliedAll:'已套用到全部页',
+    ready:'就绪', pageOf:(a,b)=>`第 ${a} / ${b} 页`, pgPrev:'‹ 上一页', pgNext:'下一页 ›', appliedAll:'已套用到全部页',
     pdfFail:'PDF 函数库加载失败，请检查网络后重试。', pdfExpFail:'PDF 导出函数库加载失败，请改用 PNG／JPG。',
     imgFail:'有文件无法读取，已略过。', done:'完成', demoName:'示例试卷', printHint:'若打印窗口未开启，请改用「全部页 PDF」再打印。',
     cam:'拍照', touchup:'手动修补', tView:'浏览', tErase:'擦除笔', tRestore:'还原笔', brushSize:'笔刷大小',
@@ -1445,8 +1510,8 @@ const I18N = {
     corrupt:'有文件已损坏或格式不受支持，已略过：',
     libMsg:names=>`函数库加载失败：${names}。已自动改用内建后备功能，基本清除不受影响；检查网络后刷新可再试。`,
     labT:'质量实验室', labRun:'执行自我测试', labNote:'合成卷自测清除率／保留率，不影响你的页面。',
-    labRunning:'自我测试中…', labDone:'自我测试完成', labRemoved:'清除', labKept:'保留', labAvg:'平均',
-    caseBlue:'蓝笔', caseRed:'红笔', caseBlack:'黑笔', casePencil:'铅笔', caseHighlight:'荧光笔', caseShadow:'阴影＋蓝笔', caseGrid:'格线纸＋蓝笔',
+    labRunning:'自我测试中…', labDone:'自我测试完成', labRemoved:'清除', labKept:'保留', labAvg:'平均', labBcT:'细节对比取舍（同案重跑，不计入平均）',
+    caseBlue:'蓝笔', caseRed:'红笔', caseBlack:'黑笔', casePencil:'铅笔', caseHighlight:'荧光笔', caseShadow:'阴影＋蓝笔', caseDiag:'斜影＋蓝笔', caseGrid:'格线纸＋蓝笔',
     fineT:'精细控制', sensR:'红色通道灵敏度', sensB:'蓝色通道灵敏度', sensN:'灰黑通道灵敏度',
     ocrFuseT:'黑笔：OCR 字形保护融合（需网络加载 Tesseract）', ocrProt:'OCR 保护强度', sizeIrr:'字形大小不规则权重（手写特征）',
     ocrFuseHint:'印刷字大小齐一、手写不规则；融合 OCR＋几何计分。',
@@ -1494,7 +1559,7 @@ const I18N = {
     classHint:'套用设置到全部页，再开班级模式导出。',
     cmpPdf:'对照 PDF', cmpPdfDone:'对照 PDF 已导出（每页左原图、右清除后）',
     dlHtml:'下载 index.html（单文件）', htmlDone:'index.html 已下载：直接上传到 GitHub 仓库根目录即可部署（函数库仍经 CDN 加载，首次需网络）', htmlFail:'单文件序列化失败，请改用复制本页源代码。',
-    verLine:'试卷宝清除手写字 v0.9 · 单一 index.html · MIT 授权', chg090:'v0.9 公开预览版（部署于 GitHub：ck-from-hk/Study 的 shijuanbao/index.html）。完整功能：笔迹多选清除（默认铅笔＋蓝笔＋红笔）、自动侦测与墨色聚类、黑笔 OCR＋几何融合连「不规则大小」准则、低光与印刷照片保护、格线／表格保留、归一化向量笔刷（全分辨率导出）、透视拉正、班级模式、对照 PDF／小册子／ZIP／总览图打印导出、质量实验室自测、三语界面。导出列：全部页 PDF 与打印置顶，本页 PNG／JPG／PDF 收尾。', chgHist:'开发沿革：本版收敛自内部 v0.1–v0.8 多轮迭代——笔色模式与批量多页、质量实验室、透背与班级模式、铅笔两段式与低光修复、黑笔 OCR 融合、向量笔刷等 P0 修复，以及多轮紧凑版面重排，全部并入本次首发。', chgT:'更新日志（Changelog）',
+    verLine:'快快快乐清试卷 v0.90a · 单一 index.html · MIT 授权', chg090:'v0.90a 公开预览版（部署于 GitHub：ck-from-hk/Study 的 shijuanbao/index.html）。完整功能：笔迹多选清除（默认铅笔＋蓝笔＋红笔）、自动侦测与墨色聚类、黑笔 OCR＋几何融合连「不规则大小」准则、低光与印刷照片保护、格线／表格保留、归一化向量笔刷（全分辨率导出）、透视拉正、班级模式、对照 PDF／小册子／ZIP／总览图打印导出、质量实验室自测、三语界面。导出列：全部页 PDF 与打印置顶，本页 PNG／JPG／PDF 收尾。', chgHist:'开发沿革：本版收敛自内部 v0.1–v0.8 多轮迭代——笔色模式与批量多页、质量实验室、透背与班级模式、铅笔两段式与低光修复、黑笔 OCR 融合、向量笔刷等 P0 修复，以及多轮紧凑版面重排，全部并入本次首发。', chgT:'更新日志（Changelog）',
     
     
     
@@ -1512,11 +1577,12 @@ const I18N = {
     hc2:'「对照 PDF」将每页原图（左）和清除后（右）并排成一页，方便老师逐页核对有没有误清印刷。',
     hc3:'部署更简单：部署区点「下载 index.html（单文件）」，将文件直接上传到 GitHub 仓库根目录即可；函数库仍经 CDN 加载，首次打开需要网络，之后可用缓存／内建引擎。',
     labHelpT:'质量实验室最新结果', labHelpNone:'尚未执行：去右侧「质量实验室」点「执行自我测试」，结果会显示在这里，并附加到部署 README 末尾。',
-    labLatest:'最新实测（v0.9 · 2026-12-13，合成卷，实验室行纯几何路径；OCR 先验只用于真实页面、实验室未行）：平均清除 92% · 印刷保留 86%。蓝笔 100／94、红笔 100／94、黑笔 38／62、黑笔（不规则大小手写）79／53、铅笔 100／95、荧光笔 99／93、阴影＋蓝笔 100／93、格线纸 90／93、透背字＋蓝笔 100／94、低光＋铅笔＋印刷照片 96／65、表格＋铅笔＋红剔（实例一）98／98、暖粉纸＋铅笔＋红剔（实例二）99／92。两个新实例案例以默认三笔（64／45）实测；格线纸保留已由 17% 升至 93%（彩色格线保护）；黑笔印刷保留仍属弱项；真实试卷效果因字体与笔触而异。点「执行自我测试」可即场重测并更新此行。',
-    caseBleed:'透背字＋蓝笔', caseLowlight:'低光＋铅笔＋印刷照片', caseBlack2:'黑笔（不规则大小手写）', caseTable:'表格＋铅笔＋红剔（实例一）', caseWarm:'暖粉纸＋铅笔＋红剔（实例二）', hdrBlanks:'姓名：＿＿＿＿＿＿　班别：＿＿＿＿　日期：＿＿＿＿＿＿' },
+    labLatest:'最新实测（v0.90a · 2026-12-13，合成卷，实验室行纯几何路径；OCR 先验只用于真实页面、实验室未行）：17 个案例平均清除 93% · 印刷保留 96%。蓝笔 100／100、红笔 100／100、黑笔 43／77、黑笔（不规则大小手写）83／70、铅笔 100／100、荧光笔 97／100、阴影＋蓝笔 100／100、斜影＋蓝笔 91／100、格线纸 90／98、透背字＋蓝笔 98／100、低光＋铅笔＋印刷照片 96／80、表格＋铅笔＋红剔（实例一）100／100、暖粉纸＋铅笔＋红剔（实例二）100／100、纸页外物件（深色桌＋蓝椅）99／100・纸外保留 100%、彩图＋铅笔大字＋虚线格＋印章（实例三）91／100（彩图保留 100%，红／橙／黄／绿四色分项全 100%）、五线谱＋迷宫＋红评语（实例四）89／98、实景斜影＋过曝（蓝椅）99／100。本轮修正：背景估计改用闭合（最大值滤波）估计——大色块彩图此前在压平阶段被背景估计当成自身颜色抵消（黄色水果变全白、红色变粉红），修正后彩图保留由 64% 升至 100%（合成案）；阴影压平增益上限提高并加空白纸面归一，阴影改为移除而非只压平（合成斜影案清除 99%）。实景复核：本轮另以用户提供的两张实景照片（水果计数页、五线谱＋迷宫页）载入程序实测——水果页五排彩图与印刷全部保留、铅笔大字与印章清走；音乐页五线谱与迷宫保留、铅笔答案与红评语清走、纸面光暗归一；两页预览在 50% 分界两侧逐点接合、原图比例自然。未验证：三角形页的大斜影没有原始照片文件（只有程序截图），未能重跑，其阴影移除以合成斜影案（清除 99%）验证同一机制；预览滑杆 25%／75% 位置未能在实验环境精确驱动（50% 与 100% 已验，clip-path 机制与位置无关）；原图横向压窄的原始成因未能重现，本轮以结构方式杜绝（原图与效果图共用同一显示框，滑杆只以 clip-path 裁切、永不改 canvas 显示尺寸）。弱项：黑笔清除 43%、黑笔（不规则大小手写）保留 70%、五线谱清除 89%、斜影清除 91%、低光印刷照片保留 80%。点「执行自我测试」可即场重测并更新此行。',
+    caseBleed:'透背字＋蓝笔', caseLowlight:'低光＋铅笔＋印刷照片', caseBlack2:'黑笔（不规则大小手写）', caseTable:'表格＋铅笔＋红剔（实例一）', caseWarm:'暖粉纸＋铅笔＋红剔（实例二）', caseDesk:'纸页外物件（深色桌＋蓝椅）', caseOutside:'纸外保留', caseField:'实景斜影＋过曝（蓝椅）', caseShadowFlat:'影平', caseColour:'彩图', caseNeutral:'印刷字', caseFruit:'彩图＋铅笔大字＋虚线格＋印章（实例三）', caseMusic:'五线谱＋迷宫＋红评语（实例四）', hdrBlanks:'姓名：＿＿＿＿＿＿　班别：＿＿＿＿　日期：＿＿＿＿＿＿' },
   en: { upload:'Upload image / PDF', demo:'Sample', demoTry:'Sample',
     emptyT:'Remove handwriting, keep the printed paper', emptyH:'Upload an exam photo / PDF to get a blank paper back.',
     tagOrig:'Before', tagRes:'After', processing:'Processing…', compare:'Compare', fit:'Fit',
+    bcBright:'Paper brightness', bcContrast:'Detail contrast', bcReset:'Reset brightness / contrast',
     pages:'Pages', addMore:'Add more', applyAll:'Apply settings to all pages', remove:'Remove page',
     cleanSet:'Cleaning', catAuto:'1 · Auto-detect', catPens:'2 · Ink traces (multi)', catMain:'3 · Strength & export', catAdv:'4 · Advanced (all)', mode:'Handwriting pen', mBlue:'Blue', mRed:'Red', mColor:'Colour', mPencil:'Pencil', mBlack:'Black*',
     strength:'Removal strength', printD:'Print darkness kept', deshadow:'Flatten shadows / light', cvT:'Refine inpaint (OpenCV)',
@@ -1531,7 +1597,7 @@ const I18N = {
     r2:'Libraries load on demand from CDN: PDF.js (Apache-2.0) reads PDFs, jsPDF (MIT) exports PDFs, JSZip (MIT) packs ZIP files, OpenCV.js (Apache-2.0) refines inpainting, Tesseract.js (Apache-2.0) provides the optional OCR text layer. If a CDN fails, the built-in Canvas engine takes over and core cleaning still works.',
     r3:'Black-pen handwriting is the same colour as print, so it is estimated by darkness and stroke only; results vary — try the sample first.',
     r4:'Released under the MIT licence — free to use, modify and redistribute.',
-    ready:'Ready', pageOf:(a,b)=>`Page ${a} of ${b}`, appliedAll:'Applied to all pages',
+    ready:'Ready', pageOf:(a,b)=>`Page ${a} of ${b}`, pgPrev:'‹ Prev', pgNext:'Next ›', appliedAll:'Applied to all pages',
     pdfFail:'PDF library failed to load — check the network and retry.', pdfExpFail:'PDF export library failed to load — use PNG/JPG instead.',
     imgFail:'Some files could not be read and were skipped.', done:'Done', demoName:'Sample paper', printHint:'If no print dialog opened, export the PDF and print that instead.',
     cam:'Camera', touchup:'Manual touch-up', tView:'Browse', tErase:'Erase brush', tRestore:'Restore brush', brushSize:'Brush size',
@@ -1583,8 +1649,8 @@ const I18N = {
     corrupt:'A file was corrupt or in an unsupported format and was skipped: ',
     libMsg:names=>`Library failed to load: ${names}. Built-in fallbacks are in use and core cleaning still works; check the network and reload to retry.`,
     labT:'Quality lab', labRun:'Run self-test', labNote:'Synthetic self-test of removal / preservation %. Your pages stay untouched.',
-    labRunning:'Running self-test…', labDone:'Self-test complete', labRemoved:'Removed', labKept:'Print kept', labAvg:'Average',
-    caseBlue:'Blue pen', caseRed:'Red pen', caseBlack:'Black pen', casePencil:'Pencil', caseHighlight:'Highlighter', caseShadow:'Shadow + blue', caseGrid:'Grid + blue',
+    labRunning:'Running self-test…', labDone:'Self-test complete', labRemoved:'Removed', labKept:'Print kept', labAvg:'Average', labBcT:'Detail-contrast tradeoff (same cases re-run, excluded from the average)',
+    caseBlue:'Blue pen', caseRed:'Red pen', caseBlack:'Black pen', casePencil:'Pencil', caseHighlight:'Highlighter', caseShadow:'Shadow + blue', caseDiag:'Diagonal shadow + blue', caseGrid:'Grid + blue',
     fineT:'Fine controls', sensR:'Red channel sensitivity', sensB:'Blue channel sensitivity', sensN:'Neutral channel sensitivity',
     ocrFuseT:'Black pen: OCR glyph-protection fusion (loads Tesseract, needs network)', ocrProt:'OCR protection strength', sizeIrr:'Glyph size-irregularity weight (handwriting cue)',
     ocrFuseHint:'Print glyphs are uniform, handwriting is not; OCR + geometry scoring.',
@@ -1632,7 +1698,7 @@ const I18N = {
     classHint:'Apply settings to all pages, then export in class mode.',
     cmpPdf:'Compare PDF', cmpPdfDone:'Compare PDF exported (original left, cleaned right, one sheet per page)',
     dlHtml:'Download index.html (single file)', htmlDone:'index.html downloaded: upload it to the root of a GitHub repo to deploy (libraries still load from CDN on first use)', htmlFail:'Single-file serialisation failed — copy the page source instead.',
-    verLine:'Exam Paper Cleaner v0.9 · single index.html · MIT licence', chg090:'v0.9 public pre-release (deployed on GitHub: shijuanbao/index.html inside ck-from-hk/Study). Full feature set: multi-pen handwriting removal (pencil + blue + red by default), auto ink detection and clustering, black-pen OCR + geometry fusion with the size-irregularity criterion, low-light and printed-photo protection, grid/table preservation, normalised vector brushes at full export resolution, perspective straighten, class-set mode, compare PDF / booklet / ZIP / contact-sheet-print exports, quality-lab self-test, trilingual UI. Export bar: all-pages PDF and Print first, per-page PNG/JPG/PDF last.', chgHist:'Development history: this release folds in internal iterations v0.1–v0.8 — pen modes and batch pages, the quality lab, bleed-through and class mode, pencil two-pass and low-light fixes, black-pen OCR fusion, the vector-brush P0 fixes and successive compact-UI passes.', chgT:'Changelog',
+    verLine:'Quick Happy Paper Cleaner v0.90a · single index.html · MIT licence', chg090:'v0.90a public pre-release (deployed on GitHub: shijuanbao/index.html inside ck-from-hk/Study). Full feature set: multi-pen handwriting removal (pencil + blue + red by default), auto ink detection and clustering, black-pen OCR + geometry fusion with the size-irregularity criterion, low-light and printed-photo protection, grid/table preservation, normalised vector brushes at full export resolution, perspective straighten, class-set mode, compare PDF / booklet / ZIP / contact-sheet-print exports, quality-lab self-test, trilingual UI. Export bar: all-pages PDF and Print first, per-page PNG/JPG/PDF last.', chgHist:'Development history: this release folds in internal iterations v0.1–v0.8 — pen modes and batch pages, the quality lab, bleed-through and class mode, pencil two-pass and low-light fixes, black-pen OCR fusion, the vector-brush P0 fixes and successive compact-UI passes.', chgT:'Changelog',
     
     
     
@@ -1650,8 +1716,8 @@ const I18N = {
     hc2:'The compare PDF puts each page original (left) next to its cleaned version (right) on one sheet, so teachers can proof-check nothing printed was erased.',
     hc3:'Simpler deployment: use "Download index.html (single file)" in the deployment section and upload that file to the root of a GitHub repo; libraries still load from CDN on first open, then cache / built-in engine take over.',
     labHelpT:'Latest quality-lab results', labHelpNone:'Not run yet: press "Run self-test" in the Quality Lab card — results appear here and are appended to the deployment README.',
-    labLatest:'Latest measured run (v0.9 · 2026-12-13, synthetic papers; the lab exercises the geometry path only — the OCR prior applies to real pages and is not run by the lab): average removal 92% · print preservation 86%. Blue 100/94, red 100/94, black pen 38/62, black pen with irregular-size handwriting 79/53, pencil 100/95, highlighter 99/93, shadow+blue 100/93, grid 90/93, bleed-through+blue 100/94, low light + pencil + printed photos 96/65, table + pencil + red ticks (example 1) 98/98, warm pink paper + pencil + red ticks (example 2) 99/92. The two new example cases run the default trio (pencil+blue+red, 64/45); grid-paper preservation rose from 17% to 93% with the coloured-line protection; black-pen print preservation remains the weak case; real papers vary with fonts and strokes. Run the self-test any time to re-measure and update this line.',
-    caseBleed:'Bleed-through + blue pen', caseLowlight:'Low light + pencil + printed photos', caseBlack2:'Black pen (irregular-size handwriting)', caseTable:'Table + pencil + red ticks (example 1)', caseWarm:'Warm pink paper + pencil + red ticks (example 2)', hdrBlanks:'Name: ____________  Class: ________  Date: ____________' }
+    labLatest:'Latest measured run (v0.90a · 2026-12-13, synthetic papers; the lab exercises the geometry path only — the OCR prior applies to real pages and is not run by the lab): 17 cases, average removal 93% · print preservation 96%. Blue 100/100, red 100/100, black pen 43/77, black pen with irregular-size handwriting 83/70, pencil 100/100, highlighter 97/100, shadow+blue 100/100, diagonal shadow+blue 91/100, grid 90/98, bleed-through+blue 98/100, low light + pencil + printed photos 96/80, table + pencil + red ticks (example 1) 100/100, warm pink paper + pencil + red ticks (example 2) 100/100, objects outside the paper (dark desk + blue chair) 99/100 with 100% of outside pixels preserved, colour pictures + big pencil digits + dashed boxes + stamps (example 3) 91/100 (colour-art preservation 100%, with red/orange/yellow/green each at 100%), staff + maze + red comments (example 4) 89/98, field diagonal shadow + overexposure (blue chair) 99/100. Fixed this round: the background estimate is now the closed (max-filtered) one — large colour blocks were previously cancelled by their own colour during flattening (yellow fruit turned pure white, red turned pink); colour-art preservation rose from 64% to 100% on the synthetic case. The shadow-flattening gain cap was raised and blank-paper normalisation added, so shadows are removed rather than merely flattened (99% removal on the synthetic field-shadow case). REAL-PHOTO CHECK: this round also loaded the two real photos the user supplied (the fruit counting page and the staff + maze page) into the app itself — on the fruit page all five rows of colour art and print survived while the big pencil digits and stamps were removed; on the music page the staves and maze survived, pencil answers and red comments were removed, and the uneven lighting was normalised; on both pages the preview met point-for-point at the 50% divider and the original kept its natural aspect. NOT YET VERIFIED: the hard diagonal shadow on the triangle page could not be re-run because no raw photo file exists (only in-app screenshots); its shadow removal is covered by the synthetic field case (99% removal) exercising the same mechanism. The 25% / 75% slider positions could not be driven precisely in the test environment (50% and 100% were verified; the clip-path mechanism is position-independent). The original cause of the squeezed original preview could not be reproduced; this round removes it structurally (original and result share one display box, the slider only clips via clip-path and never resizes a canvas). Weak cases: black-pen removal 43%, irregular black-pen preservation 70%, staff-case removal 89%, diagonal-shadow removal 91%, low-light photo preservation 80%. Run the self-test any time to re-measure and update this line.',
+    caseBleed:'Bleed-through + blue pen', caseLowlight:'Low light + pencil + printed photos', caseBlack2:'Black pen (irregular-size handwriting)', caseTable:'Table + pencil + red ticks (example 1)', caseWarm:'Warm pink paper + pencil + red ticks (example 2)', caseDesk:'Objects outside paper (dark desk + blue chair)', caseOutside:'Outside kept', caseField:'Field photo: diagonal shadow + overexposure (blue chair)', caseShadowFlat:'Shadow flat', caseColour:'Colour art', caseNeutral:'Print', caseFruit:'Colour pictures + big pencil digits + dashed boxes + stamps (example 3)', caseMusic:'Staff + maze + red comments (example 4)', hdrBlanks:'Name: ____________  Class: ________  Date: ____________' }
 };
 let lang = 'tc';
 const T = k => I18N[lang][k] || I18N.tc[k] || k;
@@ -1668,6 +1734,7 @@ function applyLang(){
   if (typeof showStats === 'function') showStats(cur());
   $('#cvStat').textContent = cvState==='ready' ? T('cvReady') : cvState==='loading' ? T('cvLoading') : cvState==='failed' ? T('cvFail') : T('cvOff');
   const bc = $('#busyCancel'); if (bc) bc.textContent = T('cancel');
+  if (typeof syncBcBar === 'function') syncBcBar();
 }
 
 /* ============ state ============ */
@@ -1690,10 +1757,10 @@ const MAXFILE = 25 * 1024 * 1024, MAXPAGES = 30;
    pen's own tuned pair via applyTuned. Black-pen OCR fusion stays
    gated on black actually being selected (see maybeOcrPrior), so the
    default trio flow never pays the OCR cost. */
-const APP_VERSION = '0.9';
+const APP_VERSION = '0.90a';
 const BASE_SETTINGS = { mode:'pencil', pens:['pencil', 'blue', 'red'], strength:64, print:45, deshadow:true, out:'color', preserveLines:true, stamp:false, photoProtect:true, sharpen:0, denoise:0, toner:false, whiten:0, crease:false, watermark:false, gelBoost:false, bleed:0, faintPrint:false,
   strokeW:0, paperTarget:'white', edgeShadow:true, sensR:100, sensB:100, sensN:100, customInk:null, customTol:60,
-  ocrFuse:true, ocrProt:65, sizeIrr:60 };
+  ocrFuse:true, ocrProt:65, sizeIrr:60, bright:0, contrast:0 };
 /* Round 8: per-pen defaults tuned against the quality lab's synthetic
    papers (same numbers the lab itself runs with). Aim: handwriting
    removal ≥85% with print preservation ≥85% on the lab set; documented
@@ -1851,16 +1918,40 @@ function addPage(canvas, name){
   return p;
 }
 async function addImageFile(file){
-  const url = URL.createObjectURL(file);
-  try {
-    const img = new Image();
+  /* Decode through createImageBitmap when available: it honours the
+     EXIF orientation flag and decodes off the <img> path. The old
+     <img> + single drawImage route is where phone photos went wrong
+     twice over — orientation ignored on some browsers (page stored
+     sideways / squeezed into the capped box) and the legacy iOS
+     drawImage subsampling "squash" that compresses large camera
+     JPEGs drawn straight onto a canvas. The capped copy is also
+     downscaled in halving steps, never in one big draw. */
+  let bmp = null, url = null, img = null;
+  if (window.createImageBitmap){
+    try { bmp = await createImageBitmap(file, { imageOrientation: 'from-image' }); } catch(e){ bmp = null; }
+    if (!bmp){ try { bmp = await createImageBitmap(file); } catch(e){ bmp = null; } }
+  }
+  if (!bmp){
+    url = URL.createObjectURL(file);
+    img = new Image();
     await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = url; });
-    if (!img.naturalWidth || !img.naturalHeight) throw new Error('zero-size image');
-    const s = capSize(img.naturalWidth, img.naturalHeight);
-    const c = mkCanvas(img.naturalWidth * s, img.naturalHeight * s);
-    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-    addPage(c, file.name.replace(/\.[^.]+$/, '') || 'page');
-  } finally { URL.revokeObjectURL(url); }
+  }
+  const sw = bmp ? bmp.width : img.naturalWidth, sh = bmp ? bmp.height : img.naturalHeight;
+  if (!sw || !sh){ if (bmp) bmp.close(); if (url) URL.revokeObjectURL(url); throw new Error('zero-size image'); }
+  const s = capSize(sw, sh);
+  const c = mkCanvas(sw * s, sh * s);
+  let cur = bmp || img, cw2 = sw, ch2 = sh;
+  if (s < 0.999){
+    while (cw2 * 0.5 >= c.width && ch2 * 0.5 >= c.height){
+      const half = mkCanvas(cw2 / 2, ch2 / 2);
+      half.getContext('2d').drawImage(cur, 0, 0, half.width, half.height);
+      cur = half; cw2 = half.width; ch2 = half.height;
+    }
+  }
+  c.getContext('2d').drawImage(cur, 0, 0, c.width, c.height);
+  if (bmp) bmp.close();
+  if (url) URL.revokeObjectURL(url);
+  addPage(c, file.name.replace(/\.[^.]+$/, '') || 'page');
 }
 async function addPdfFile(file){
   const lib = await ensurePdfJs();
@@ -2013,6 +2104,123 @@ function detectCrop(src){
     return { x: fx, y: fy, w: clamp(rw + mx * 2, 10, src.width - fx), h: clamp(rh + my * 2, 10, src.height - fy) };
   } catch(e){ return null; }
 }
+/* Paper-region detection: the sheet is the bright region enclosed
+   against the corner background (desk / chair / floor). Candidates are
+   dilated 1px to close edge gaps, the EXTERIOR is flood-filled from
+   the borders through non-candidate pixels, and only the largest
+   remaining component is kept as paper (bright objects outside the
+   sheet — sticky notes, paper scraps — never become "paper"). Low
+   confidence (white desk, paper filling the frame, weak contrast)
+   returns null and the caller treats the whole frame as paper. The
+   mask canvas is pre-softened (shrink + regrow) so upscaling it gives
+   a feathered edge — no halo ring along the paper border. */
+function detectPaper(src){
+  try {
+    const maxSide = 520, sc = Math.min(1, maxSide / Math.max(src.width, src.height));
+    const sw = Math.max(20, Math.round(src.width * sc)), sh = Math.max(20, Math.round(src.height * sc));
+    const c = mkCanvas(sw, sh), x = c.getContext('2d');
+    x.drawImage(src, 0, 0, sw, sh);
+    const d = x.getImageData(0, 0, sw, sh).data, SN = sw * sh;
+    const pw = Math.max(2, Math.round(sw * 0.10)), ph = Math.max(2, Math.round(sh * 0.10));
+    let br = 0, bg2 = 0, bb = 0, bn = 0;
+    [[0, 0], [sw - pw, 0], [0, sh - ph], [sw - pw, sh - ph]].forEach(([ox, oy]) => {
+      for (let yy = oy; yy < oy + ph; yy += 2) for (let xx = ox; xx < ox + pw; xx += 2){
+        const j = (yy * sw + xx) * 4; br += d[j]; bg2 += d[j + 1]; bb += d[j + 2]; bn++;
+      }
+    });
+    if (!bn) return null;
+    br /= bn; bg2 /= bn; bb /= bn;
+    const bgL = 0.2126 * br + 0.7152 * bg2 + 0.0722 * bb;
+    if (bgL > 196) return null;   // bright / white desk: cannot separate reliably
+    const cand = new Uint8Array(SN);
+    let candN = 0, candLum = 0;
+    for (let i = 0; i < SN; i++){
+      const j = i * 4, r = d[j], g = d[j + 1], b = d[j + 2];
+      const L = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      const dist = Math.abs(r - br) + Math.abs(g - bg2) + Math.abs(b - bb);
+      cand[i] = (L > bgL + 20 && dist > 42) ? 1 : 0;
+      if (cand[i]){ candN++; candLum += L; }
+    }
+    const candFrac = candN / SN;
+    if (candFrac < 0.15 || candFrac > 0.96) return null;
+    if (!candN || candLum / candN - bgL < 48) return null;   // a mere illumination gradient across one sheet (dim photo, shadowed corners) is NOT a desk: the paper must stand clearly off the background
+    const dil = new Uint8Array(cand);
+    for (let yy = 0; yy < sh; yy++) for (let xx = 0; xx < sw; xx++){
+      const i = yy * sw + xx; if (cand[i]) continue;
+      if ((xx > 0 && cand[i - 1]) || (xx < sw - 1 && cand[i + 1]) || (yy > 0 && cand[i - sw]) || (yy < sh - 1 && cand[i + sw])) dil[i] = 1;
+    }
+    const ext = new Uint8Array(SN), stack = [];
+    const pushE = i => { if (!dil[i] && !ext[i]){ ext[i] = 1; stack.push(i); } };
+    for (let xx = 0; xx < sw; xx++){ pushE(xx); pushE((sh - 1) * sw + xx); }
+    for (let yy = 0; yy < sh; yy++){ pushE(yy * sw); pushE(yy * sw + sw - 1); }
+    while (stack.length){
+      const q = stack.pop(), qx = q % sw, qy = (q / sw) | 0;
+      if (qx > 0) pushE(q - 1); if (qx < sw - 1) pushE(q + 1);
+      if (qy > 0) pushE(q - sw); if (qy < sh - 1) pushE(q + sw);
+    }
+    let extBorder = 0, borderN = 0;
+    for (let xx = 0; xx < sw; xx++){ borderN += 2; extBorder += ext[xx] + ext[(sh - 1) * sw + xx]; }
+    for (let yy = 0; yy < sh; yy++){ borderN += 2; extBorder += ext[yy * sw] + ext[yy * sw + sw - 1]; }
+    if (extBorder / borderN < 0.25) return null;   // sheet touches most of the frame edge
+    const paper = new Uint8Array(SN);
+    for (let i = 0; i < SN; i++) paper[i] = ext[i] ? 0 : 1;
+    // keep only the largest paper component
+    const lab = new Int32Array(SN).fill(-1);
+    let bestId = -1, bestN = 0, nComp = 0;
+    for (let s0 = 0; s0 < SN; s0++){
+      if (!paper[s0] || lab[s0] >= 0) continue;
+      const id = nComp++; let cnt = 0; stack.length = 0; stack.push(s0); lab[s0] = id;
+      while (stack.length){
+        const q = stack.pop(); cnt++;
+        const qx = q % sw, qy = (q / sw) | 0;
+        if (qx > 0 && paper[q - 1] && lab[q - 1] < 0){ lab[q - 1] = id; stack.push(q - 1); }
+        if (qx < sw - 1 && paper[q + 1] && lab[q + 1] < 0){ lab[q + 1] = id; stack.push(q + 1); }
+        if (qy > 0 && paper[q - sw] && lab[q - sw] < 0){ lab[q - sw] = id; stack.push(q - sw); }
+        if (qy < sh - 1 && paper[q + sw] && lab[q + sw] < 0){ lab[q + sw] = id; stack.push(q + sw); }
+      }
+      if (cnt > bestN){ bestN = cnt; bestId = id; }
+    }
+    if (bestId < 0) return null;
+    let cov = 0;
+    for (let i = 0; i < SN; i++){ paper[i] = lab[i] === bestId ? 1 : 0; cov += paper[i]; }
+    cov /= SN;
+    if (cov < 0.20 || cov > 0.97) return null;
+    const conf = clamp((candLum / candN - bgL) / 90, 0, 1) * 0.65 + clamp(extBorder / borderN, 0, 1) * 0.35;
+    if (conf < 0.40) return null;
+    // quadrilateral corners from extreme points of the kept component
+    let tl = null, tr = null, brq = null, bl = null, sMin = 1e9, sMax = -1e9, dMin = 1e9, dMax = -1e9;
+    for (let yy = 0; yy < sh; yy++) for (let xx = 0; xx < sw; xx++){
+      if (!paper[yy * sw + xx]) continue;
+      const s = xx + yy, df = xx - yy;
+      if (s < sMin){ sMin = s; tl = { x: xx / sw, y: yy / sh }; }
+      if (s > sMax){ sMax = s; brq = { x: xx / sw, y: yy / sh }; }
+      if (df > dMax){ dMax = df; tr = { x: xx / sw, y: yy / sh }; }
+      if (df < dMin){ dMin = df; bl = { x: xx / sw, y: yy / sh }; }
+    }
+    const mc = mkCanvas(sw, sh), mx = mc.getContext('2d');
+    const img = mx.createImageData(sw, sh), md = img.data;
+    for (let i = 0; i < SN; i++){ const v = paper[i] ? 255 : 0, j = i * 4; md[j] = md[j + 1] = md[j + 2] = v; md[j + 3] = 255; }
+    mx.putImageData(img, 0, 0);
+    const sm = mkCanvas(Math.max(2, sw >> 2), Math.max(2, sh >> 2));
+    sm.getContext('2d').drawImage(mc, 0, 0, sm.width, sm.height);
+    mx.imageSmoothingEnabled = true; mx.imageSmoothingQuality = 'high';
+    mx.clearRect(0, 0, sw, sh); mx.drawImage(sm, 0, 0, sw, sh);
+    mx.drawImage(sm, 0, 0, sw, sh);
+    return { canvas: mc, sw, sh, coverage: cov, conf, quad: [tl, tr, brq, bl] };
+  } catch(e){ return null; }
+}
+/* Feathered per-pixel paper weight (0 = outside, 1 = inside) at any
+   target size, or null when no reliable paper region exists. */
+function paperWeight(src, w, h){
+  const det = detectPaper(src);
+  if (!det) return null;
+  const out = mkCanvas(w, h), ox = out.getContext('2d');
+  ox.imageSmoothingEnabled = true; ox.imageSmoothingQuality = 'high';
+  ox.drawImage(det.canvas, 0, 0, w, h);
+  const dd = ox.getImageData(0, 0, w, h).data, N = w * h, wt = new Float32Array(N);
+  for (let i = 0; i < N; i++) wt[i] = dd[i * 4] / 255;
+  return { weight: wt, coverage: det.coverage, conf: det.conf, quad: det.quad };
+}
 function applyAutoFix(p){
   let changed = false;
   if (autoCropOn){ const cr = detectCrop(p.src); if (cr){ p.crop = cr; changed = true; } }
@@ -2091,6 +2299,49 @@ function estimateBG(src, div){
   bx.imageSmoothingEnabled = true; bx.imageSmoothingQuality = 'high';
   bx.drawImage(small, 0, 0, w, h);
   const mid = mkCanvas(Math.max(1, Math.round(w/3)), Math.max(1, Math.round(h/3)));
+  mid.getContext('2d').drawImage(bg, 0, 0, mid.width, mid.height);
+  bx.drawImage(mid, 0, 0, w, h); // second pass deepens the blur
+  return bg;
+}
+/* Background estimate with morphological closing: the downscaled
+   surrogate is dilated (per-channel max filter) BEFORE the blur
+   upscale, so dark print, handwriting and photo texture smaller than
+   the structuring element cannot drag the estimate down — what
+   survives is the local PAPER level, which is what illumination
+   flattening actually needs. A plain mean blur under-estimates the
+   paper wherever print is dense, and the flattening gain then
+   over-multiplies those areas (washed print, blown highlights). */
+function estimateBGClosed(src, div, rad){
+  const w = src.width, h = src.height;
+  const f = Math.max(6, Math.round(Math.min(w, h) / (div || 26)));
+  const sw = Math.max(1, Math.round(w / f)), sh = Math.max(1, Math.round(h / f));
+  const small = mkCanvas(sw, sh), sx = small.getContext('2d');
+  sx.imageSmoothingEnabled = true; sx.imageSmoothingQuality = 'high';
+  sx.drawImage(src, 0, 0, sw, sh);
+  if (rad > 0){
+    const im = sx.getImageData(0, 0, sw, sh), d = im.data;
+    const cp = new Uint8ClampedArray(d);
+    for (let y = 0; y < sh; y++) for (let x = 0; x < sw; x++){
+      let mr = 0, mg = 0, mb = 0;
+      for (let dy = -rad; dy <= rad; dy++){
+        const yy = y + dy; if (yy < 0 || yy >= sh) continue;
+        for (let dx = -rad; dx <= rad; dx++){
+          const xx = x + dx; if (xx < 0 || xx >= sw) continue;
+          const j = (yy * sw + xx) * 4;
+          if (cp[j] > mr) mr = cp[j];
+          if (cp[j + 1] > mg) mg = cp[j + 1];
+          if (cp[j + 2] > mb) mb = cp[j + 2];
+        }
+      }
+      const j = (y * sw + x) * 4;
+      d[j] = mr; d[j + 1] = mg; d[j + 2] = mb;
+    }
+    sx.putImageData(im, 0, 0);
+  }
+  const bg = mkCanvas(w, h), bx = bg.getContext('2d');
+  bx.imageSmoothingEnabled = true; bx.imageSmoothingQuality = 'high';
+  bx.drawImage(small, 0, 0, w, h);
+  const mid = mkCanvas(Math.max(1, Math.round(w / 3)), Math.max(1, Math.round(h / 3)));
   mid.getContext('2d').drawImage(bg, 0, 0, mid.width, mid.height);
   bx.drawImage(mid, 0, 0, w, h); // second pass deepens the blur
   return bg;
@@ -2430,6 +2681,14 @@ function processPage(p, srcOverride){
   const w = src.width, h = src.height, N = w * h;
   const sctx = src.getContext('2d');
   const sd = sctx.getImageData(0, 0, w, h).data;
+  // paper-region mask: everything outside the sheet (desk, chair,
+  // hands, background objects) is excluded from exposure judgement,
+  // background estimation, block statistics and the erase mask, and
+  // is restored untouched at the end. Null = no reliable region
+  // (white desk / paper fills the frame) -> whole frame is paper.
+  const paperInfo = paperWeight(src, w, h);
+  const pW = paperInfo ? paperInfo.weight : null;
+  p.paperInfo = paperInfo ? { coverage: Math.round(paperInfo.coverage * 100), conf: Math.round(paperInfo.conf * 100), quad: paperInfo.quad } : null;
   // round 12: low-light detection on the RAW photo. Dim photos used to
   // blow out: the uncapped flattening gain multiplied dark photo
   // mid-tones straight to paper white, destroying printed photos and
@@ -2451,13 +2710,46 @@ function processPage(p, srcOverride){
     const cy0 = (h / 4) | 0, cy1 = Math.max(cy0 + 1, (h * 3 / 4) | 0);
     let tot = 0;
     for (let yy = cy0; yy < cy1; yy += 2){ const off = yy * w;
-      for (let xx = cx0; xx < cx1; xx += 2){ const j = (off + xx) * 4;
+      for (let xx = cx0; xx < cx1; xx += 2){ if (pW && pW[off + xx] < 0.5) continue; const j = (off + xx) * 4;
         hist[clamp(Math.round(0.2126*sd[j] + 0.7152*sd[j+1] + 0.0722*sd[j+2]), 0, 255)]++; tot++; } }
     if (tot){ let acc = 0; const target = tot * 0.85;
       for (let v = 0; v < 256; v++){ acc += hist[v]; if (acc >= target){ paperLum = v; break; } } } }
   const lowT = clamp((190 - paperLum) / 55, 0, 1);
   const lowLight = lowT > 0.5;
   p.lowLight = lowLight;
+  /* brightness / contrast are DECISION inputs, not a post filter.
+     The old step-7 linear curve ran AFTER the erase, so detail the
+     cleaner had already eaten could never come back, and raising
+     contrast mostly clipped paper and print together. Now:
+       contrast > 0 (detail retention): the print-core ratio rises
+         (faint glyphs / small print qualify as cores and survive),
+         the printed-line candidate bar falls (pale dashed boxes,
+         staff lines and faint rules are detected and rebuilt), big
+         colour-art components qualify more easily, the residue /
+         pencil-ghost cleanup passes weaken (they were eating the
+         surviving faint edges), faint neutral print is deepened in
+         step 4 even without the faint-print toggle, and the shadow
+         removal pass demands smoother, more illumination-like pixels
+         before normalising them away.
+       contrast < 0: the same knobs turn the other way — less core
+         protection, stronger residue cleanup — for a cleaner page
+         at the cost of the faintest detail.
+       brightness: shifts the paper-white target (PT / paperAt /
+         erase target) and the strength of paper normalisation, so
+         the sheet's white point moves instead of every pixel being
+         lifted or crushed by one global offset.
+     The core boost is capped so it stays inside the measured gap
+     between print cores (<= ~0.46 of local paper) and pencil
+     strokes (>= ~0.55): at full contrast, faint print is protected
+     without licensing pencil cores. */
+  const bcDet = clamp((st.contrast || 0) / 50, -1, 1);
+  const bcBri = clamp((st.bright || 0) / 50, -1, 1);
+  const detPos = Math.max(0, bcDet), detNeg = Math.max(0, -bcDet);
+  const coreBoost = 0.085 * detPos - 0.05 * detNeg;
+  const lineCandThr = clamp(24 - 11 * detPos + 7 * detNeg, 12, 34);
+  const residueScale = clamp(1 - 0.50 * detPos + 0.25 * detNeg, 0.45, 1.30);
+  const artScale = clamp(1 - 0.32 * detPos + 0.15 * detNeg, 0.60, 1.20);
+  const ptShift = Math.round(bcBri * 13);
   let workSrc = src;
   if (lowT > 0.02){
     const gam = 1 - 0.42 * lowT;
@@ -2474,11 +2766,67 @@ function processPage(p, srcOverride){
     workSrc = lc;
   }
   const wd = workSrc.getContext('2d').getImageData(0, 0, w, h).data;
-  const bg = estimateBG(workSrc, st.crease ? 11 : 26);
+  // background estimation runs on a paper-only surrogate: outside
+  // pixels are filled with the sheet's own bright tone (sampled from
+  // inside the paper), so a dark desk or blue chair can neither drag
+  // the paper background down nor bleed colour into the sheet edge.
+  let bgSrc = workSrc;
+  if (pW){
+    let sr = 0, sg2 = 0, sb = 0, sn = 0;
+    for (let i = 0; i < N; i += 3){
+      if (pW[i] < 0.6) continue;
+      const j = i * 4;
+      if (0.2126 * wd[j] + 0.7152 * wd[j + 1] + 0.0722 * wd[j + 2] > 185){ sr += wd[j]; sg2 += wd[j + 1]; sb += wd[j + 2]; sn++; }
+    }
+    if (sn > 20){
+      const fr = sr / sn, fg = sg2 / sn, fb = sb / sn;
+      const bc = mkCanvas(w, h), bx0 = bc.getContext('2d');
+      const bimg = bx0.createImageData(w, h), bd0 = bimg.data;
+      for (let i = 0; i < N; i++){
+        const j = i * 4;
+        if (pW[i] < 0.5){ bd0[j] = fr; bd0[j + 1] = fg; bd0[j + 2] = fb; }
+        else { bd0[j] = wd[j]; bd0[j + 1] = wd[j + 1]; bd0[j + 2] = wd[j + 2]; }
+        bd0[j + 3] = 255;
+      }
+      bx0.putImageData(bimg, 0, 0);
+      bgSrc = bc;
+    }
+  }
+  /* the main background estimate MUST be the closed (max-filtered)
+     one: the plain mean-blur estimate returns a large saturated
+     shape's OWN colour at its centre (a 60px fruit fills the blur
+     kernel), and the per-channel flatten then divides the shape by
+     itself — red fruit came out pink (43 x 255/82 = 134) and yellow
+     fruit pure white (60 x 255/60 = 255) before any erase or
+     protection pass ever saw it; every downstream guard protects
+     `flat`, so nothing could recover the colour. The closing's
+     ~150px footprint still follows real illumination (shadows span
+     hundreds of px) while rejecting content-sized blobs. */
+  const bg = estimateBGClosed(bgSrc, st.crease ? 11 : 26, 2);
   const bd = bg.getContext('2d').getImageData(0, 0, w, h).data;
+  /* shadow-only background: a two-scale CLOSED estimate (coarse div 26
+     + fine div 56, closing keeps both glued to the paper level) used
+     ONLY by the flattening pass, ONLY where it is darker than the main
+     estimate — i.e. where a real shadow sits that the coarse mean map
+     smooths over. The coarse map's wide penumbra along a hard diagonal
+     hand / phone shadow used to leave a grey band the width of the
+     blur; the fine closed map tracks that edge within ~2% of the page
+     width. Everywhere else the main estimate is untouched, so print
+     cores, block statistics and line detection see exactly the values
+     they were tuned against. */
+  let shd = null;
+  if (st.deshadow && !st.crease){
+    const shCoarse = estimateBGClosed(bgSrc, 26, 2);
+    const shFine = estimateBGClosed(bgSrc, 56, 1);
+    const scx = shCoarse.getContext('2d'), sim = scx.getImageData(0, 0, w, h), sdd = sim.data;
+    const sfdd = shFine.getContext('2d').getImageData(0, 0, w, h).data;
+    for (let i = 0; i < N * 4; i++) sdd[i] = sdd[i] * 0.45 + sfdd[i] * 0.55;
+    scx.putImageData(sim, 0, 0);
+    shd = sdd;
+  }
   // page-edge shadows are narrow bands the coarse background estimate
   // misses: keep a finer estimate and blend it in near the borders only
-  const bgF = st.edgeShadow ? estimateBG(workSrc, 9) : null;
+  const bgF = st.edgeShadow ? estimateBGClosed(bgSrc, 9, 1) : null;
   const bfd = bgF ? bgF.getContext('2d').getImageData(0, 0, w, h).data : null;
   const edgeW = Math.max(10, Math.round(Math.min(w, h) * 0.10));
   // 1) flatten illumination
@@ -2488,7 +2836,24 @@ function processPage(p, srcOverride){
   // round 12: cap the flattening gain (255 / local background). Dark or
   // shadowed areas used to get gains of 4–8x, blowing photo mid-tones
   // and pale print to white; the cap is gentler still on low-light pages.
-  const bgFloor = 255 / (2.1 - 0.6 * lowT);
+  // v0.90a shadow pass: the cap tightens (2.1 -> 1.85), gain is DAMPED
+  // toward 1 wherever the local paper is already bright (a bright
+  // strip needs no lift — extra gain there is what bleached the
+  // bottom of field photos to dead white and washed its faint print),
+  // and highlights land through a soft shoulder instead of a hard
+  // 255 clip, so bright gradations survive instead of collapsing
+  // into one flat white.
+  /* gain cap raised (2.1x -> 3.1x) on NORMALLY LIT pages: a hand /
+     phone shadow drops paper to ~0.3-0.5x, so a 2.1x cap
+     mathematically CANNOT lift shadowed paper back to paper white —
+     it plateaued at ~200 and the shadow shape stayed visible
+     ("flattened but still there"). 3.1x reaches paper level for
+     shadows down to ~0.33x. On LOW-LIGHT pages the cap slides back
+     to the old 1.5x (lowT = 1): a blanket 3.1x there multiplied dim
+     photo mid-tones straight to white (the low-light lab case's
+     photo retention fell 65% -> 18% in testing), because a dim
+     photo's whole tonal scale sits in the high-gain zone. */
+  const bgFloor = 255 / (3.1 - 1.6 * lowT);
   for (let i = 0; i < N; i++){
     const j = i * 4;
     let r = wd[j], g = wd[j+1], b = wd[j+2];
@@ -2500,6 +2865,18 @@ function processPage(p, srcOverride){
         if (dEdge < edgeW){
           const ew = (1 - dEdge / edgeW) * 0.85;
           er += (bfd[j] - er) * ew; eg += (bfd[j+1] - eg) * ew; eb += (bfd[j+2] - eb) * ew;
+        }
+      }
+      if (shd){
+        // pull the effective background toward the shadow map only
+        // where the shadow map is clearly darker (a shadow the main
+        // estimate missed); the weight ramps over ~45 levels so the
+        // transition itself stays invisible
+        const mL = 0.2126 * er + 0.7152 * eg + 0.0722 * eb;
+        const sL = 0.2126 * shd[j] + 0.7152 * shd[j + 1] + 0.0722 * shd[j + 2];
+        if (sL < mL - 10){
+          const sw2 = clamp((mL - 10 - sL) / 45, 0, 1) * 0.92;
+          er += (shd[j] - er) * sw2; eg += (shd[j + 1] - eg) * sw2; eb += (shd[j + 2] - eb) * sw2;
         }
       }
       r = clamp(r * 255 / Math.max(er, bgFloor), 0, 255);
@@ -2530,16 +2907,27 @@ function processPage(p, srcOverride){
     const sumP = new Float64Array(NB), cntP = new Float64Array(NB);
     const sumA = new Float64Array(NB), cntA = new Float64Array(NB);
     const sumSq = new Float64Array(NB);
+    const sumSat = new Float64Array(NB);
     const lumA = new Float32Array(N);
     for (let y = 0; y < h; y++){
       const bk = ((y / BS) | 0) * bwN, off = y * w;
       for (let xx = 0; xx < w; xx++){
         const i = off + xx, j = i * 4;
         const L = 0.2126*flat[j] + 0.7152*flat[j+1] + 0.0722*flat[j+2];
+        if (pW && pW[i] < 0.35){ lumA[i] = 245; continue; }   // outside the sheet: never counted in block paper / photo statistics
         lumA[i] = L;
         const bi = bk + ((xx / BS) | 0);
         sumA[bi] += L; cntA[bi]++; sumSq[bi] += L * L;
         if (L > 150){ sumP[bi] += L; cntP[bi]++; }
+        // opaque saturated colour (printed colour artwork — fruit,
+        // diagrams, colour illustrations): strong chroma at clearly
+        // sub-paper luminance. Highlighter film stays brighter than
+        // this and thin pen strokes never cover a third of a block.
+        // The luminance ceiling is 216, not 198: saturated YELLOW
+        // print (lemons, bananas) sits at L≈205 and used to fall
+        // outside the band entirely, so yellow artwork got no photo
+        // protection and the red pen ate it (fruit case kept 64%).
+        if (L < 216 && (Math.max(flat[j], flat[j + 1], flat[j + 2]) - Math.min(flat[j], flat[j + 1], flat[j + 2])) > 60) sumSat[bi]++;
       }
     }
     let gPaper = 0, gN = 0;
@@ -2556,6 +2944,7 @@ function processPage(p, srcOverride){
       const bk = ((y / BS) | 0) * bwN, off = y * w;
       for (let xx = 0; xx < w; xx++){
         const i = off + xx, bi = bk + ((xx / BS) | 0);
+        if (pW && pW[i] < 0.35) continue;
         const L = lumA[i], mean = sumA[bi] / Math.max(1, cntA[bi]);
         const paperB = cntP[bi] > 8 ? sumP[bi] / cntP[bi] : gPaper;
         const rel = paperB > 1 ? L / paperB : 1;
@@ -2586,7 +2975,8 @@ function processPage(p, srcOverride){
       const texTest = texN[bi] > 60 && texN[bi] / cntA[bi] >= (0.36 - 0.06 * lowT) && tex[bi] / texN[bi] > 0.40;
       const stdTest = stdB > paper * 0.085 && texN[bi] / cntA[bi] >= 0.22 && meanB / paper <= 0.90
                    && sumD[bi] / cntA[bi] < 0.10 && sumB[bi] / cntA[bi] < 0.62;
-      blkPhoto[bi] = (texTest || stdTest) ? 1 : 0;
+      const satTest = cntA[bi] > 40 && sumSat[bi] / cntA[bi] > 0.34;
+      blkPhoto[bi] = (texTest || stdTest || satTest) ? 1 : 0;
       // QR / barcode block: a dense mix of very dark modules and bright
       // gaps in one small block — never treat it as handwriting
       blkCode[bi] = (cntA[bi] > 40 && sumD[bi] / cntA[bi] > 0.16 && sumB[bi] / cntA[bi] > 0.22) ? 1 : 0;
@@ -2632,6 +3022,7 @@ function processPage(p, srcOverride){
     let refPaper = 245;
     { let sP = 0, sC = 0;
       for (let i = 0; i < N; i += 7){
+        if (pW && pW[i] < 0.35) continue;
         const j = i * 4, L = 0.2126*flat[j] + 0.7152*flat[j+1] + 0.0722*flat[j+2];
         if (L > 200){ sP += L; sC++; }
       }
@@ -2665,9 +3056,94 @@ function processPage(p, srcOverride){
         const y0 = Math.max(0, y - R), y1 = Math.min(h - 1, y + R);
         const dens = (colSum[y1 + 1] - colSum[y0]) / (y1 - y0 + 1);
         const i = y * w + xx;
-        photoW[i] = photoPix[i] ? clamp((dens - 0.26) / 0.40, 0, 1) * 0.88 : 0;
+        photoW[i] = photoPix[i] ? clamp((dens - 0.26) / 0.40, 0, 1) * 0.93 : 0;
       }
     }
+  }
+  // colour-art weight: PIXEL-level protection for dense saturated
+  // print (fruit, colour diagrams, illustrations). The block-level
+  // photo flag above misses the boundary ring of every colour shape
+  // (partial blocks, restore density fading at the edge), and that
+  // ring was most of the fruit case's colour loss. Neither window
+  // density nor stroke thickness alone can separate the ring from
+  // handwriting (thick red ticks / script digits match both), but
+  // COMPONENT SIZE + DEPTH together can: a fruit is one connected
+  // saturated component of >= ~1200px reaching >= 5px deep, while
+  // handwriting components — ticks, digits, stamp letters, comment
+  // strokes — are always far smaller and shallower. Qualifying
+  // components seed the weight, dilated 5px so each shape's own
+  // anti-aliased ring is covered too. (Small green leaves need no
+  // seed: no selected pen scores green, so they are never erased.)
+  let artW = null;
+  if (photoOn){
+    const dsA = Math.max(1, Math.ceil(Math.max(w, h) / 1500));
+    const aw2 = Math.ceil(w / dsA), ah2 = Math.ceil(h / dsA), AN = aw2 * ah2;
+    const artC = new Uint8Array(AN);
+    for (let y = 0; y < ah2; y++) for (let x = 0; x < aw2; x++){
+      const si = (y * dsA) * w + x * dsA, j = si * 4;
+      // colour art only exists ON the sheet: without this gate the
+      // blue chair / desk props around the page form giant saturated
+      // components that seed protection bleeding onto the page edge
+      // (the desk case's removal fell to 52% before this gate)
+      if (pW && pW[si] < 0.5) continue;
+      const mxA = Math.max(flat[j], flat[j + 1], flat[j + 2]), mnA = Math.min(flat[j], flat[j + 1], flat[j + 2]);
+      const LA = 0.2126 * flat[j] + 0.7152 * flat[j + 1] + 0.0722 * flat[j + 2];
+      artC[y * aw2 + x] = (mxA - mnA > 55 && LA < 235) ? 1 : 0;
+    }
+    // chamfer distance transform (x10) on the candidate map
+    const dtA = new Int32Array(AN);
+    const INFA = 1 << 28;
+    for (let q = 0; q < AN; q++) dtA[q] = artC[q] ? INFA : 0;
+    for (let y = 0; y < ah2; y++) for (let x = 0; x < aw2; x++){
+      const q = y * aw2 + x; if (!dtA[q]) continue;
+      let m = dtA[q];
+      if (x > 0) m = Math.min(m, dtA[q - 1] + 10);
+      if (y > 0) m = Math.min(m, dtA[q - aw2] + 10);
+      if (x > 0 && y > 0) m = Math.min(m, dtA[q - aw2 - 1] + 14);
+      if (x < aw2 - 1 && y > 0) m = Math.min(m, dtA[q - aw2 + 1] + 14);
+      dtA[q] = m;
+    }
+    for (let y = ah2 - 1; y >= 0; y--) for (let x = aw2 - 1; x >= 0; x--){
+      const q = y * aw2 + x; if (!dtA[q]) continue;
+      let m = dtA[q];
+      if (x < aw2 - 1) m = Math.min(m, dtA[q + 1] + 10);
+      if (y < ah2 - 1) m = Math.min(m, dtA[q + aw2] + 10);
+      if (x < aw2 - 1 && y < ah2 - 1) m = Math.min(m, dtA[q + aw2 + 1] + 14);
+      if (x > 0 && y < ah2 - 1) m = Math.min(m, dtA[q + aw2 - 1] + 14);
+      dtA[q] = m;
+    }
+    // connected components: keep only big AND deep ones
+    const minArea = Math.max(24, Math.round(1200 * artScale / (dsA * dsA)));
+    const minDepth = Math.max(20, Math.round(50 * artScale / dsA));
+    const labA = new Int32Array(AN).fill(-1);
+    const seedA = new Uint8Array(AN);
+    const stackA = [];
+    for (let s0 = 0; s0 < AN; s0++){
+      if (!artC[s0] || labA[s0] >= 0) continue;
+      const members = [];
+      let maxD = 0;
+      stackA.length = 0; stackA.push(s0); labA[s0] = s0;
+      while (stackA.length){
+        const q = stackA.pop(); members.push(q);
+        if (dtA[q] > maxD) maxD = dtA[q];
+        const qx = q % aw2, qy = (q / aw2) | 0;
+        if (qx + 1 < aw2 && artC[q + 1] && labA[q + 1] < 0){ labA[q + 1] = s0; stackA.push(q + 1); }
+        if (qx - 1 >= 0 && artC[q - 1] && labA[q - 1] < 0){ labA[q - 1] = s0; stackA.push(q - 1); }
+        if (qy + 1 < ah2 && artC[q + aw2] && labA[q + aw2] < 0){ labA[q + aw2] = s0; stackA.push(q + aw2); }
+        if (qy - 1 >= 0 && artC[q - aw2] && labA[q - aw2] < 0){ labA[q - aw2] = s0; stackA.push(q - aw2); }
+      }
+      if (members.length >= minArea && maxD >= minDepth)
+        for (const q of members) seedA[q] = 1;
+    }
+    const artRaw = new Float32Array(N);
+    for (let y = 0; y < h; y++){
+      const sy = Math.min(ah2 - 1, (y / dsA) | 0);
+      for (let x = 0; x < w; x++){
+        const sx = Math.min(aw2 - 1, (x / dsA) | 0);
+        artRaw[y * w + x] = seedA[sy * aw2 + sx];
+      }
+    }
+    artW = dilateMask(artRaw, w, h, 5);
   }
   // 1b) score handwriting ink: max over all selected pens; remember which
   //     pen dominates each pixel for the per-pen refinements below
@@ -2693,12 +3169,24 @@ function processPage(p, srcOverride){
         const pn = dom >= 0 ? pens[dom] : '';
         m *= pn === 'pencil' ? 0.5 : pn === 'black' ? 0.35 : 0.12;
       }
+      // dense colour art protects itself at pixel level, including
+      // the boundary ring the block flag cannot cover
+      if (artW && artW[i] > 0) m *= 1 - 0.92 * artW[i];
       if (blkCode[bi]) m *= 0.05;
       mask[i] = m; domPen[i] = dom;
       // red stamp / seal + teacher red ink boost (independent of pen mode):
-      // strong red dominance, including paler translucent stamp ink
+      // strong red dominance, including paler translucent stamp ink.
+      // It must NOT bypass the photo-block damping above: a solid red
+      // FRUIT is exactly as red-dominant as a seal, and with the stamp
+      // boost undamped every red / orange colour block was erased at
+      // full strength even inside protected blocks (fruit case colour
+      // retention stuck at ~72%). Real stamps sit on open paper, not
+      // inside dense colour blocks, so damping inside flagged blocks
+      // costs nothing there.
       if (st.stamp){
-        const ss = clamp((r - Math.max(g, b)) / 52, 0, 1) * (r > 100 ? 1 : 0.4);
+        let ss = clamp((r - Math.max(g, b)) / 52, 0, 1) * (r > 100 ? 1 : 0.4);
+        if (photoOn && blkPhoto[bi]) ss *= 0.12;
+        if (artW && artW[i] > 0) ss *= 1 - 0.92 * artW[i];
         mask[i] = Math.max(mask[i], clamp(ss * sf, 0, 1));
       }
       // gel pen / fountain pen boost: dense blue-black ink sits between
@@ -2757,7 +3245,7 @@ function processPage(p, srcOverride){
           const L = 0.2126*r + 0.7152*g + 0.0722*b;
           if (L < 152 && (Math.max(r, g, b) - Math.min(r, g, b)) < 54) dark[i] = 1;
           const biL = bkL + ((xx / BS) | 0);
-          if (blkPaper[biL] - L >= 24 && !blkCode[biL] && !(photoOn && blkPhoto[biL])) cand[i] = 1;
+          if (blkPaper[biL] - L >= lineCandThr && !blkCode[biL] && !(photoOn && blkPhoto[biL])) cand[i] = 1;
         }
       }
       const rowC = new Float32Array(h), colC = new Float32Array(w);
@@ -2774,6 +3262,47 @@ function processPage(p, srcOverride){
         return out;
       };
       const rowLine = markRuns(rowC, h, w, 0.45), colLine = markRuns(colC, w, h, 0.45);
+      // dashed printed lines (worksheet answer boxes, tracing grids):
+      // a row / column of short candidate runs at a regular pitch —
+      // too broken for the solid-line pass, and grey dashes otherwise
+      // score as pencil and get erased. Detected dashed rows / columns
+      // join the line map and are rebuilt in their own median colour.
+      const dashScan = isRow => {
+        const len = isRow ? h : w, total = isRow ? w : h;
+        const out = new Uint8Array(len);
+        for (let a = 0; a < len; a++){
+          let cov = 0, runs = 0, first = -1, last = -1, cur = 0, gap = 0, inRun = false;
+          const runLens = [], gapLens = [];
+          for (let b = 0; b < total; b++){
+            const on = isRow ? cand[a * w + b] : cand[b * w + a];
+            if (on){
+              cov++; if (first < 0) first = b; last = b;
+              if (!inRun){ inRun = true; cur = 1; if (gap) gapLens.push(gap); gap = 0; } else cur++;
+            } else if (inRun){ inRun = false; runs++; runLens.push(cur); cur = 0; gap = 1; }
+            else if (first >= 0) gap++;
+          }
+          if (inRun){ runs++; runLens.push(cur); }
+          const frac = cov / total;
+          if (frac < (isRow ? 0.10 : 0.045) || frac > 0.46 || runs < 5) continue;
+          if (last - first < total * (isRow ? 0.20 : 0.10)) continue;
+          runLens.sort((p, q) => p - q); gapLens.sort((p, q) => p - q);
+          const medRun = runLens[runLens.length >> 1], medGap = gapLens.length ? gapLens[gapLens.length >> 1] : 0;
+          // a real dashed line is REGULAR: dash lengths and gaps cluster
+          // tightly around their medians, and dashes are longer than a
+          // glyph stroke (a text row's 1–4px stroke runs and word gaps
+          // fail both tests — an early loose version protected whole
+          // handwriting rows and rebuilt them in print colour)
+          if (medRun < 4 || medRun > 18 || medGap < 3 || medGap > 16) continue;
+          const reg = (arr, med) => arr.length ? arr.filter(v => Math.abs(v - med) <= 2).length / arr.length : 0;
+          if (reg(runLens, medRun) < 0.72) continue;
+          if (gapLens.length >= 3 && reg(gapLens, medGap) < 0.72) continue;
+          out[a] = 1;
+        }
+        return out;
+      };
+      const dashRow = dashScan(true), dashCol = dashScan(false);
+      for (let y = 0; y < h; y++) if (dashRow[y]) rowLine[y] = 1;
+      for (let xx = 0; xx < w; xx++) if (dashCol[xx]) colLine[xx] = 1;
       // periodic grids: when >=3 lines repeat at a near-constant gap
       // (squared / ruled exercise books), members the strict pass
       // missed — because handwriting covered too much of them — are
@@ -2795,6 +3324,65 @@ function processPage(p, srcOverride){
       };
       fillPeriodic(rowLine, rowC, w, h);
       fillPeriodic(colLine, colC, h, w);
+      // segment lines: printed borders that span only PART of the page
+      // (the fruit rows' solid rectangles cover ~38% of the width) fail
+      // the full-row coverage test above, score as pencil at L≈153 and
+      // were erased wholesale. A printed rule segment is long (>= 22%
+      // of the page), DENSE in its row (>= 90% candidate coverage —
+      // handwriting strokes wander between rows and never hold one row
+      // that densely for that long) and THIN (the rows 2px either side
+      // carry far less of the run). Segments join linePix below via
+      // segPix and are rebuilt in their own median colour.
+      const segPix = new Uint8Array(N);
+      const segRowCol = new Array(h).fill(null), segColCol = new Array(w).fill(null);
+      const segScan = isRow => {
+        const len = isRow ? h : w, total = isRow ? w : h;
+        const minLen = Math.max(56, Math.round(total * 0.16));
+        for (let a = 0; a < len; a++){
+          let runStart = -1, gap = 0, runCnt = 0;
+          const flush = endB => {
+            if (runStart < 0) return;
+            const runLen = endB - runStart;
+            if (runLen >= minLen && runCnt / runLen >= 0.90){
+              // thinness: parallel rows/cols 2px away carry < 45% of
+              // this run's density (a hand stroke's blob fails this)
+              let thin = true;
+              for (const da of [-2, 2]){
+                const a2 = a + da;
+                if (a2 < 0 || a2 >= len) continue;
+                let c2 = 0;
+                for (let b = runStart; b < endB; b++) if (isRow ? cand[a2 * w + b] : cand[b * w + a2]) c2++;
+                if (c2 / runLen >= 0.45){ thin = false; break; }
+              }
+              if (thin){
+                const rs = [], gs = [], bs = [];
+                for (let b = runStart; b < endB; b++){
+                  const i2 = isRow ? a * w + b : b * w + a;
+                  if (!cand[i2]) continue;
+                  segPix[i2] = 1;
+                  const j2 = i2 * 4; rs.push(flat[j2]); gs.push(flat[j2 + 1]); bs.push(flat[j2 + 2]);
+                }
+                if (rs.length){
+                  const mc = [medOf(rs.slice()), medOf(gs.slice()), medOf(bs.slice())];
+                  if (isRow){ if (!segRowCol[a]) segRowCol[a] = mc; }
+                  else if (!segColCol[a]) segColCol[a] = mc;
+                }
+              }
+            }
+            runStart = -1; gap = 0; runCnt = 0;
+          };
+          for (let b = 0; b <= total; b++){
+            const on = b < total && (isRow ? cand[a * w + b] : cand[b * w + a]);
+            if (on){
+              if (runStart < 0){ runStart = b; runCnt = 0; }
+              runCnt++; gap = 0;
+            } else if (runStart >= 0){
+              if (++gap > 3) flush(b - gap + 1);
+            }
+          }
+          flush(total);
+        }
+      };
       // line pixels + per-line colour: the MEDIAN colour of the line's
       // own candidate pixels. Crossings are rebuilt in line colour —
       // the old code wrote the original pixel back, which restored the
@@ -2820,7 +3408,11 @@ function processPage(p, srcOverride){
         }
         if (rs.length) colCol[xx] = [medOf(rs), medOf(gs), medOf(bs)];
       }
-      lineMap = { dark, cand, rowLine, colLine, linePix, rowCol, colCol };
+      // run the segment scan now that medOf exists; segment pixels
+      // merge into linePix (never erased, rebuilt like full lines)
+      segScan(true); segScan(false);
+      for (let i = 0; i < N; i++) if (segPix[i]) linePix[i] = 1;
+      lineMap = { dark, cand, rowLine, colLine, linePix, rowCol, colCol, segRowCol, segColCol };
     } catch(e){ lineMap = null; }
   }
   // 1f) black-pen-dominant pixels: connected-component pass separates
@@ -2859,7 +3451,7 @@ function processPage(p, srcOverride){
     // above 90 while the paper sits far below 255, so cores went
     // unprotected and print was erased with the pencil. Print cores run
     // at roughly ≤0.4 of local paper; pencil strokes at ≥0.55.
-    const coreF = penIdx('pencil') >= 0 ? (0.38 + 0.14 * lowT) : (0.32 + 0.16 * lowT);
+    const coreF = (penIdx('pencil') >= 0 ? (0.38 + 0.14 * lowT) : (0.32 + 0.16 * lowT)) + coreBoost;
     const core = new Float32Array(N);
     for (let y2 = 0; y2 < h; y2++){
       const bk2 = ((y2 / BS) | 0) * bwN, off2 = y2 * w;
@@ -2867,7 +3459,15 @@ function processPage(p, srcOverride){
         const i = off2 + xx2, j = i * 4;
         const L = 0.2126*flat[j] + 0.7152*flat[j+1] + 0.0722*flat[j+2];
         const thrI = clamp(coreF * blkPaper[bk2 + ((xx2 / BS) | 0)], 58, 135);
-        core[i] = L < thrI ? 1 : 0;
+        // a print core is NEUTRAL: the colour-only branch below has
+        // always required chroma < 40, this branch did not — so a dark
+        // chromatic stroke (a red tick flattened out of a shadow reads
+        // L≈75) counted as a "print core" and the erase mask was zeroed
+        // over the whole tick whenever pencil was also selected, which
+        // is exactly the default trio. Chromatic cores belong to pens,
+        // not print; they keep no core protection here.
+        const chC = Math.max(flat[j], flat[j + 1], flat[j + 2]) - Math.min(flat[j], flat[j + 1], flat[j + 2]);
+        core[i] = (L < thrI && chC < 40) ? 1 : 0;
       }
     }
     coreNear = dilateMask(core, w, h, 2);
@@ -2894,7 +3494,7 @@ function processPage(p, srcOverride){
       const L = 0.2126*r + 0.7152*g + 0.0722*b;
       // round 12: same local-paper ratio idea as the neutral-pen branch
       const biC = (((i / w) | 0) / BS | 0) * bwN + (((i % w) / BS) | 0);
-      const thrC = clamp(0.30 * blkPaper[biC], 52, 84);
+      const thrC = clamp(0.30 * (1 + 0.20 * detPos - 0.12 * detNeg) * blkPaper[biC], 52, 92);
       core[i] = (L < thrC && (Math.max(r, g, b) - Math.min(r, g, b)) < 40) ? 1 : 0;
     }
     coreNear = dilateMask(core, w, h, 2);
@@ -2992,6 +3592,10 @@ function processPage(p, srcOverride){
   if (lineMap && lineMap.linePix){
     for (let i = 0; i < N; i++) if (lineMap.linePix[i]) m2[i] = 0;
   }
+  // paper-region gate: the erase mask is multiplied by the feathered
+  // paper weight — desk / chair / background objects are never erased
+  // into paper, and the soft edge avoids a halo at the sheet border
+  if (pW) for (let i = 0; i < N; i++) m2[i] *= pW[i];
   // before/after statistics: share of pixels removed + the estimated ink
   // colours of what was removed (classified from the flattened original)
   {
@@ -3016,15 +3620,15 @@ function processPage(p, srcOverride){
   // 3) erase: OpenCV inpaint when available, else whiten toward local paper
   // paper colour target: a fixed tone (pure white / cream) or the local
   // paper estimate ('orig' keeps the photographed paper colour)
-  const PT = st.paperTarget === 'cream' ? [250, 246, 236]
-           : st.paperTarget === 'orig' ? null : [253, 253, 252];
+  const PT = st.paperTarget === 'cream' ? [clamp(250 + ptShift, 232, 255), clamp(246 + ptShift, 228, 255), clamp(236 + ptShift, 218, 252)]
+           : st.paperTarget === 'orig' ? null : [clamp(253 + ptShift, 236, 255), clamp(253 + ptShift, 236, 255), clamp(252 + ptShift, 235, 255)];
   // P2: with the ORIGINAL paper target, every cleanup step below
   // approaches the pixel's LOCAL paper estimate (the background map)
   // instead of a hard-coded near-white — on warm / pink / yellow
   // paper the old fixed 252,252,250 left dead-white blotches wherever
   // residue, watermark, bleed or stroke-thinning passes had run.
   const paperAt = j => PT ? PT
-    : [clamp(bd[j] * 1.04 + 9, 0, 255), clamp(bd[j+1] * 1.04 + 9, 0, 255), clamp(bd[j+2] * 1.04 + 9, 0, 255)];
+    : [clamp(bd[j] * 1.04 + 9 + ptShift * 0.4, 0, 255), clamp(bd[j+1] * 1.04 + 9 + ptShift * 0.4, 0, 255), clamp(bd[j+2] * 1.04 + 9 + ptShift * 0.4, 0, 255)];
   let base;
   if (cvWanted && cvState === 'ready'){
     const fc = mkCanvas(w, h);
@@ -3039,9 +3643,9 @@ function processPage(p, srcOverride){
       const j = i * 4, m = m2[i];
       let r = flat[j], g = flat[j+1], b = flat[j+2];
       if (m > 0.003){
-        const pr = PT ? PT[0] : st.deshadow ? 252 : clamp(bd[j]   * 1.04 + 9, 0, 255);
-        const pg = PT ? PT[1] : st.deshadow ? 252 : clamp(bd[j+1] * 1.04 + 9, 0, 255);
-        const pb = PT ? PT[2] : st.deshadow ? 250 : clamp(bd[j+2] * 1.04 + 9, 0, 255);
+        const pr = PT ? PT[0] : st.deshadow ? clamp(252 + ptShift, 236, 255) : clamp(bd[j]   * 1.04 + 9 + ptShift * 0.4, 0, 255);
+        const pg = PT ? PT[1] : st.deshadow ? clamp(252 + ptShift, 236, 255) : clamp(bd[j+1] * 1.04 + 9 + ptShift * 0.4, 0, 255);
+        const pb = PT ? PT[2] : st.deshadow ? clamp(250 + ptShift, 234, 255) : clamp(bd[j+2] * 1.04 + 9 + ptShift * 0.4, 0, 255);
         r += (pr - r) * m; g += (pg - g) * m; b += (pb - b) * m;
       }
       od[j] = r; od[j+1] = g; od[j+2] = b; od[j+3] = 255;
@@ -3057,11 +3661,11 @@ function processPage(p, srcOverride){
     const bx2 = base.getContext('2d');
     const im2 = bx2.getImageData(0, 0, w, h), d2 = im2.data;
     for (let y = 0; y < h; y++){
-      const off = y * w, rc = lineMap.rowCol[y];
+      const off = y * w, rc = lineMap.rowCol[y] || (lineMap.segRowCol && lineMap.segRowCol[y]);
       for (let xx = 0; xx < w; xx++){
         const i = off + xx;
         if (!lineMap.linePix[i]) continue;
-        const c = rc || lineMap.colCol[xx];
+        const c = rc || lineMap.colCol[xx] || (lineMap.segColCol && lineMap.segColCol[xx]);
         if (!c) continue;
         const j = i * 4;
         d2[j] = c[0]; d2[j+1] = c[1]; d2[j+2] = c[2];
@@ -3073,7 +3677,7 @@ function processPage(p, srcOverride){
   //     left behind are pushed toward the paper colour. Photo blocks and
   //     pixels hugging print cores are left alone (anti-halo).
   {
-    const amt = clamp((st.strength - 35) / 65, 0, 1);
+    const amt = clamp(clamp((st.strength - 35) / 65, 0, 1) * residueScale, 0, 1);
     if (amt > 0.02){
       const bx3 = base.getContext('2d');
       const im3 = bx3.getImageData(0, 0, w, h), d3 = im3.data;
@@ -3086,6 +3690,7 @@ function processPage(p, srcOverride){
           if (blkCode[biR]) continue;
           if (coreNear && coreNear[i] > 0.3) continue;
           if (lineMap && lineMap.linePix[i]) continue;
+          if (artW && artW[i] > 0.5) continue;
           const r = d3[j], g = d3[j+1], b = d3[j+2];
           const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
           const L = 0.2126*r + 0.7152*g + 0.0722*b, chroma = mx - mn;
@@ -3111,7 +3716,7 @@ function processPage(p, srcOverride){
   //      through coreNear, code blocks are skipped, and photo blocks
   //      get a reduced (not zero) second pass.
   if (penIdx('pencil') >= 0){
-    const amt2 = clamp((st.strength - 30) / 70, 0, 1);
+    const amt2 = clamp(clamp((st.strength - 30) / 70, 0, 1) * residueScale, 0, 1);
     if (amt2 > 0.02){
       const bx6 = base.getContext('2d');
       const im6 = bx6.getImageData(0, 0, w, h), d6 = im6.data;
@@ -3200,9 +3805,9 @@ function processPage(p, srcOverride){
   // 4) print darkness (gamma) + output mode
   const bx = base.getContext('2d');
   const img = bx.getImageData(0, 0, w, h), od = img.data;
-  const gamma = 1 + (st.print / 100) * 0.85;
+  const gamma = 1 + (st.print / 100) * 0.85 + 0.20 * detPos - 0.08 * detNeg;
   const gammaPhoto = 1 + (gamma - 1) * 0.35;
-  const thr = 216 - (st.print / 100) * 46;
+  const thr = 216 - (st.print / 100) * 46 - 13 * detPos + 6 * detNeg;
   for (let i = 0; i < N; i++){
     const j = i * 4;
     // round 12: protected photo pixels keep their mid-tones — gentler
@@ -3212,14 +3817,17 @@ function processPage(p, srcOverride){
     let r = 255 * Math.pow(od[j] / 255, gI);
     let g = 255 * Math.pow(od[j+1] / 255, gI);
     let b = 255 * Math.pow(od[j+2] / 255, gI);
-    if (st.faintPrint && !inPh){
+    if ((st.faintPrint || detPos > 0.03) && !inPh){
       // faint-print recovery: pale neutral print (faint photocopies, light
       // laser output) is deepened toward readable darkness; paper, colour
-      // ink and already-dark print are left alone
+      // ink and already-dark print are left alone. Detail contrast drives
+      // the same recovery at partial strength, so raising the contrast
+      // slider visibly rescues pale print instead of only stretching
+      // whatever survived the erase.
       const mxF = Math.max(r, g, b), mnF = Math.min(r, g, b);
       const LF = 0.2126*r + 0.7152*g + 0.0722*b;
       if (mxF - mnF < 34 && LF > 105 && LF < 218){
-        const dk = (218 - LF) * 0.30;
+        const dk = (218 - LF) * 0.30 * (st.faintPrint ? 1 : detPos * 0.9);
         r -= dk; g -= dk; b -= dk;
       }
     }
@@ -3242,7 +3850,10 @@ function processPage(p, srcOverride){
       // whole sheet shares one paper tone, not just the erased strokes
       const L2 = 0.2126*r + 0.7152*g + 0.0722*b;
       if (L2 > 198){
-        const f = 0.40 * clamp((L2 - 198) / 57, 0, 1);
+        // brightness steers how hard bright paper is pushed to the
+        // target: brighter = whiter sheet, dimmer = gentler push so
+        // paper texture and the faintest print keep their separation
+        const f = 0.40 * clamp(1 + 0.55 * bcBri, 0.45, 1.60) * clamp((L2 - 198) / 57, 0, 1);
         r += (PT[0] - r) * f; g += (PT[1] - g) * f; b += (PT[2] - b) * f;
       }
     }
@@ -3260,11 +3871,13 @@ function processPage(p, srcOverride){
   //     photos and halftone pictures keep their mid-tones instead of
   //     blowing out to paper white (the low-light failure in the field
   //     report). Black-and-white output mode skips this by design.
-  if (photoW && st.out !== 'bw'){
+  if ((photoW || artW) && st.out !== 'bw'){
     const bx7 = base.getContext('2d');
     const im7 = bx7.getImageData(0, 0, w, h), d7 = im7.data;
     for (let i = 0; i < N; i++){
-      const wgt = photoW[i];
+      // colour-art pixels restore on their own weight too: whatever
+      // the erase still took from a dense colour block comes back
+      const wgt = Math.max(photoW ? photoW[i] : 0, artW ? artW[i] * 0.93 : 0);
       if (wgt <= 0.01) continue;
       const j = i * 4, keep = 1 - wgt;
       if (st.out === 'gray'){
@@ -3278,12 +3891,143 @@ function processPage(p, srcOverride){
     }
     bx7.putImageData(im7, 0, 0);
   }
+  // 4e) shadow REMOVAL (not just flattening): division by the smooth
+  //     background estimate leaves a soft grey band wherever a hard
+  //     shadow edge crossed the sheet — the estimate transitions over
+  //     ~10% of the page while the real illumination steps, so blank
+  //     paper inside the band lands at L 165-235 against lit paper at
+  //     ~250 and the shadow's outline stays readable. Blank paper is
+  //     identifiable exactly: neutral, locally SMOOTH (a shadow remnant
+  //     has no texture), far from any print core, not a printed line,
+  //     not a photo pixel, on the sheet. Those pixels are normalised
+  //     the rest of the way to the paper target, so the sheet's blank
+  //     background becomes ONE paper tone and the shadow shape is gone.
+  //     Print survives: step 4's gamma has already pulled glyph
+  //     mid-tones below the band, cores anchor coreNear, colour art is
+  //     chromatic, photos are textured / photo-flagged.
+  if (st.deshadow){
+    const bx9 = base.getContext('2d');
+    const im9 = bx9.getImageData(0, 0, w, h), d9 = im9.data;
+    // lit-paper reference for the 'orig' paper target: 90th percentile
+    // luminance of the background map over the sheet
+    let refLit = 250;
+    if (!PT){
+      const hist9 = new Float64Array(256); let tot9 = 0;
+      for (let i = 0; i < N; i += 7){
+        if (pW && pW[i] < 0.5) continue;
+        const j = i * 4;
+        hist9[clamp(Math.round(0.2126 * bd[j] + 0.7152 * bd[j + 1] + 0.0722 * bd[j + 2]), 0, 255)]++; tot9++;
+      }
+      if (tot9){ let acc9 = 0; const tgt9 = tot9 * 0.90;
+        for (let v = 0; v < 256; v++){ acc9 += hist9[v]; if (acc9 >= tgt9){ refLit = v; break; } } }
+      refLit = clamp(refLit, 205, 252);
+    }
+    // local luminance mean / std via separable box blur (radius 3):
+    // smooth blank paper (incl. shadow remnants) has std < ~9, while
+    // print texture, halftone and photo grain sit well above it
+    const lum9 = new Float32Array(N), mean9 = new Float32Array(N), tmp9 = new Float32Array(N);
+    for (let i = 0; i < N; i++){ const j = i * 4; lum9[i] = 0.2126 * d9[j] + 0.7152 * d9[j + 1] + 0.0722 * d9[j + 2]; }
+    const boxBlur = (srcArr, dstArr, sq) => {
+      const R9 = 3;
+      for (let y = 0; y < h; y++){
+        const off = y * w; let pre = 0; const rs = new Float32Array(w + 1);
+        for (let xx = 0; xx < w; xx++){ const v = srcArr[off + xx]; pre += sq ? v * v : v; rs[xx + 1] = pre; }
+        for (let xx = 0; xx < w; xx++){
+          const x0 = Math.max(0, xx - R9), x1 = Math.min(w - 1, xx + R9);
+          tmp9[off + xx] = (rs[x1 + 1] - rs[x0]) / (x1 - x0 + 1);
+        }
+      }
+      for (let xx = 0; xx < w; xx++){
+        let pre = 0; const cs = new Float32Array(h + 1);
+        for (let y = 0; y < h; y++){ pre += tmp9[y * w + xx]; cs[y + 1] = pre; }
+        for (let y = 0; y < h; y++){
+          const y0 = Math.max(0, y - R9), y1 = Math.min(h - 1, y + R9);
+          dstArr[y * w + xx] = (cs[y1 + 1] - cs[y0]) / (y1 - y0 + 1);
+        }
+      }
+    };
+    boxBlur(lum9, mean9, false);
+    const sq9 = new Float32Array(N);
+    boxBlur(lum9, sq9, true);
+    for (let i = 0; i < N; i++){
+      if (pW && pW[i] < 0.5) continue;
+      if (photoPix && photoPix[i]) continue;
+      if (lineMap && lineMap.linePix[i]) continue;
+      if (coreNear && coreNear[i] > 0.2) continue;
+      const j = i * 4;
+      const r = d9[j], g = d9[j + 1], b = d9[j + 2];
+      const L = lum9[i];
+      if (L < 176 || L > 252) continue;
+      /* content guard: real content (faint print in an overexposed
+         strip, pale glyphs) sits clearly BELOW its local background
+         estimate, while a shadow remnant sits AT its estimate (the
+         estimate tracks the shadow, just too smoothly). Only pixels
+         within 30 levels of the estimate are illumination, not ink. */
+      const bdL = 0.2126 * bd[j] + 0.7152 * bd[j + 1] + 0.0722 * bd[j + 2];
+      if (bdL - L > 30 - 11 * detPos + 6 * detNeg) continue;
+      const chroma = Math.max(r, g, b) - Math.min(r, g, b);
+      if (chroma > 26) continue;
+      const std = Math.sqrt(Math.max(0, sq9[i] - mean9[i] * mean9[i]));
+      if (std > 9 - 2.5 * detPos + 1.5 * detNeg) continue;
+      const f = 0.88 * clamp((L - 170) / 26, 0, 1);
+      if (f <= 0.01) continue;
+      if (PT){
+        d9[j]     = r + (PT[0] - r) * f;
+        d9[j + 1] = g + (PT[1] - g) * f;
+        d9[j + 2] = b + (PT[2] - b) * f;
+      } else if (L > 40 && L < refLit - 4){
+        const mult = 1 + (refLit / L - 1) * f;
+        d9[j] = clamp(r * mult, 0, 255); d9[j + 1] = clamp(g * mult, 0, 255); d9[j + 2] = clamp(b * mult, 0, 255);
+      }
+    }
+    bx9.putImageData(im9, 0, 0);
+  }
   // 4b) printed-line thickness: positive fattens print strokes (faint
   //     photocopies), negative slims them (over-inked scans)
   if (st.strokeW) applyStrokeWidth(base, st.strokeW, PT, bg);
   // 5) optional denoise (half-scale blend) + sharpen (3x3 convolution)
   if (st.denoise > 0) applyDenoise(base, st.denoise);
   if (st.sharpen > 0) applySharpen(base, st.sharpen);
+  // 6) restore everything outside the sheet pixel-for-pixel from the
+  //    original photo: gamma / whitening / toner / cleanup passes only
+  //    ever apply ON the paper. The feathered weight blends the border.
+  if (pW){
+    const bx8 = base.getContext('2d');
+    const im8 = bx8.getImageData(0, 0, w, h), d8 = im8.data;
+    for (let i = 0; i < N; i++){
+      const wgt = pW[i];
+      if (wgt >= 0.995) continue;
+      const j = i * 4, keep = 1 - wgt;
+      d8[j]     = sd[j]     * keep + d8[j]     * wgt;
+      d8[j + 1] = sd[j + 1] * keep + d8[j + 1] * wgt;
+      d8[j + 2] = sd[j + 2] * keep + d8[j + 2] * wgt;
+    }
+    bx8.putImageData(im8, 0, 0);
+  }
+  // 7) brightness / contrast have ALREADY acted by this point — on
+  //    the decisions above (core / line protection, residue strength,
+  //    faint-print recovery, paper-white target), not as a post
+  //    filter. The old global linear curve that lived here ran after
+  //    the erase: it could not restore detail the cleaner had eaten,
+  //    and its ±80-level offset clipped paper and print together.
+  //    All that remains is a small highlight-weighted brightness
+  //    residual so the slider still reads as brightness on the
+  //    finished sheet: only bright pixels move (dark print cores are
+  //    untouched), through a soft shoulder that never hard-clips.
+  if (bcBri){
+    const bxB = base.getContext('2d');
+    const imB = bxB.getImageData(0, 0, w, h), dB = imB.data;
+    const offB = bcBri * 9;
+    for (let i = 0; i < N; i++){
+      const j = i * 4;
+      const LB = 0.2126 * dB[j] + 0.7152 * dB[j + 1] + 0.0722 * dB[j + 2];
+      if (LB < 150) continue;
+      const wB = clamp((LB - 150) / 105, 0, 1);
+      const dlt = offB * wB * wB;
+      dB[j] = clamp(dB[j] + dlt, 0, 255); dB[j + 1] = clamp(dB[j + 1] + dlt, 0, 255); dB[j + 2] = clamp(dB[j + 2] + dlt, 0, 255);
+    }
+    bxB.putImageData(imB, 0, 0);
+  }
   return base;
 }
 /* Morphological print thickness: thicken blends paper pixels touching a
@@ -3421,6 +4165,7 @@ function renderStage(){
   const p = cur();
   const has = !!p;
   $('#empty').hidden = has; $('#vp').hidden = !has;
+  const bcBarEl = $('#bcBar'); if (bcBarEl) bcBarEl.hidden = !has;
   if (!has) return;
   const org = $('#orgC'), res = $('#resC');
   org.width = p.work.width; org.height = p.work.height;
@@ -3428,13 +4173,36 @@ function renderStage(){
   const org2 = $('#orgC2');
   org2.width = p.work.width; org2.height = p.work.height;
   org2.getContext('2d').drawImage(p.work, 0, 0);
-  const disp = p.result ? displayCanvas(p) : null;
+  let disp = p.result ? displayCanvas(p) : null;
+  /* the result layer MUST share the original's exact dimensions: a
+     result left over from another geometry (or a preview pass at a
+     different scale) is resampled onto the work size here, so the two
+     layers always map the same content to the same box. */
+  if (disp && (disp.width !== p.work.width || disp.height !== p.work.height)){
+    const nd = mkCanvas(p.work.width, p.work.height);
+    const nx = nd.getContext('2d');
+    nx.imageSmoothingEnabled = true; nx.imageSmoothingQuality = 'high';
+    nx.drawImage(disp, 0, 0, nd.width, nd.height);
+    disp = nd;
+  }
   if (disp){
     if (cmpMode === 'diff') drawDiff(p, disp, res);
     else { res.width = disp.width; res.height = disp.height; res.getContext('2d').drawImage(disp, 0, 0); }
+  } else {
+    /* no result yet for THIS page: the result layer must still be
+       redrawn — left alone it kept showing the PREVIOUS page's result
+       after a page switch, so other pages looked un-previewable.
+       Show the page's own original until its pass lands. */
+    res.width = p.work.width; res.height = p.work.height;
+    res.getContext('2d').drawImage(p.work, 0, 0);
   }
   const cmpEl = $('#cmp');
   cmpEl.classList.remove('fadeIn'); void cmpEl.offsetWidth; cmpEl.classList.add('fadeIn');
+  /* the freshly drawn result already has the page's brightness /
+     contrast baked in — drop any live-drag CSS filter and re-sync the
+     mini-bar to this page's values */
+  const resEl = $('#resC'); if (resEl) resEl.style.filter = '';
+  syncBcBar();
   fitView(); setCompare(view.cmp); renderRegions();
 }
 /* Difference view: cleaned result faded, removed pixels tinted red —
@@ -3485,11 +4253,21 @@ function fitView(){
   const panels = cmpMode === 'side' ? 2 : 1;
   const s = Math.min((aw - (panels - 1) * 10) / panels / p.work.width, ah / p.work.height);
   const cmp = $('#cmp');
-  cmp.style.width = Math.max(40, Math.round(p.work.width * s)) + 'px';
-  cmp.style.height = Math.max(40, Math.round(p.work.height * s)) + 'px';
-  $('#orgC').style.width = cmp.style.width;
+  /* height is DERIVED from the rounded width through the work canvas's
+     own aspect ratio — rounding the two axes independently could
+     stretch the preview by a pixel or two, and any mismatch between
+     the layers reads as the original being squeezed. One aspect,
+     everywhere. */
+  const cw = Math.max(40, Math.round(p.work.width * s));
+  const ch = Math.max(40, Math.round(cw * p.work.height / p.work.width));
+  cmp.style.width = cw + 'px';
+  cmp.style.height = ch + 'px';
+  /* The layers need NO individual sizing: #orgC / #resC are CSS
+     width:100% / height:100% of this box (and #orgC2 fills #cmpSide),
+     so they inherit the box size by construction and can never drift
+     to a different scale than the box or each other. */
   const side = $('#cmpSide');
-  side.style.width = cmp.style.width; side.style.height = cmp.style.height;
+  side.style.width = cw + 'px'; side.style.height = ch + 'px';
   view.z = 1; view.tx = 0; view.ty = 0; applyView();
 }
 function applyView(){
@@ -3497,7 +4275,14 @@ function applyView(){
 }
 function setCompare(pct){
   view.cmp = clamp(pct, 0, 100);
-  $('#clip').style.width = view.cmp + '%';
+  /* the wipe is ONLY a clip-path on the original's full-box wrapper:
+     the wrapper and its canvas stay 100% x 100% of the compare box at
+     every slider position, so the original always renders at the box's
+     own scale and the two sides meet point-for-point at the divider */
+  const clipEl = $('#clip');
+  const cut = 'inset(0 ' + (100 - view.cmp) + '% 0 0)';
+  clipEl.style.clipPath = cut;
+  clipEl.style.webkitClipPath = cut;
   const hd = $('#cmpHandle');
   hd.style.left = view.cmp + '%';
   hd.setAttribute('aria-valuenow', Math.round(view.cmp));
@@ -3522,7 +4307,7 @@ function renderThumbs(){
     const img = document.createElement('img'); img.alt = ''; img.src = thumbURL(p);
     const n = document.createElement('span'); n.className = 'n'; n.textContent = (i+1) + '. ' + p.name;
     b.appendChild(img); b.appendChild(n);
-    b.addEventListener('click', () => { curId = p.id; syncControls(); renderThumbs(); renderStage(); scheduleProcess(false); });
+    b.addEventListener('click', () => switchPage(p.id));
     wrap.appendChild(b);
     // export selection toggle (top-left): selected pages feed the
     // all-pages PDF / ZIP exports
@@ -3549,7 +4334,36 @@ function selectedPages(){ return pages.filter(p => p.sel !== false); }
 function updatePageCount(){
   const i = pages.findIndex(p => p.id === curId);
   $('#pageCount').textContent = pages.length ? (typeof T('pageOf') === 'function' ? T('pageOf')(i+1, pages.length) : '') : '';
+  renderPageBar();
 }
+/* one page-switch path for every control (stage page bar, advanced
+   thumbnails, arrow keys): select, sync, redraw, process the new page */
+function switchPage(id){
+  if (!pages.some(p => p.id === id)) return;
+  curId = id; syncControls(); renderThumbs(); renderStage(); scheduleProcess(false);
+}
+function renderPageBar(){
+  const bar = $('#pageBar'); if (!bar) return;
+  const multi = pages.length > 1;
+  bar.hidden = !multi;
+  if (!multi) return;
+  const i = pages.findIndex(p => p.id === curId);
+  $('#pgInfo').textContent = (typeof T('pageOf') === 'function' ? T('pageOf')(i + 1, pages.length) : '');
+  $('#pgPrev').disabled = i <= 0;
+  $('#pgNext').disabled = i >= pages.length - 1;
+  const box = $('#pageThumbs'); box.innerHTML = '';
+  pages.forEach(p => {
+    const b = document.createElement('button');
+    b.className = 'pthumb' + (p.id === curId ? ' on' : '');
+    b.setAttribute('aria-label', p.name);
+    const img = document.createElement('img'); img.alt = ''; img.src = thumbURL(p);
+    b.appendChild(img);
+    b.addEventListener('click', () => switchPage(p.id));
+    box.appendChild(b);
+  });
+}
+$('#pgPrev').addEventListener('click', () => gotoPage(-1));
+$('#pgNext').addEventListener('click', () => gotoPage(1));
 
 /* ============ processing scheduler ============ */
 let procTimer = null, procToken = 0;
@@ -4346,10 +5160,10 @@ async function exportPDF(list){
             + '; cleaned ' + new Date().toISOString().slice(0, 10);
           doc.setProperties({
             title: 'Cleaned exam paper — ' + (list[0].name || 'page'),
-            author: '試卷寶 Exam Paper Cleaner',
-            subject: 'Handwriting removed with Exam Paper Cleaner. Settings — ' + summ,
+            author: '快快快樂清試卷 Quick Happy Paper Cleaner',
+            subject: 'Handwriting removed with Quick Happy Paper Cleaner. Settings — ' + summ,
             keywords: 'exam paper, handwriting removal, PDF/A-style archival export, ' + summ + ', ' + list.map(q => (q.settings.pens || [q.settings.mode]).join('+')).join(', '),
-            creator: '試卷寶 Exam Paper Cleaner'
+            creator: '快快快樂清試卷 Quick Happy Paper Cleaner'
           });
         } catch(e){}
       } else doc.addPage(fmt.format, fmt.orientation);
@@ -4411,7 +5225,7 @@ async function exportComparePDF(){
         const fmt = { unit: 'mm', format: expPrefs.paper, orientation: 'landscape' };
         if (!doc){
           doc = new JsPDF(fmt);
-          try { doc.setProperties({ title: 'Before / after compare — Exam Paper Cleaner v' + APP_VERSION, author: '試卷寶 Exam Paper Cleaner', creator: '試卷寶 Exam Paper Cleaner' }); } catch(e){}
+          try { doc.setProperties({ title: 'Before / after compare — Quick Happy Paper Cleaner v' + APP_VERSION, author: '快快快樂清試卷 Quick Happy Paper Cleaner', creator: '快快快樂清試卷 Quick Happy Paper Cleaner' }); } catch(e){}
         } else doc.addPage(fmt.format, fmt.orientation);
         const pw = doc.internal.pageSize.getWidth(), ph = doc.internal.pageSize.getHeight();
         const m = Math.max(6, expPrefs.margin), gap = 6, labelH = 7;
@@ -4651,9 +5465,60 @@ document.addEventListener('paste', e => {
 
 /* ============ compare / zoom / pan gestures ============ */
 $('#cmpRange').addEventListener('input', e => setCompare(+e.target.value));
+
+/* ============ brightness / contrast mini-bar (right of the preview) ====
+   These sliders are pipeline DECISION inputs (see processPage):
+   contrast steers detail retention (print-core / line protection,
+   residue strength, faint-print recovery), brightness steers the
+   paper-white target. There is deliberately NO CSS-filter preview:
+   a filter can only stretch the already-cleaned result, which is
+   exactly the behaviour the user reported as useless. Dragging
+   updates the page settings and re-runs the cleaner (scheduleProcess
+   debounces at 220ms, same as the strength sliders), so the preview
+   — and every export — shows detail genuinely kept or removed.
+   Double-click a slider (or the reset button) to return to 0 / 0. */
+function bcValsLabel(){
+  const bv = $('#bcBrightVal'), cv = $('#bcContrastVal');
+  if (bv) bv.textContent = $('#bcBright').value;
+  if (cv) cv.textContent = $('#bcContrast').value;
+}
+function syncBcBar(){
+  const bar = $('#bcBar'); if (!bar) return;
+  const p = cur();
+  bar.hidden = !p;
+  $('#bcBright').setAttribute('aria-label', T('bcBright'));
+  $('#bcContrast').setAttribute('aria-label', T('bcContrast'));
+  $('#bcBright').title = T('bcBright');
+  $('#bcContrast').title = T('bcContrast');
+  const rs = $('#bcReset');
+  rs.setAttribute('aria-label', T('bcReset')); rs.title = T('bcReset');
+  $('#resC').style.filter = '';
+  if (!p) return;
+  const b = p.settings.bright || 0, c = p.settings.contrast || 0;
+  if (document.activeElement !== $('#bcBright')) $('#bcBright').value = b;
+  if (document.activeElement !== $('#bcContrast')) $('#bcContrast').value = c;
+  bcValsLabel();
+}
+function bcFilterPreview(){ $('#resC').style.filter = ''; bcValsLabel(); }
+['bcBright', 'bcContrast'].forEach(id => {
+  const el = $('#' + id);
+  el.addEventListener('input', () => {
+    bcValsLabel();
+    upd(st => { st.bright = +$('#bcBright').value; st.contrast = +$('#bcContrast').value; });
+  });
+  el.addEventListener('dblclick', () => {
+    el.value = 0; bcValsLabel();
+    upd(st => { if (id === 'bcBright') st.bright = 0; else st.contrast = 0; });
+  });
+});
+$('#bcReset').addEventListener('click', () => {
+  $('#bcBright').value = 0; $('#bcContrast').value = 0; bcValsLabel();
+  upd(st => { st.bright = 0; st.contrast = 0; });
+});
 function stagePoint(e){ const r = stage.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top, rx: e.clientX, ry: e.clientY }; }
 let dragMode = null, dragStart = null;
 stage.addEventListener('pointerdown', e => {
+  if (e.target.closest && e.target.closest('#bcBar')) return;   // brightness/contrast sliders keep their own pointer
   if (!cur() || !$('#adjust').hidden) return;
   if (tool === 'region' && e.target.closest && e.target.closest('#cmp')){
     if (regionStart(e)) stage.setPointerCapture(e.pointerId);
@@ -5081,14 +5946,16 @@ function detectInk(p){
   const c = mkCanvas(tw, th);
   c.getContext('2d').drawImage(p.work, 0, 0, tw, th);
   const d = c.getContext('2d').getImageData(0, 0, tw, th).data;
-  return detectFromPixels(d, tw, th);
+  const pwD = paperWeight(c, tw, th);   // desk / chair pixels never vote on the pen colour
+  return detectFromPixels(d, tw, th, pwD ? pwD.weight : null);
 }
 /* Pure pixel-math core of detection — shared by the main thread and the
    Blob Web Worker below (serialised with Function#toString). */
-function detectFromPixels(d, tw, th){
+function detectFromPixels(d, tw, th, pm){
   const acc = { blue: 0, red: 0, color: 0, highlight: 0 };
   let cnt = 0, greyMid = 0;
   for (let i = 0; i < tw * th; i += 2){
+    if (pm && pm[i] < 0.5) continue;   // outside the paper region
     const j = i * 4, r = d[j], g = d[j+1], b = d[j+2];
     const L = 0.2126*r + 0.7152*g + 0.0722*b;
     if (L > 240) continue;
@@ -5142,7 +6009,7 @@ function getDetectWorker(){
       + 'let CUSTOM_INK = null;\n'
       + 'const inkScore = ' + inkScore.toString() + ';\n'
       + 'const detectFromPixels = ' + detectFromPixels.toString() + ';\n'
-      + 'onmessage = function(e){ try { postMessage({ id: e.data.id, res: detectFromPixels(e.data.d, e.data.tw, e.data.th) }); } catch(err){ postMessage({ id: e.data.id, res: null }); } };';
+      + 'onmessage = function(e){ try { postMessage({ id: e.data.id, res: detectFromPixels(e.data.d, e.data.tw, e.data.th, e.data.pm) }); } catch(err){ postMessage({ id: e.data.id, res: null }); } };';
     const blobUrl = URL.createObjectURL(new Blob([src], { type: 'text/javascript' }));
     detectWorker = new Worker(blobUrl);
     URL.revokeObjectURL(blobUrl);
@@ -5164,14 +6031,16 @@ function detectInkAsync(p){
   const c = mkCanvas(tw, th);
   c.getContext('2d').drawImage(p.work, 0, 0, tw, th);
   const img = c.getContext('2d').getImageData(0, 0, tw, th);
+  const pwD = paperWeight(c, tw, th);
+  const pm = pwD ? pwD.weight : null;
   const wk = getDetectWorker();
-  if (!wk) return Promise.resolve(detectFromPixels(img.data, tw, th));
+  if (!wk) return Promise.resolve(detectFromPixels(img.data, tw, th, pm));
   return new Promise(res => {
     const id = ++detectWorkerSeq;
-    const to = setTimeout(() => { if (detectPending[id]){ delete detectPending[id]; res(detectFromPixels(img.data, tw, th)); } }, 2500);
-    detectPending[id] = r => { clearTimeout(to); res(r || detectFromPixels(img.data, tw, th)); };
-    try { wk.postMessage({ id, d: img.data, tw, th }); }
-    catch(e){ clearTimeout(to); delete detectPending[id]; res(detectFromPixels(img.data, tw, th)); }
+    const to = setTimeout(() => { if (detectPending[id]){ delete detectPending[id]; res(detectFromPixels(img.data, tw, th, pm)); } }, 2500);
+    detectPending[id] = r => { clearTimeout(to); res(r || detectFromPixels(img.data, tw, th, pm)); };
+    try { wk.postMessage({ id, d: img.data, tw, th, pm }); }
+    catch(e){ clearTimeout(to); delete detectPending[id]; res(detectFromPixels(img.data, tw, th, pm)); }
   });
 }
 function applyDetect(p, preRes){
@@ -5325,7 +6194,7 @@ $('#btnExpSettings').addEventListener('click', () => {
   };
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
-  download(url, 'exam-cleaner-settings.json');
+  download(url, 'quick-happy-settings.json');
   setTimeout(() => URL.revokeObjectURL(url), 4000);
   setStatus(T('settingsExported'), 'ok');
 });
@@ -5429,6 +6298,68 @@ function synthLayers(kind){
     px.strokeStyle = 'rgba(90,90,90,0.8)'; px.lineWidth = 1.6; px.setLineDash([7, 5]);
     px.strokeRect(60, 120, 500, 90); px.setLineDash([]);
   }
+  if (kind === 'fruit'){
+    // example 3 (kindergarten counting book): LARGE saturated colour
+    // fruit blocks must survive whole; dashed answer boxes are print;
+    // the handwriting layer adds big pencil digits inside the boxes,
+    // a pink cartoon stamp, a blue date stamp and a red tick
+    const fruitRows = [
+      ['#d92b2b', '#d92b2b', '#d92b2b'],
+      ['#f2d13c', '#f2d13c', '#f2d13c'],
+      ['#ef8f2a', '#a8c256', '#ef8f2a']
+    ];
+    fruitRows.forEach((rowF2, ri) => {
+      const fy = 150 + ri * 165;
+      px.strokeStyle = '#999'; px.lineWidth = 1.6; px.strokeRect(52, fy - 58, 236, 138);
+      rowF2.forEach((fc, ci) => {
+        const fx = 105 + ci * 72, fcy = fy + 12;
+        px.fillStyle = fc;
+        px.beginPath(); px.ellipse(fx, fcy, 27, 31, 0, 0, Math.PI * 2); px.fill();
+        px.fillStyle = '#2e7d32';
+        px.beginPath(); px.ellipse(fx, fcy - 33, 11, 6, 0, 0, Math.PI * 2); px.fill();
+      });
+    });
+    px.strokeStyle = '#9a9a9a'; px.lineWidth = 2; px.setLineDash([7, 5]);
+    [150, 315, 480].forEach(by2 => px.strokeRect(322, by2 - 58, 240, 138));
+    px.setLineDash([]);
+  }
+  if (kind === 'music'){
+    // example 4 (music worksheet): printed staves + note heads, a
+    // halftone dotted-path cloud maze with printed words, all print;
+    // handwriting adds pencil letters / notes and red marks / comment
+    px.strokeStyle = '#222'; px.lineWidth = 2;
+    const staff = (sy2) => {
+      for (let li = 0; li < 5; li++){ px.beginPath(); px.moveTo(56, sy2 + li * 10); px.lineTo(564, sy2 + li * 10); px.stroke(); }
+      px.beginPath(); px.moveTo(56, sy2); px.lineTo(56, sy2 + 40); px.stroke();
+      px.beginPath(); px.moveTo(564, sy2); px.lineTo(564, sy2 + 40); px.stroke();
+    };
+    const note = (nx, ny) => {
+      px.save(); px.translate(nx, ny); px.rotate(-0.3);
+      px.fillStyle = '#fff'; px.beginPath(); px.ellipse(0, 0, 11, 8, 0, 0, Math.PI * 2); px.fill();
+      px.strokeStyle = '#222'; px.lineWidth = 2.2; px.beginPath(); px.ellipse(0, 0, 11, 8, 0, 0, Math.PI * 2); px.stroke();
+      px.restore();
+    };
+    staff(408); [120, 220, 330, 440].forEach((nx, ni) => note(nx, 418 + (ni % 3) * 10));
+    staff(508); [150, 300, 460].forEach((nx, ni) => note(nx, 518 + (ni % 2) * 12));
+    // halftone dotted paths (grey dots) linking printed clouds
+    px.fillStyle = '#777';
+    const dotPath = (x0, y0, x1, y1) => {
+      const steps = Math.max(4, Math.round(Math.hypot(x1 - x0, y1 - y0) / 10));
+      for (let s2 = 0; s2 <= steps; s2++){ px.beginPath(); px.arc(x0 + (x1 - x0) * s2 / steps, y0 + (y1 - y0) * s2 / steps, 3.1, 0, Math.PI * 2); px.fill(); }
+    };
+    const clouds = [[130, 652, 'DAD'], [300, 690, 'BEE'], [462, 648, 'BAG'], [215, 748, 'DEG'], [420, 742, 'ACE']];
+    dotPath(185, 660, 248, 682); dotPath(352, 684, 408, 660); dotPath(268, 716, 250, 736); dotPath(340, 724, 382, 736);
+    clouds.forEach(([cx2, cy2, word]) => {
+      px.fillStyle = '#fff'; px.strokeStyle = '#555'; px.lineWidth = 2.2;
+      px.beginPath();
+      px.ellipse(cx2, cy2, 52, 27, 0, 0, Math.PI * 2); px.fill(); px.stroke();
+      px.beginPath(); px.ellipse(cx2 - 30, cy2 + 6, 30, 19, 0, 0, Math.PI * 2); px.fill(); px.stroke();
+      px.beginPath(); px.ellipse(cx2 + 30, cy2 + 6, 30, 19, 0, 0, Math.PI * 2); px.fill(); px.stroke();
+      px.fillStyle = '#222'; px.font = '22px Georgia,serif'; px.textAlign = 'center';
+      px.fillText(word, cx2, cy2 + 7);
+    });
+    px.textAlign = 'left';
+  }
   if (kind === 'black2'){
     // round 13: extra print with mixed sizes ON PURPOSE — a small
     // footnote line holding a raised superscript "2" and a baseline
@@ -5449,7 +6380,7 @@ function synthLayers(kind){
     ix.fillStyle = style; ix.font = font;
     words.forEach((a, i) => { ix.save(); ix.translate(380, 184 + i * 92); ix.rotate(-0.02); ix.fillText(a, 0, 0); ix.restore(); });
   };
-  if (kind === 'blue' || kind === 'shadow' || kind === 'grid'){
+  if (kind === 'blue' || kind === 'shadow' || kind === 'grid' || kind === 'desk' || kind === 'diag'){
     answers(['62', '55', '64', '12'], 'rgba(28,54,196,0.92)', '32px ' + hw);
     ix.strokeStyle = 'rgba(28,54,196,0.9)'; ix.lineWidth = 3.5;
     ix.beginPath(); ix.ellipse(180, 268, 130, 34, -0.02, 0, Math.PI * 2); ix.stroke();
@@ -5481,6 +6412,14 @@ function synthLayers(kind){
     ix.strokeStyle = 'rgba(130,130,130,0.75)'; ix.lineWidth = 3;
     ix.beginPath(); ix.moveTo(80, 620); ix.bezierCurveTo(180, 596, 260, 646, 380, 618); ix.stroke();
     ix.beginPath(); ix.moveTo(90, 668); ix.bezierCurveTo(190, 640, 280, 690, 370, 662); ix.stroke();
+  } else if (kind === 'field'){
+    // field-report case ink: pencil answers + pencil circle + red
+    // teacher ticks, exactly what the user's photo carries
+    answers(['62', '55', '64', '12'], 'rgba(130,130,130,0.85)', '32px ' + hw);
+    ix.strokeStyle = 'rgba(130,130,130,0.78)'; ix.lineWidth = 3;
+    ix.beginPath(); ix.ellipse(180, 268, 128, 33, -0.02, 0, Math.PI * 2); ix.stroke();
+    ix.strokeStyle = 'rgba(206,38,38,0.92)'; ix.lineWidth = 5.5;
+    [[490, 168], [490, 260], [490, 444]].forEach(([tx, ty]) => { ix.beginPath(); ix.moveTo(tx - 16, ty); ix.lineTo(tx - 2, ty + 16); ix.lineTo(tx + 24, ty - 22); ix.stroke(); });
   } else if (kind === 'lowlight'){
     // pencil answers + working in the open areas (kept clear of the
     // printed photo blocks so the photo metric stays unambiguous)
@@ -5511,6 +6450,32 @@ function synthLayers(kind){
     answers(['62', '55', '64', '12'], 'rgba(140,138,136,0.62)', '32px ' + hw);
     ix.strokeStyle = 'rgba(206,38,38,0.92)'; ix.lineWidth = 6;
     [[490, 168], [490, 260], [490, 444]].forEach(([tx, ty]) => { ix.beginPath(); ix.moveTo(tx - 16, ty); ix.lineTo(tx - 2, ty + 16); ix.lineTo(tx + 24, ty - 22); ix.stroke(); });
+  } else if (kind === 'fruit'){
+    // big pencil digits inside the dashed boxes
+    ix.fillStyle = 'rgba(120,120,120,0.88)'; ix.font = '72px ' + hw; ix.textAlign = 'center';
+    ix.fillText('5', 442, 168); ix.fillText('9', 442, 333); ix.fillText('2', 442, 498);
+    // pink cartoon stamp (top) + blue date stamp + red tick
+    ix.strokeStyle = 'rgba(232,110,190,0.85)'; ix.fillStyle = 'rgba(232,110,190,0.85)'; ix.lineWidth = 3;
+    ix.beginPath(); ix.arc(520, 84, 27, 0, Math.PI * 2); ix.stroke();
+    ix.font = '26px ' + hw; ix.fillText('★', 520, 93);
+    ix.fillStyle = 'rgba(50,90,210,0.9)'; ix.font = '700 25px Georgia,serif';
+    ix.fillText('- 1 DEC 2026', 380, 88);
+    ix.strokeStyle = 'rgba(206,38,38,0.92)'; ix.lineWidth = 6;
+    ix.beginPath(); ix.moveTo(520, 700); ix.lineTo(534, 716); ix.lineTo(562, 682); ix.stroke();
+  } else if (kind === 'music'){
+    // pencil letters under staff 1 + pencil note heads on staff 2
+    ix.fillStyle = 'rgba(130,130,130,0.85)'; ix.font = '30px ' + hw; ix.textAlign = 'center';
+    ix.fillText('G', 120, 482); ix.fillText('C', 270, 482); ix.fillText('F', 420, 482);
+    ix.strokeStyle = 'rgba(130,130,130,0.85)'; ix.lineWidth = 3;
+    [215, 375, 520].forEach((nx, ni) => {
+      ix.save(); ix.translate(nx, 522 + ni * 6); ix.rotate(-0.3);
+      ix.beginPath(); ix.ellipse(0, 0, 11, 8, 0, 0, Math.PI * 2); ix.stroke(); ix.restore();
+    });
+    // red ticks, a red cross and a red handwritten comment
+    ix.strokeStyle = 'rgba(206,38,38,0.92)'; ix.fillStyle = 'rgba(206,38,38,0.92)'; ix.lineWidth = 5;
+    [[168, 452], [318, 452]].forEach(([tx, ty]) => { ix.beginPath(); ix.moveTo(tx - 12, ty); ix.lineTo(tx - 1, ty + 12); ix.lineTo(tx + 19, ty - 17); ix.stroke(); });
+    ix.beginPath(); ix.moveTo(478, 448); ix.lineTo(500, 470); ix.moveTo(500, 448); ix.lineTo(478, 470); ix.stroke();
+    ix.font = '27px ' + hw; ix.fillText('Use a blue pen', 330, 592);
   } else if (kind === 'highlight'){
     ix.fillStyle = 'rgba(255,232,60,0.55)';
     ix.fillRect(62, 158, 330, 44);
@@ -5532,6 +6497,31 @@ function synthLayers(kind){
     g2.addColorStop(0, 'rgba(64,52,18,0.30)'); g2.addColorStop(1, 'rgba(64,52,18,0)');
     cx.fillStyle = g2; cx.fillRect(0, 0, W, H);
   }
+  if (kind === 'diag'){
+    /* field-report case: a big HARD-EDGED diagonal shadow (hand /
+       phone) across the lower-right of the sheet, warm-tinted, plus
+       an over-bright strip along the bottom edge. The old coarse
+       background left a grey band along the shadow border and the
+       uncapped gain bleached the bright strip (and its faint print)
+       to dead white; the two-scale closed background + damped,
+       soft-shouldered gain must flatten the shadow, keep the print
+       under it readable and leave the bright strip graded. */
+    const im = cx.getImageData(0, 0, W, H), dd = im.data;
+    for (let yy = 0; yy < H; yy++) for (let xx = 0; xx < W; xx++){
+      const i = (yy * W + xx) * 4;
+      const t = (xx / W) * 0.92 + (yy / H) * 0.58 - 0.66;
+      const sh = clamp(0.5 - t * 16, 0, 1);          // 1 = inside the shadow, ~4% soft edge
+      if (sh > 0){
+        const f = 1 - 0.47 * sh;
+        dd[i] = dd[i] * f * 1.03; dd[i + 1] = dd[i + 1] * f; dd[i + 2] = dd[i + 2] * f * 0.94;
+      }
+      if (yy > H * 0.93){                            // overexposed bottom strip
+        const bf = 1 + (yy / H - 0.93) * 3.4;
+        dd[i] = Math.min(255, dd[i] * bf + 14); dd[i + 1] = Math.min(255, dd[i + 1] * bf + 14); dd[i + 2] = Math.min(255, dd[i + 2] * bf + 12);
+      }
+    }
+    cx.putImageData(im, 0, 0);
+  }
   if (kind === 'lowlight'){
     // round 12: darken the composite into a dim, unevenly lit photo
     // (paper drops to roughly half brightness, darker toward the
@@ -5542,27 +6532,160 @@ function synthLayers(kind){
     g3.addColorStop(0, 'rgba(10,8,4,0.30)'); g3.addColorStop(1, 'rgba(10,8,4,0)');
     cx.fillStyle = g3; cx.fillRect(0, 0, W, H);
   }
+  if (kind === 'desk'){
+    // paper-region case: the finished sheet is pasted onto a photo
+    // scene — saturated blue chair, dark wood strip, a black pen lying
+    // beside the sheet, a yellow sticky note and a red mug. None of it
+    // may vote in detection, drag the exposure / background estimates,
+    // or be erased; the metrics check inside removal + print kept +
+    // outside preserved separately (runLabCase).
+    const PR = { x: 70, y: 56, w: 480, h: 660 };
+    const scene = mkCanvas(W, H), sx2 = scene.getContext('2d');
+    sx2.fillStyle = '#2a5db0'; sx2.fillRect(0, 0, W, H);                    // blue chair
+    sx2.fillStyle = '#54402c'; sx2.fillRect(0, 0, W, 42);                   // dark wood desk strip
+    sx2.fillStyle = '#7a1f1f';                                              // red mug (bottom right)
+    sx2.beginPath(); sx2.arc(578, 756, 34, 0, Math.PI * 2); sx2.fill();
+    sx2.strokeStyle = '#7a1f1f'; sx2.lineWidth = 7;
+    sx2.beginPath(); sx2.arc(612, 756, 17, -1.1, 1.1); sx2.stroke();
+    sx2.save();                                                             // black pen beside the sheet
+    sx2.translate(578, 300); sx2.rotate(0.10);
+    sx2.fillStyle = '#17181c'; sx2.fillRect(-9, -110, 18, 220);
+    sx2.fillStyle = '#3c3f46'; sx2.fillRect(-9, -110, 18, 22);
+    sx2.restore();
+    sx2.fillStyle = '#f2d24b'; sx2.fillRect(10, 726, 84, 62);               // yellow sticky note
+    sx2.strokeStyle = 'rgba(40,40,40,0.75)'; sx2.lineWidth = 2.4;
+    sx2.beginPath(); sx2.moveTo(20, 748); sx2.lineTo(82, 744); sx2.stroke();
+    sx2.beginPath(); sx2.moveTo(20, 766); sx2.lineTo(70, 770); sx2.stroke();
+    sx2.fillStyle = 'rgba(0,0,0,0.35)'; sx2.fillRect(PR.x + 9, PR.y + 10, PR.w, PR.h);  // sheet shadow
+    sx2.drawImage(comp, PR.x, PR.y, PR.w, PR.h, PR.x, PR.y, PR.w, PR.h);
+    return { print, ink, comp: scene, paperRect: PR };
+  }
+  if (kind === 'field'){
+    /* field-report scene (the user's actual photo): the sheet lies on
+       a saturated BLUE CHAIR with a wood strip at the top and does NOT
+       fill the frame, so the paper mask is live. On the sheet: one big
+       HARD-EDGED diagonal shadow (phone/hand) covering the lower-right
+       half — shadowed paper drops to ~0.52x, slightly warm — and the
+       bottom strip is OVEREXPOSED toward clipped white. Run with the
+       default trio at 64/45 (runLabCase); the metrics add a shadow-
+       flatness score: blank paper deep inside the shadow must come
+       back to near-paper luminance, not stay grey. */
+    const PR = { x: 52, y: 44, w: 516, h: 712 };
+    const sheet = mkCanvas(W, H), shx = sheet.getContext('2d');
+    shx.drawImage(comp, 0, 0);
+    const im = shx.getImageData(0, 0, W, H), dd = im.data;
+    for (let yy = 0; yy < H; yy++) for (let xx = 0; xx < W; xx++){
+      const i = (yy * W + xx) * 4;
+      const s = (xx / W) * 0.85 + (yy / H) * 0.62;
+      const sh = clamp((s - 0.87) * 14, 0, 1);         // 1 = deep shadow over the lower-right half, ~5% hard edge
+      if (sh > 0){
+        const f = 1 - 0.48 * sh;
+        dd[i] = dd[i] * f * 1.02; dd[i + 1] = dd[i + 1] * f * 0.99; dd[i + 2] = dd[i + 2] * f * 0.93;
+      }
+      if (yy > H * 0.90){                              // blown-out bottom strip
+        const bf = 1 + (yy / H - 0.90) * 2.6;
+        dd[i] = Math.min(255, dd[i] * bf + 16); dd[i + 1] = Math.min(255, dd[i + 1] * bf + 16); dd[i + 2] = Math.min(255, dd[i + 2] * bf + 14);
+      }
+    }
+    shx.putImageData(im, 0, 0);
+    const scene = mkCanvas(W, H), sx2 = scene.getContext('2d');
+    sx2.fillStyle = '#2b50a8'; sx2.fillRect(0, 0, W, H);                    // blue chair
+    sx2.fillStyle = '#6e4f30'; sx2.fillRect(0, 0, W, 34);                   // wood desk strip (top)
+    sx2.fillStyle = 'rgba(0,0,0,0.35)'; sx2.fillRect(PR.x + 8, PR.y + 9, PR.w, PR.h);  // sheet drop shadow
+    sx2.drawImage(sheet, PR.x, PR.y, PR.w, PR.h, PR.x, PR.y, PR.w, PR.h);
+    return { print, ink, comp: scene, paperRect: PR };
+  }
   return { print, ink, comp };
 }
-function runLabCase(kind){
-  const { print, ink, comp } = synthLayers(kind);
+function runLabCase(kind, bcOverride){
+  const { print, ink, comp, paperRect } = synthLayers(kind);
   const W = comp.width, H = comp.height, N = W * H;
   const pd = print.getContext('2d').getImageData(0, 0, W, H).data;
   const id = ink.getContext('2d').getImageData(0, 0, W, H).data;
   const st = JSON.parse(JSON.stringify(BASE_SETTINGS));
   const modeFor = { blue: 'blue', red: 'red', black: 'black', pencil: 'pencil',
-                    highlight: 'highlight', shadow: 'blue', grid: 'blue', bleed: 'blue', lowlight: 'pencil', black2: 'black',
-                    table: 'pencil', warm: 'pencil' }[kind];
+                    highlight: 'highlight', shadow: 'blue', diag: 'blue', grid: 'blue', bleed: 'blue', lowlight: 'pencil', black2: 'black',
+                    table: 'pencil', warm: 'pencil', desk: 'blue', fruit: 'pencil', music: 'pencil', field: 'pencil' }[kind];
   const tuned = PEN_TUNED[modeFor];
   st.pens = [modeFor]; st.mode = modeFor; st.strength = tuned.strength; st.print = tuned.print;
   /* v1.4: the two real-example cases run the DEFAULT TRIO (pencil +
      blue + red at merged 64/45), exactly as a user opening the app —
      this is the configuration the field photos exercise. */
   if (kind === 'table' || kind === 'warm'){ st.pens = ['pencil', 'blue', 'red']; st.mode = 'pencil'; st.strength = 64; st.print = 45; }
+  if (kind === 'fruit'){ st.pens = ['pencil', 'blue', 'red']; st.mode = 'pencil'; st.strength = 64; st.print = 45; st.stamp = true; }
+  if (kind === 'music'){ st.pens = ['pencil', 'blue', 'red']; st.mode = 'pencil'; st.strength = 64; st.print = 45; }
+  if (kind === 'field'){ st.pens = ['pencil', 'blue', 'red']; st.mode = 'pencil'; st.strength = 64; st.print = 45; }
   if (kind === 'bleed'){ st.pens = ['blue', 'pencil']; st.bleed = 75; }
+  if (bcOverride){ st.contrast = bcOverride.contrast || 0; st.bright = bcOverride.bright || 0; }
   const fake = { settings: st, work: comp, regions: [] };
   const out = processPage(fake, comp);
   const od = out.getContext('2d').getImageData(0, 0, W, H).data;
+  if ((kind === 'desk' || kind === 'field') && paperRect){
+    // inside the sheet: ink removal + print kept as usual; outside the
+    // sheet (10px border band excluded): the scene must survive
+    // pixel-close to the original photo. 'field' adds a shadow-flatness
+    // score: blank paper deep inside the diagonal shadow (not print,
+    // not ink) must return to near-paper luminance (>= 222).
+    const cd = comp.getContext('2d').getImageData(0, 0, W, H).data;
+    const lumD = (d, j) => 0.2126 * d[j] + 0.7152 * d[j + 1] + 0.0722 * d[j + 2];
+    const chrD = (d, j) => Math.max(d[j], d[j + 1], d[j + 2]) - Math.min(d[j], d[j + 1], d[j + 2]);
+    let iN = 0, iG = 0, pN = 0, pK = 0, oN = 0, oK = 0, sN = 0, sF = 0;
+    for (let yy = 0; yy < H; yy++) for (let xx = 0; xx < W; xx++){
+      const i = yy * W + xx, j = i * 4;
+      const inside = xx >= paperRect.x + 10 && xx < paperRect.x + paperRect.w - 10 && yy >= paperRect.y + 10 && yy < paperRect.y + paperRect.h - 10;
+      const outside = xx < paperRect.x - 10 || xx >= paperRect.x + paperRect.w + 10 || yy < paperRect.y - 10 || yy >= paperRect.y + paperRect.h + 10;
+      if (inside){
+        const isP = lumD(pd, j) < 150, isI = id[j + 3] > 90;
+        if (isI){ iN++; const gone = isP ? lumD(od, j) < 175 : (lumD(od, j) > 228 && chrD(od, j) < 20); if (gone) iG++; }
+        else if (isP){ pN++; if (lumD(od, j) < 178) pK++; }
+        else if (kind === 'field'){
+          const s = (xx / W) * 0.85 + (yy / H) * 0.62;
+          if (clamp((s - 0.87) * 14, 0, 1) > 0.85){ sN++; if (lumD(od, j) >= 222) sF++; }
+        }
+      } else if (outside){
+        oN++;
+        if (Math.abs(lumD(od, j) - lumD(cd, j)) <= 16 && Math.abs(od[j] - cd[j]) <= 28 && Math.abs(od[j + 1] - cd[j + 1]) <= 28 && Math.abs(od[j + 2] - cd[j + 2]) <= 28) oK++;
+      }
+    }
+    return { removed: iN ? iG / iN * 100 : 100,
+             kept: (pN + oN) ? (pK + oK) / (pN + oN) * 100 : 100,
+             outside: oN ? oK / oN * 100 : 100,
+             shadow: kind === 'field' ? (sN ? sF / sN * 100 : 100) : undefined };
+  }
+  if (kind === 'fruit'){
+    // print = dark glyphs / dashed boxes (lum < 165) OR saturated
+    // colour blocks (chroma > 55). Colour kept = still saturated with
+    // the same dominant channel; neutral print kept = still dark.
+    const lumF = (d, j) => 0.2126 * d[j] + 0.7152 * d[j + 1] + 0.0722 * d[j + 2];
+    const chrF = (d, j) => Math.max(d[j], d[j + 1], d[j + 2]) - Math.min(d[j], d[j + 1], d[j + 2]);
+    const domF = (d, j) => d[j] >= d[j + 1] && d[j] >= d[j + 2] ? 0 : d[j + 1] >= d[j + 2] ? 1 : 2;
+    let iN = 0, iG = 0, pN = 0, pK = 0;
+    let cN = 0, cK = 0, nN = 0, nK = 0;
+    const hueN = [0, 0, 0, 0], hueK = [0, 0, 0, 0];   // red / orange / yellow / green split of the colour bucket
+    for (let i = 0; i < N; i++){
+      const j = i * 4;
+      const sat = chrF(pd, j) > 55, isP = sat || lumF(pd, j) < 165, isI = id[j + 3] > 90;
+      if (isI){
+        iN++;
+        const gone = isP ? (sat ? chrF(od, j) > 28 && domF(od, j) === domF(pd, j) : lumF(od, j) < 185)
+                         : (lumF(od, j) > 228 && chrF(od, j) < 20);
+        if (gone) iG++;
+      } else if (isP){
+        pN++;
+        const kept = sat ? (chrF(od, j) > 28 && domF(od, j) === domF(pd, j)) : lumF(od, j) < 185;
+        if (kept) pK++;
+        if (sat){
+          cN++; if (kept) cK++;
+          const pr = pd[j], pg = pd[j + 1];
+          const hb = pd[j + 1] >= pd[j] ? 3 : pg < pr * 0.55 ? 0 : pg < pr * 0.82 ? 1 : 2;
+          hueN[hb]++; if (kept) hueK[hb]++;
+        } else { nN++; if (kept) nK++; }
+      }
+    }
+    return { removed: iN ? iG / iN * 100 : 100, kept: pN ? pK / pN * 100 : 100,
+             colour: cN ? cK / cN * 100 : 100, neutral: nN ? nK / nN * 100 : 100,
+             hues: hueN.map((n, k) => n ? Math.round(hueK[k] / n * 100) : -1) };
+  }
   const lum = (d, j) => 0.2126 * d[j] + 0.7152 * d[j+1] + 0.0722 * d[j+2];
   const chroma = (d, j) => Math.max(d[j], d[j+1], d[j+2]) - Math.min(d[j], d[j+1], d[j+2]);
   let inkN = 0, inkGone = 0, printN = 0, printKept = 0;
@@ -5609,8 +6732,9 @@ $('#btnLab').addEventListener('click', async () => {
   box.innerHTML = '';
   setStatus(T('labRunning'));
   const cases = [['blue', 'caseBlue'], ['red', 'caseRed'], ['black', 'caseBlack'], ['black2', 'caseBlack2'], ['pencil', 'casePencil'],
-                 ['highlight', 'caseHighlight'], ['shadow', 'caseShadow'], ['grid', 'caseGrid'], ['bleed', 'caseBleed'],
-                 ['lowlight', 'caseLowlight'], ['table', 'caseTable'], ['warm', 'caseWarm']];
+                 ['highlight', 'caseHighlight'], ['shadow', 'caseShadow'], ['diag', 'caseDiag'], ['grid', 'caseGrid'], ['bleed', 'caseBleed'],
+                 ['lowlight', 'caseLowlight'], ['table', 'caseTable'], ['warm', 'caseWarm'], ['desk', 'caseDesk'],
+                 ['fruit', 'caseFruit'], ['music', 'caseMusic'], ['field', 'caseField']];
   const chip = v => {
     const s = document.createElement('span');
     s.className = 'labChip ' + (v >= 85 ? 'good' : v >= 58 ? 'mid' : 'bad');
@@ -5625,14 +6749,42 @@ $('#btnLab').addEventListener('click', async () => {
     const row = document.createElement('div'); row.className = 'labRow';
     const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = T(key);
     const c1 = chip(res.removed); c1.textContent = T('labRemoved') + ' ' + res.removed.toFixed(0) + '%';
-    const c2 = chip(res.kept); c2.textContent = T('labKept') + ' ' + res.kept.toFixed(0) + '%';
+    const c2 = chip(res.kept); c2.textContent = T('labKept') + ' ' + res.kept.toFixed(0) + '%' + (res.outside != null ? ' · ' + T('caseOutside') + ' ' + res.outside.toFixed(0) + '%' : '') + (res.shadow != null ? ' · ' + T('caseShadowFlat') + ' ' + res.shadow.toFixed(0) + '%' : '') + (res.colour != null ? ' · ' + T('caseColour') + ' ' + res.colour.toFixed(0) + '% · ' + T('caseNeutral') + ' ' + res.neutral.toFixed(0) + '%' : '');
     row.appendChild(nm); row.appendChild(c1); row.appendChild(c2);
     box.appendChild(row);
+    if (res.hues){
+      const hd = document.createElement('div');
+      hd.style.cssText = 'font-size:11px;color:var(--mut);padding:0 2px 2px';
+      hd.textContent = 'R/O/Y/G: ' + res.hues.map(v => v < 0 ? '–' : v + '%').join(' · ');
+      box.appendChild(hd);
+    }
   }
   const avg = document.createElement('div'); avg.className = 'labAvg';
   avg.textContent = T('labAvg') + ' · ' + T('labRemoved') + ' ' + (sumR / cases.length).toFixed(0) + '% · '
                   + T('labKept') + ' ' + (sumK / cases.length).toFixed(0) + '%';
   box.appendChild(avg);
+  /* detail-contrast tradeoff rows: the fruit / music / grid cases
+     re-run at contrast +50 and -50 so the cost of the new linkage is
+     measured, not asserted — kept % should rise (or hold) at +50
+     while removed % shows exactly how much handwriting residue the
+     extra protection buys. Not counted in the average above. */
+  const bcHead = document.createElement('div'); bcHead.className = 'labAvg';
+  bcHead.textContent = T('labBcT');
+  box.appendChild(bcHead);
+  for (const [kind, key] of [['fruit', 'caseFruit'], ['music', 'caseMusic'], ['grid', 'caseGrid'], ['lowlight', 'caseLowlight']]){
+    for (const lv of [50, -50]){
+      await new Promise(r => setTimeout(r, 20));
+      let res;
+      try { res = runLabCase(kind, { contrast: lv }); } catch(e){ res = { removed: 0, kept: 0 }; }
+      const row = document.createElement('div'); row.className = 'labRow';
+      const nm = document.createElement('span'); nm.className = 'nm';
+      nm.textContent = T(key) + ' · ' + T('bcContrast') + ' ' + (lv > 0 ? '+' : '') + lv;
+      const c1 = chip(res.removed); c1.textContent = T('labRemoved') + ' ' + res.removed.toFixed(0) + '%';
+      const c2 = chip(res.kept); c2.textContent = T('labKept') + ' ' + res.kept.toFixed(0) + '%' + (res.colour != null ? ' · ' + T('caseColour') + ' ' + res.colour.toFixed(0) + '%' : '');
+      row.appendChild(nm); row.appendChild(c1); row.appendChild(c2);
+      box.appendChild(row);
+    }
+  }
   btn.disabled = false;
   setStatus(T('labDone'), 'ok');
   // round 10: report the measured averages in the help dialog and append
@@ -5720,8 +6872,11 @@ function clusterInkColors(p){
   const c = mkCanvas(tw, th), x = c.getContext('2d');
   x.drawImage(p.work, 0, 0, tw, th);
   const d = x.getImageData(0, 0, tw, th).data;
+  const pwC = paperWeight(c, tw, th);   // clustering samples paper pixels only
+  const pmC = pwC ? pwC.weight : null;
   const pts = [];
   for (let i = 0; i < tw * th; i += 2){
+    if (pmC && pmC[i] < 0.5) continue;
     const j = i * 4, r = d[j], g = d[j + 1], b = d[j + 2];
     const L = 0.2126 * r + 0.7152 * g + 0.0722 * b;
     const ch = Math.max(r, g, b) - Math.min(r, g, b);
@@ -5891,7 +7046,7 @@ function downloadTextFile(name, text){
 }
 const LICENSE_TEXT = `MIT License
 
-Copyright (c) 2026 Exam Paper Cleaner （試卷寶清除手寫字） contributors
+Copyright (c) 2026 Quick Happy Paper Cleaner （快快快樂清試卷） contributors
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -6006,9 +7161,7 @@ setTimeout(buildDemoGallery, 500);
 function gotoPage(dir){
   const i = pages.findIndex(p => p.id === curId);
   const n = clamp(i + dir, 0, pages.length - 1);
-  if (pages[n] && pages[n].id !== curId){
-    curId = pages[n].id; syncControls(); renderThumbs(); renderStage(); scheduleProcess(false);
-  }
+  if (pages[n] && pages[n].id !== curId) switchPage(pages[n].id);
 }
 function setTool(v){
   tool = v; segSet('#toolSeg', v);
@@ -6349,5 +7502,6 @@ function drawDemoGrid(){
   return c;
 }
 </script>
+
 </body>
 </html>
