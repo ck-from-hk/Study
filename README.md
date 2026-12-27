@@ -1,6 +1,6 @@
 # Study 學習工具
 
-三個純前端、單一 HTML 檔案即可離線運作的學習工具，無須安裝任何相依套件或後端伺服器。
+四個純前端、單一 HTML 檔案即可離線運作的學習工具，無須安裝任何相依套件或後端伺服器。
 
 線上入口：https://ck-from-hk.github.io/Study/
 
@@ -10,6 +10,7 @@
 |---|---|---|
 | 小四普通話：四聲與半三聲（`pth.html`） | 互動音頻教材：點讀示範、聲調練習與測驗，配合瀏覽器語音合成朗讀普通話四聲與半三聲 | https://ck-from-hk.github.io/Study/pth.html |
 | 香港常用紙張及樂譜 PDF 生成器（`paper/`） | 8 種格式（單行紙、方格紙、五線譜、DSE 作文紙等），1:1 實物毫米比例向量 PDF 匯出，詳見 [`paper/readme.md`](paper/readme.md) | https://ck-from-hk.github.io/Study/paper/ |
+| 快快快樂清試卷 v0.94（`shijuanbao/`） | 清除試卷上的鉛筆、藍筆、紅筆等手寫筆跡，還原空白卷；全程在本機瀏覽器處理，離線可用 | https://ck-from-hk.github.io/Study/shijuanbao/ |
 | 四則運算練習器（`四則運算/`） | 港式直式、填空與字母謎題工作紙產生器，附逐步解題教學與雙欄列印，詳見 [`四則運算/readme.md`](四則運算/readme.md) | https://ck-from-hk.github.io/Study/%E5%9B%9B%E5%89%87%E9%81%8B%E7%AE%97/ |
 
 ## 使用方法
@@ -21,6 +22,7 @@
 - `index.html` — 工具目錄頁
 - `pth.html` — 小四普通話四聲互動音頻教材
 - `paper/` — 紙張及樂譜 PDF 生成器
+- `shijuanbao/` — 快快快樂清試卷 v0.94
 - `四則運算/` — 四則運算練習器
 
 ## 回報問題
