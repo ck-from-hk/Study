@@ -1,0 +1,25 @@
+Transforming class notes HTML
+Copyright (c) 2026 ck-from-hk
+
+This product includes software directly converted and adapted from DeepTutor
+by HKUDS (HKU Data Intelligence Lab), licensed under the Apache License,
+Version 2.0. You may obtain a copy of the License at
+http://www.apache.org/licenses/LICENSE-2.0
+
+Upstream project: https://github.com/HKUDS/DeepTutor
+Fork baseline: ck-from-hk/DeepTutor @ 37d9d984683e014a17c01751baf391dbe2933eec
+Upstream root NOTICE: none found at baseline (checked 2026-12-25); this NOTICE
+is created by this project to record origin and modifications.
+
+Modifications include conversion from a Python/Next.js full-stack system to a
+local single-user HTML+JavaScript application; replacement of server storage
+with browser storage (IndexedDB/localStorage) plus file save/export;
+replacement of multi-engine server RAG with local BM25 retrieval and optional
+embedding API; adaptation of UnifiedContext / ChatOrchestrator / StreamBus /
+ToolRegistry / capability workflow, notebook, question bank, mastery and
+three-layer memory logic for class-note transformation. Server-only,
+multi-user/admin, IM and arbitrary code-execution features are not converted
+in this form; see docs/upstream-mapping.md.
+
+This project is not affiliated with or endorsed by HKUDS. DeepTutor and HKUDS
+names belong to their respective owners and are used only to describe origin.
