@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="version" content="0.96" />
+    <meta name="version" content="0.96.1" />
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#2456c8" />
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#11151a" />
     <meta name="mobile-web-app-capable" content="yes" />
@@ -1224,7 +1224,7 @@
       </div>
     </div>
     <footer class="foot">
-      <div class="verLine"><span class="vtag">v0.96</span><span data-i18n="verLine">快快快樂清試卷 v0.96· 單一 index.html · MIT 授權</span></div>
+      <div class="verLine"><span class="vtag">v0.96.1</span><span data-i18n="verLine">快快快樂清試卷 v0.96.1· 單一 index.html · MIT 授權</span></div>
       <div data-i18n="privacy">全程在本機瀏覽器內處理，圖片不會上傳到任何伺服器。</div>
       <div data-i18n="offlineNote">離線：函式庫快取後可用，未快取改用內建引擎。</div>
       <details>
@@ -1239,7 +1239,8 @@
       <details>
         <summary data-i18n="chgT">更新日誌（Changelog）</summary>
         <ul class="chgList">
-          <li><b>v0.96</b> — <span data-i18n="chg096">分享PDF（Web Share，失敗改下載）；HEIC原生優先、失敗按需libheif；取景即時紙邊框＋反光／傾斜提示；無字形CID文字層，中英PDF可搜尋複製；OPFS暫存、Worker匯出；WebGPU／WASM SIMD直方圖（GPU預設關）。清除：斜剔、標籤、弧、粉紅殘色、鬼影再減；保護區後處理不穿透，灰階／黑白回復純度，預設2微調不失效；粉紅螢光下印刷重建、重複字形NCC、墨色投影清淡藍紅殘、預設2筆寬判鉛筆（預設1不變）；陰影印刷守衛、彩格穿文字塊保護、螢光細筆重建、暖色分級均化、草寫基線去斜，斜印行不誤清。</span></li>
+          <li><b>v0.96.1</b> — <span data-i18n="chg0961">處理移至背景 Worker（進度＋取消，失敗退回同步）；彩色矩形／網點分層：底色與內文印刷保護還原、內手寫按證據清走補回底色；藍／淡／粉紅／黃綠螢光帶判定，帶邊殘色掃走；同色墨、標題印刷行、圖注、週期格線還原，標題條紋消失、螢光殘色大減、面板同色手寫清除；預設分歧只讀顯式設定，粉紙印刷行不誤清；半調圖注與彩框內文保護回復。</span></li>
+          <li><b>v0.96</b> — <span data-i18n="chg096">新技術試作：分享 PDF（Web Share，不支援改下載）；HEIC 先原生解碼、失敗按需載入 libheif 備援；取景拍攝即時紙邊框＋反光／傾斜提示，失敗退回系統相機；PDF 文字層改內建無字形 CID 字型，中英皆可搜尋複製，不再靠 jsPDF；OPFS 暫存原圖、Worker 背景編碼匯出圖；WebGPU／WASM SIMD 亮度直方圖算子能力偵測＋降級（GPU 預設關，實測後開）。</span></li>
           <li><b>v0.95</b> — <span data-i18n="chg095">紙邊粉椅殘留再減；預設2清除加強（與預設1分開）；大型空心鉛筆數字幾何清除，鬼影邊一併清；深色表格線污染處重繪、貼線碎片清走；黑筆註解不再被相片還原復活，豁免只在預設2，預設1保印刷；螢光帶與印刷彩條分層判定，不肯定時預設1保護、預設2清除，方形螢光段同圈詞黑弧碎段按證據清；已清區補回紙底紙紋；格線保護傳到最後後處理，近邊藍格不再變白；粉紅螢光同評分清除，印刷條保護入遮罩。預設2圈弧／斜剔碎片、鬼影、粉斑、粉紅壓條殘色再減；斜剔、標籤、弧、粉紅殘色、鬼影再執。除錯：下載單檔不再夾帶頁面縮圖／預設名，列印／拖出遇過期結果先重算，無頁匯出有提示，錯誤統一顯示，設定匯入／儲存型別檢查，函式庫載入逾時，多點觸控不互搶，舊Safari羽化等效處理。</span></li>
           <li><b>v0.94</b> — <span data-i18n="chg094">行首／行尾淡印刷字（如P.11）加保護，紙邊字還原抗鋸齒邊緣；自動偵測以紙面亮度／色調投票並排除格線印刷；捲邊影、椅角等紙邊殘留加強清除，傾斜表格線重繪收緊；黑筆信心門控收緊，低光印刷保護與紙白提升；貼線鉛筆碎片、蠟筆材質、彩色圈選／交叉、答案框內部、虛線描寫、重複圖案、貼紙／改錯帶、打孔釘書釘等專項清除；預設2增白保飽和，PDF／ZIP內建離線匯出，小冊子騎馬釘拼版，無障礙標籤與焦點改善。</span></li>
           <li><b>v0.93</b> — <span data-i18n="chg093">預覽左邊加去邊強度滑桿（預設50），紙外塗白信心改軟性漸變；紙邊枱椅殘留邊緣帶清除、印刷直邊補缺；預覽左上直排預設1（原版）／預設2（彩墨強保），只在預覽畫面出現；「保護區選取」移至「一鍵還原空白卷」旁，保護／強力清除區操作在下一行；紙外塗白加印刷字守衛，版權行等貼邊印刷字不再誤清；預設1／2亮起跟實際設定，手動改即熄；右邊調節條頂加✕快速移除此頁。</span></li>
@@ -1337,8 +1338,9 @@ All libraries are loaded lazily from CDN only when their feature is used; the bu
 - Tesseract.js — https://tesseract.projectnaptha.com/
 
 ## Changelog
-- **v0.96** — Share PDF; HEIC native/libheif; viewfinder hints; glyphless CID searchable CN/EN PDF; OPFS/Worker export; WebGPU/WASM-SIMD histogram (GPU off). Ticks/labels/arcs/pink/ghosts cut; protect holds, gray/BW pure, P2 tweak-safe; highlighter print rebuilt, glyph NCC, ink projection, P2 pencil width; shadow guard, grid-through-text kept, thin-stroke rebuild, graded warm fill, cursive detrend.
-- **v0.95** — Edge residue cut; Preset 2 stronger; hollow digits/ghosts cleared; table lines repainted; black notes not revived (P2 only); highlighter/print bars layered; grid guard to last pass, edge blue grid kept; pink highlighter cleared. Fixes: download privacy, stale print redo, prompts, errors, settings, timeout, multi-touch, Safari. Preset-2 arc/tick fragments, ghosts, pink stains/tints cut further.
+- **v0.96.1** — Worker processing (progress/cancel, sync fallback); layered panel/halftone guard: base+inner print kept, inner handwriting judged/repainted; blue/pale/pink/yellow-green bands judged, fringe swept; same-hue ink, headings, captions, grid restored; stripes gone, tint cut, panel handwriting cleared; explicit preset only; pink-paper print, caption/panel text kept.
+- **v0.96** — New-tech trial: share PDF (Web Share, download fallback); HEIC native-first, on-demand libheif fallback; live viewfinder, paper outline + glare/tilt hints, camera fallback; glyphless CID PDF text layer — Chinese searchable, no jsPDF; OPFS stash, Worker export encoding; WebGPU/WASM-SIMD histogram, detected with fallback (GPU off by default). r2 cleaning: print under pink highlighter rebuilt (thin-run arc gate), bleed edge-width prior, repeated-glyph NCC + adaptive candidate threshold for black-pen classification, random-phase paper grain, label/tick/ghost tweaks. r3 cleaning: ink-subspace projection for faint blue/red residue; preset-2 stroke-width/component discrimination boosts pencil clearing (preset 1 unchanged).
+- **v0.95** — Edge residue cut; Preset 2 stronger, separate; hollow pencil digits/ghosts cleared; table lines repainted; black notes not revived (Preset 2 only); highlighter vs print bars layered (unsure: 1 keeps, 2 clears); grain back. Fixes: no thumbnails/preset names in download; stale print/drag redone; no-page prompts; unified errors; settings typed; load timeout; multi-touch; Safari feather; grid guard to last pass, edge blue grid kept; pink highlighter scored/cleared.
 - **v0.94** — Row-end faint print (P.11) kept; edge glyph rims restored; detect votes on paper level/tint, excludes grid print; curl/chair residue swept harder; table-line repaint tightened; black-pen gating tightened; low-light print/paper lift; ticks, crayon, rings, answer boxes, dashed paths, patterns, stickers, punch holes cleared; Preset 2 saturation guard; offline PDF/ZIP; booklet; a11y.
 - **v0.93** — Edge-strength slider at preview left (50), soft outside-whitening ramp; edge-band clearing, printed-edge gap repair; Preset 1/2 at preview top-left only; protect-region select beside one-tap preset; print-glyph guard keeps copyright lines; preset highlight follows settings; rail-top ✕ removes page.
 - **v0.92** — Shadow/pink-paper normalisation, outside removal, straightening; faint-symbol protection; pencil/black-pen gating; low-light denoise/print protection; tilted staff-line repair, anti-aliasing kept; print-excluded inpainting; auto edge/straighten; colour print protected first; outside whitened if confident; line repaint only if contaminated; maze outlines kept; grey ticks cleared.
@@ -1530,7 +1532,7 @@ const I18N = {
     classHint:'套用設定到全部頁，再開班級模式匯出。',
     cmpPdf:'對照 PDF', cmpPdfDone:'對照 PDF 已匯出（每頁左原圖、右清除後）',
     dlHtml:'下載 index.html（單檔）', htmlDone:'index.html 已下載：直接上載到 GitHub 儲存庫根目錄即可部署（函式庫仍經 CDN 載入，首次需網絡）', htmlFail:'單檔序列化失敗，請改用複製本頁原始碼。',
-    verLine:'快快快樂清試卷 v0.96· 單一 index.html · MIT 授權', chg096:'分享PDF（Web Share，失敗改下載）；HEIC原生優先、失敗按需libheif；取景即時紙邊框＋反光／傾斜提示；無字形CID文字層，中英PDF可搜尋複製；OPFS暫存、Worker匯出；WebGPU／WASM SIMD直方圖（GPU預設關）。清除：斜剔、標籤、弧、粉紅殘色、鬼影再減；保護區後處理不穿透，灰階／黑白回復純度，預設2微調不失效；粉紅螢光下印刷重建、重複字形NCC、墨色投影清淡藍紅殘、預設2筆寬判鉛筆（預設1不變）；陰影印刷守衛、彩格穿文字塊保護、螢光細筆重建、暖色分級均化、草寫基線去斜，斜印行不誤清。', chg095:'紙邊粉椅殘留再減；預設2清除加強（與預設1分開）；大型空心鉛筆數字幾何清除，鬼影邊一併清；深色表格線污染處重繪、貼線碎片清走；黑筆註解不再被相片還原復活，豁免只在預設2，預設1保印刷；螢光帶與印刷彩條分層判定，不肯定時預設1保護、預設2清除，方形螢光段同圈詞黑弧碎段按證據清；已清區補回紙底紙紋；格線保護傳到最後後處理，近邊藍格不再變白；粉紅螢光同評分清除，印刷條保護入遮罩。除錯：下載單檔不再夾帶頁面縮圖／預設名，列印／拖出遇過期結果先重算，無頁匯出有提示，錯誤統一顯示，設定匯入／儲存型別檢查，函式庫載入逾時，多點觸控不互搶，舊Safari羽化等效處理。預設2圈弧／斜剔碎片、鬼影、粉斑、粉紅壓條殘色再減。', chg094:'行首／行尾淡印刷字（如P.11）加保護，紙邊字還原抗鋸齒邊緣；自動偵測以紙面亮度／色調投票並排除格線印刷；捲邊影、椅角等紙邊殘留加強清除，傾斜表格線重繪收緊；黑筆信心門控收緊，低光印刷保護與紙白提升；貼線鉛筆碎片、蠟筆材質、彩色圈選／交叉、答案框內部、虛線描寫、重複圖案、貼紙／改錯帶、打孔釘書釘等專項清除；預設2增白保飽和，PDF／ZIP內建離線匯出，小冊子騎馬釘拼版，無障礙標籤與焦點改善。', chg093:'預覽左邊加去邊強度滑桿（預設50），紙外塗白信心改軟性漸變；紙邊枱椅殘留邊緣帶清除、印刷直邊補缺；預覽左上直排預設1（原版）／預設2（彩墨強保），只在預覽畫面出現；「保護區選取」移至「一鍵還原空白卷」旁，保護／強力清除區操作在下一行；紙外塗白加印刷字守衛，版權行等貼邊印刷字不再誤清；預設1／2亮起跟實際設定，手動改即熄；右邊調節條頂加✕快速移除此頁。', chg092:'陰影與粉紙正規化、紙外物件移除與拉正；淡符號保護、深鉛筆與黑筆信心門控；低光降噪與印刷保護；傾斜譜線保護、斷口修復，未污染線像素保留原抗鋸齒；修補排除印刷字，避免黑字拖尾；新頁自動判斷去邊拉直（單一開關），彩色印刷字先偵測保護。修訂：紙外高信心區域直接塗白（四角拉正被拒時桌面／椅／雜物不再保留）；譜線／表格線只重繪受污染或斷口像素，不再變粗灰帶；彩色印刷保護收緊均一字形判準並豁免紅藍殘留清除，手寫紅句不再誤保；陰影場內平滑中性紙面加強正規化；印刷外框（迷宮雲）保護、灰剔號幾何清除。', chg090:'首個公開預覽：多筆清除、自動偵測與墨色聚類、黑筆 OCR＋幾何、低光與相片保護、格線保留、透視拉正、PDF／ZIP／列印匯出、三語介面。', chgHist:'內部 v0.1–v0.8 迭代併入首發。', chgT:'更新日誌（Changelog）',
+    verLine:'快快快樂清試卷 v0.96.1· 單一 index.html · MIT 授權', chg0961:'處理移至背景 Worker（進度＋取消，失敗退回同步）；彩色矩形／網點分層：底色與內文印刷保護還原、內手寫按證據清走補回底色；藍／淡／粉紅／黃綠螢光帶判定，帶邊殘色掃走；同色墨、標題印刷行、圖注、週期格線還原，標題條紋消失、螢光殘色大減、面板同色手寫清除；預設分歧只讀顯式設定，粉紙印刷行不誤清；半調圖注與彩框內文保護回復。', chg096:'分享PDF（Web Share，失敗改下載）；HEIC原生優先、失敗按需libheif；取景即時紙邊框＋反光／傾斜提示；無字形CID文字層，中英PDF可搜尋複製；OPFS暫存、Worker匯出；WebGPU／WASM SIMD直方圖（GPU預設關）。清除：斜剔、標籤、弧、粉紅殘色、鬼影再減；保護區後處理不穿透，灰階／黑白回復純度，預設2微調不失效；粉紅螢光下印刷重建、重複字形NCC、墨色投影清淡藍紅殘、預設2筆寬判鉛筆（預設1不變）；陰影印刷守衛、彩格穿文字塊保護、螢光細筆重建、暖色分級均化、草寫基線去斜，斜印行不誤清。', chg095:'紙邊粉椅殘留再減；預設2清除加強（與預設1分開）；大型空心鉛筆數字幾何清除，鬼影邊一併清；深色表格線污染處重繪、貼線碎片清走；黑筆註解不再被相片還原復活，豁免只在預設2，預設1保印刷；螢光帶與印刷彩條分層判定，不肯定時預設1保護、預設2清除，方形螢光段同圈詞黑弧碎段按證據清；已清區補回紙底紙紋；格線保護傳到最後後處理，近邊藍格不再變白；粉紅螢光同評分清除，印刷條保護入遮罩。除錯：下載單檔不再夾帶頁面縮圖／預設名，列印／拖出遇過期結果先重算，無頁匯出有提示，錯誤統一顯示，設定匯入／儲存型別檢查，函式庫載入逾時，多點觸控不互搶，舊Safari羽化等效處理。預設2圈弧／斜剔碎片、鬼影、粉斑、粉紅壓條殘色再減；斜剔、標籤、弧、粉紅殘色、鬼影再執。保護區後處理不穿透，灰階／黑白輸出回復純度，預設2微調不失效。', chg094:'行首／行尾淡印刷字（如P.11）加保護，紙邊字還原抗鋸齒邊緣；自動偵測以紙面亮度／色調投票並排除格線印刷；捲邊影、椅角等紙邊殘留加強清除，傾斜表格線重繪收緊；黑筆信心門控收緊，低光印刷保護與紙白提升；貼線鉛筆碎片、蠟筆材質、彩色圈選／交叉、答案框內部、虛線描寫、重複圖案、貼紙／改錯帶、打孔釘書釘等專項清除；預設2增白保飽和，PDF／ZIP內建離線匯出，小冊子騎馬釘拼版，無障礙標籤與焦點改善。', chg093:'預覽左邊加去邊強度滑桿（預設50），紙外塗白信心改軟性漸變；紙邊枱椅殘留邊緣帶清除、印刷直邊補缺；預覽左上直排預設1（原版）／預設2（彩墨強保），只在預覽畫面出現；「保護區選取」移至「一鍵還原空白卷」旁，保護／強力清除區操作在下一行；紙外塗白加印刷字守衛，版權行等貼邊印刷字不再誤清；預設1／2亮起跟實際設定，手動改即熄；右邊調節條頂加✕快速移除此頁。', chg092:'陰影與粉紙正規化、紙外物件移除與拉正；淡符號保護、深鉛筆與黑筆信心門控；低光降噪與印刷保護；傾斜譜線保護、斷口修復，未污染線像素保留原抗鋸齒；修補排除印刷字，避免黑字拖尾；新頁自動判斷去邊拉直（單一開關），彩色印刷字先偵測保護。修訂：紙外高信心區域直接塗白（四角拉正被拒時桌面／椅／雜物不再保留）；譜線／表格線只重繪受污染或斷口像素，不再變粗灰帶；彩色印刷保護收緊均一字形判準並豁免紅藍殘留清除，手寫紅句不再誤保；陰影場內平滑中性紙面加強正規化；印刷外框（迷宮雲）保護、灰剔號幾何清除。', chg090:'首個公開預覽：多筆清除、自動偵測與墨色聚類、黑筆 OCR＋幾何、低光與相片保護、格線保留、透視拉正、PDF／ZIP／列印匯出、三語介面。', chgHist:'內部 v0.1–v0.8 迭代併入首發。', chgT:'更新日誌（Changelog）',
     
     
     
@@ -1666,7 +1668,7 @@ const I18N = {
     classHint:'套用设置到全部页，再开班级模式导出。',
     cmpPdf:'对照 PDF', cmpPdfDone:'对照 PDF 已导出（每页左原图、右清除后）',
     dlHtml:'下载 index.html（单文件）', htmlDone:'index.html 已下载：直接上传到 GitHub 仓库根目录即可部署（函数库仍经 CDN 加载，首次需网络）', htmlFail:'单文件序列化失败，请改用复制本页源代码。',
-    verLine:'快快快乐清试卷 v0.96· 单一 index.html · MIT 授权', chg096:'分享PDF（Web Share，失败改下载）；HEIC原生优先、失败按需libheif；取景实时纸边框＋反光／倾斜提示；无字形CID文字层，中英PDF可搜索复制；OPFS暂存、Worker导出；WebGPU／WASM SIMD直方图（GPU默认关）。清除：斜勾、标签、弧、粉红残色、鬼影再减；保护区后处理不穿透，灰阶／黑白回复纯度，预设2微调不失效；粉红荧光下印刷重建、重复字形NCC、墨色投影清淡蓝红残、预设2笔宽判铅笔（预设1不变）；阴影印刷守卫、彩格穿文字块保护、荧光细笔重建、暖色分级均化、草写基线去斜，斜印行不误清。', chg095:'纸边粉椅残留再减；预设2清除加强（与预设1分开）；大型空心铅笔数字几何清除，鬼影边一并清；深色表格线污染处重绘、贴线碎片清走；黑笔注解不再被相片还原复活，豁免只在预设2，预设1保印刷；荧光带与印刷彩条分层判定，不肯定时预设1保护、预设2清除，方形荧光段同圈词黑弧碎段按证据清；已清区补回纸底纸纹；格线保护传到最后后处理，近边蓝格不再变白；粉红荧光同评分清除，印刷条保护入遮罩。除错：下载单档不再夹带页面缩图／预设名，打印／拖出遇过期结果先重算，无页导出有提示，错误统一显示，设定汇入／储存型别检查，函数库载入逾时，多点触控不互抢，旧Safari羽化等效处理。预设2圈弧／斜剔碎片、鬼影、粉斑、粉红压条残色再减。', chg094:'行首／行尾淡印刷字（如P.11）加保护，纸边字还原抗锯齿边缘；自动侦测以纸面亮度／色调投票并排除格线印刷；卷边影、椅角等纸边残留加强清除，倾斜表格线重绘收紧；黑笔信心门控收紧，低光印刷保护与纸白提升；贴线铅笔碎片、蜡笔材质、彩色圈选／交叉、答案框内部、虚线描画、重复图案、贴纸／改错带、打孔钉书钉等专项清除；预设2增白保饱和，PDF／ZIP内建离线导出，小册子骑马钉拼版，无障碍标签与焦点改善。', chg093:'预览左边加去边强度滑杆（预设50），纸外涂白信心改软性渐变；纸边桌椅残留边缘带清除、印刷直边补缺；预览左上直排预设1（原版）／预设2（彩墨强保），只在预览画面出现；「保护区选取」移至「一键还原空白卷」旁，保护／强力清除区操作在下一行；纸外涂白加印刷字守卫，版权行等贴边印刷字不再误清；预设1／2亮起跟实际设定，手动改即熄；右边调节条顶加✕快速移除此页。', chg092:'阴影与粉纸正规化、纸外物件移除与拉正；淡符号保护、深铅笔与黑笔信心门控；低光降噪与印刷保护；倾斜谱线保护、断口修复，未污染线像素保留原抗锯齿；修补排除印刷字，避免黑字拖尾；新页自动判断去边拉直（单一开关），彩色印刷字先侦测保护。修订：纸外高信心区域直接涂白（四角拉正被拒时桌面／椅／杂物不再保留）；谱线／表格线只重绘受污染或断口像素，不再变粗灰带；彩色印刷保护收紧均一字形判准并豁免红蓝残留清除，手写红句不再误保；阴影场内平滑中性纸面加强正规化；印刷外框（迷宫云）保护、灰勾号几何清除。', chg090:'首个公开预览：多笔清除、自动侦测与墨色聚类、黑笔 OCR＋几何、低光与相片保护、格线保留、透视拉正、PDF／ZIP／打印导出、三语界面。', chgHist:'内部 v0.1–v0.8 迭代并入首发。', chgT:'更新日志（Changelog）',
+    verLine:'快快快乐清试卷 v0.96.1· 单一 index.html · MIT 授权', chg0961:'处理移至后台 Worker（进度＋取消，失败退回同步）；彩色矩形／网点分层：底色与内文印刷保护还原、内手写按证据清走补回底色；蓝／淡／粉红／黄绿荧光带判定，带边残色扫走；同色墨、标题印刷行、图注、周期格线还原，标题条纹消失、荧光残色大减、面板同色手写清除；预设分歧只读显式设定，粉纸印刷行不误清；半调图注与彩框内文保护回复。', chg096:'分享PDF（Web Share，失败改下载）；HEIC原生优先、失败按需libheif；取景实时纸边框＋反光／倾斜提示；无字形CID文字层，中英PDF可搜索复制；OPFS暂存、Worker导出；WebGPU／WASM SIMD直方图（GPU默认关）。清除：斜勾、标签、弧、粉红残色、鬼影再减；保护区后处理不穿透，灰阶／黑白回复纯度，预设2微调不失效；粉红荧光下印刷重建、重复字形NCC、墨色投影清淡蓝红残、预设2笔宽判铅笔（预设1不变）；阴影印刷守卫、彩格穿文字块保护、荧光细笔重建、暖色分级均化、草写基线去斜，斜印行不误清。', chg095:'纸边粉椅残留再减；预设2清除加强（与预设1分开）；大型空心铅笔数字几何清除，鬼影边一并清；深色表格线污染处重绘、贴线碎片清走；黑笔注解不再被相片还原复活，豁免只在预设2，预设1保印刷；荧光带与印刷彩条分层判定，不肯定时预设1保护、预设2清除，方形荧光段同圈词黑弧碎段按证据清；已清区补回纸底纸纹；格线保护传到最后后处理，近边蓝格不再变白；粉红荧光同评分清除，印刷条保护入遮罩。除错：下载单档不再夹带页面缩图／预设名，打印／拖出遇过期结果先重算，无页导出有提示，错误统一显示，设定汇入／储存型别检查，函数库载入逾时，多点触控不互抢，旧Safari羽化等效处理。预设2圈弧／斜剔碎片、鬼影、粉斑、粉红压条残色再减；斜剔、标签、弧、粉红残色、鬼影再执。保护区后处理不穿透，灰阶／黑白输出回复纯度，预设2微调不失效。', chg094:'行首／行尾淡印刷字（如P.11）加保护，纸边字还原抗锯齿边缘；自动侦测以纸面亮度／色调投票并排除格线印刷；卷边影、椅角等纸边残留加强清除，倾斜表格线重绘收紧；黑笔信心门控收紧，低光印刷保护与纸白提升；贴线铅笔碎片、蜡笔材质、彩色圈选／交叉、答案框内部、虚线描画、重复图案、贴纸／改错带、打孔钉书钉等专项清除；预设2增白保饱和，PDF／ZIP内建离线导出，小册子骑马钉拼版，无障碍标签与焦点改善。', chg093:'预览左边加去边强度滑杆（预设50），纸外涂白信心改软性渐变；纸边桌椅残留边缘带清除、印刷直边补缺；预览左上直排预设1（原版）／预设2（彩墨强保），只在预览画面出现；「保护区选取」移至「一键还原空白卷」旁，保护／强力清除区操作在下一行；纸外涂白加印刷字守卫，版权行等贴边印刷字不再误清；预设1／2亮起跟实际设定，手动改即熄；右边调节条顶加✕快速移除此页。', chg092:'阴影与粉纸正规化、纸外物件移除与拉正；淡符号保护、深铅笔与黑笔信心门控；低光降噪与印刷保护；倾斜谱线保护、断口修复，未污染线像素保留原抗锯齿；修补排除印刷字，避免黑字拖尾；新页自动判断去边拉直（单一开关），彩色印刷字先侦测保护。修订：纸外高信心区域直接涂白（四角拉正被拒时桌面／椅／杂物不再保留）；谱线／表格线只重绘受污染或断口像素，不再变粗灰带；彩色印刷保护收紧均一字形判准并豁免红蓝残留清除，手写红句不再误保；阴影场内平滑中性纸面加强正规化；印刷外框（迷宫云）保护、灰勾号几何清除。', chg090:'首个公开预览：多笔清除、自动侦测与墨色聚类、黑笔 OCR＋几何、低光与相片保护、格线保留、透视拉正、PDF／ZIP／打印导出、三语界面。', chgHist:'内部 v0.1–v0.8 迭代并入首发。', chgT:'更新日志（Changelog）',
     
     
     
@@ -1802,7 +1804,7 @@ const I18N = {
     classHint:'Apply settings to all pages, then export in class mode.',
     cmpPdf:'Compare PDF', cmpPdfDone:'Compare PDF exported (original left, cleaned right, one sheet per page)',
     dlHtml:'Download index.html (single file)', htmlDone:'index.html downloaded: upload it to the root of a GitHub repo to deploy (libraries still load from CDN on first use)', htmlFail:'Single-file serialisation failed — copy the page source instead.',
-    verLine:'Quick Happy Paper Cleaner v0.96 · single index.html · MIT licence', chg096:'Share PDF; HEIC native/libheif; viewfinder hints; glyphless CID searchable CN/EN PDF; OPFS/Worker export; WebGPU/WASM-SIMD histogram (GPU off). Ticks/labels/arcs/pink/ghosts cut; protect holds, gray/BW pure, P2 tweak-safe; highlighter print rebuilt, glyph NCC, ink projection, P2 pencil width; shadow guard, grid-through-text kept, thin-stroke rebuild, graded warm fill, cursive detrend.', chg095:'Edge residue cut; Preset 2 stronger; hollow digits/ghosts cleared; table lines repainted; black notes not revived (P2 only); highlighter/print bars layered; grid guard to last pass, edge blue grid kept; pink highlighter cleared. Fixes: download privacy, stale print redo, prompts, errors, settings, timeout, multi-touch, Safari. Preset-2 arc/tick fragments, ghosts, pink stains/tints cut further.', chg094:'Row-end faint print (P.11) kept; edge glyph rims restored; detect votes on paper level/tint, excludes grid print; curl/chair residue swept harder; table-line repaint tightened; black-pen gating tightened; low-light print/paper lift; ticks, crayon, rings, answer boxes, dashed paths, patterns, stickers, punch holes cleared; Preset 2 saturation guard; offline PDF/ZIP; booklet; a11y.', chg093:'Edge-strength slider at preview left (50), soft outside-whitening ramp; edge-band clearing, printed-edge gap repair; Preset 1/2 at preview top-left only; protect-region select beside one-tap preset; print-glyph guard keeps copyright lines; preset highlight follows settings; rail-top ✕ removes page.', chg092:'Shadow/pink-paper normalisation, outside removal, straightening; faint-symbol protection; pencil/black-pen gating; low-light denoise/print protection; tilted staff-line repair, anti-aliasing kept; print-excluded inpainting; auto edge/straighten; colour print protected first; outside whitened if confident; line repaint only if contaminated; maze outlines kept; grey ticks cleared.', chg090:'First public preview: multi-pen removal, auto ink detection/clustering, black-pen OCR+geometry, low-light/photo protection, grid preservation, perspective straighten, PDF/ZIP/print exports, trilingual UI.', chgHist:'Internal v0.1-v0.8 iterations folded into the first release.', chgT:'Changelog',
+    verLine:'Quick Happy Paper Cleaner v0.96.1 · single index.html · MIT licence', chg0961:'Worker processing (progress/cancel, sync fallback); layered panel/halftone guard: base+inner print kept, inner handwriting judged/repainted; blue/pale/pink/yellow-green bands judged, fringe swept; same-hue ink, headings, captions, grid restored; stripes gone, tint cut, panel handwriting cleared; explicit preset only; pink-paper print, caption/panel text kept.', chg096:'Share PDF; HEIC native/libheif; viewfinder hints; glyphless CID searchable CN/EN PDF; OPFS/Worker export; WebGPU/WASM-SIMD histogram (GPU off). Ticks/labels/arcs/pink/ghosts cut; protect holds, gray/BW pure, P2 tweak-safe; highlighter print rebuilt, glyph NCC, ink projection, P2 pencil width; shadow guard, grid-through-text kept, thin-stroke rebuild, graded warm fill, cursive detrend.', chg095:'Edge residue cut; Preset 2 stronger; hollow digits/ghosts cleared; table lines repainted; black notes not revived (P2 only); highlighter/print bars layered; grid guard to last pass, edge blue grid kept; pink highlighter cleared. Fixes: download privacy, stale print redo, prompts, errors, settings, timeout, multi-touch, Safari. Arc/tick/label/pink/ghost cut further. Protect regions hold; gray/BW pure; P2 tweak-safe.', chg094:'Row-end faint print (P.11) kept; edge glyph rims restored; detect votes on paper level/tint, excludes grid print; curl/chair residue swept harder; table-line repaint tightened; black-pen gating tightened; low-light print/paper lift; ticks, crayon, rings, answer boxes, dashed paths, patterns, stickers, punch holes cleared; Preset 2 saturation guard; offline PDF/ZIP; booklet; a11y.', chg093:'Edge-strength slider at preview left (50), soft outside-whitening ramp; edge-band clearing, printed-edge gap repair; Preset 1/2 at preview top-left only; protect-region select beside one-tap preset; print-glyph guard keeps copyright lines; preset highlight follows settings; rail-top ✕ removes page.', chg092:'Shadow/pink-paper normalisation, outside removal, straightening; faint-symbol protection; pencil/black-pen gating; low-light denoise/print protection; tilted staff-line repair, anti-aliasing kept; print-excluded inpainting; auto edge/straighten; colour print protected first; outside whitened if confident; line repaint only if contaminated; maze outlines kept; grey ticks cleared.', chg090:'First public preview: multi-pen removal, auto ink detection/clustering, black-pen OCR+geometry, low-light/photo protection, grid preservation, perspective straighten, PDF/ZIP/print exports, trilingual UI.', chgHist:'Internal v0.1-v0.8 iterations folded into the first release.', chgT:'Changelog',
     
     
     
@@ -1861,8 +1863,8 @@ const MAXFILE = 25 * 1024 * 1024, MAXPAGES = 30;
    pen's own tuned pair via applyTuned. Black-pen OCR fusion stays
    gated on black actually being selected (see maybeOcrPrior), so the
    default trio flow never pays the OCR cost. */
-const APP_VERSION = '0.96';
-const BASE_SETTINGS = { mode:'pencil', pens:['pencil', 'blue', 'red'], strength:64, print:45, deshadow:true, out:'color', preserveLines:true, stamp:false, photoProtect:true, sharpen:0, denoise:0, toner:false, whiten:0, crease:false, watermark:false, gelBoost:false, bleed:0, faintPrint:false,
+const APP_VERSION = '0.96.1';
+const BASE_SETTINGS = { cleanProfile:'safe', mode:'pencil', pens:['pencil', 'blue', 'red'], strength:64, print:45, deshadow:true, out:'color', preserveLines:true, stamp:false, photoProtect:true, sharpen:0, denoise:0, toner:false, whiten:0, crease:false, watermark:false, gelBoost:false, bleed:0, faintPrint:false,
   strokeW:0, paperTarget:'white', edgeShadow:true, sensR:100, sensB:100, sensN:100, customInk:null, customTol:60,
   ocrFuse:true, ocrProt:65, sizeIrr:60, bright:0, contrast:0, edgeStr:50 };
 /* Round 8: per-pen defaults tuned against the quality lab's synthetic
@@ -3767,14 +3769,35 @@ const TRIAL = { n1:0, n2:1, n4:1, r6:0,
    border) lives in the photo, not in the already-cleaned output.
    Every erase is confined to the detected component / box interior,
    print guard and outside-paper pixels are never touched. */
+/* r15 lossless perf: source lum/sat were recomputed identically in
+   topo/r8/hl/resid/paperFill/layer posts (6 full-image passes over
+   the same immutable sd). Cache the pair keyed by the sd array
+   itself; values are bit-identical (same formula, Float32 store)
+   and no caller mutates them. WeakMap entry dies with sd.
+   cclStack reuses one Int32 scratch for component flood fills:
+   stack slots are always written before read and never returned,
+   so reuse is byte-equivalent; it only drops repeated N-sized
+   allocations (layerPost alone ran compsOf ~13x per page). */
+const _sdLumSatCache = new WeakMap();
+function sdLumSat(sd, N){
+  let c = _sdLumSatCache.get(sd);
+  if (c && c.N === N) return c;
+  const lum = new Float32Array(N), sat = new Float32Array(N);
+  for (let i = 0; i < N; i++){ const j = i * 4, r = sd[j], g = sd[j+1], b = sd[j+2];
+    lum[i] = 0.2126*r + 0.7152*g + 0.0722*b; sat[i] = Math.max(r,g,b) - Math.min(r,g,b); }
+  c = { N, lum, sat }; _sdLumSatCache.set(sd, c); return c;
+}
+let _cclStackBuf = null;
+function cclStack(N){
+  if (!_cclStackBuf || _cclStackBuf.length < N) _cclStackBuf = new Int32Array(N);
+  return _cclStackBuf;
+}
 function topoPost(base, w, h, pW, PT, guard, sd, st){
   const flags = (typeof window !== 'undefined' && window.__TOPO) || { crayon:1, ring:1, box:1 };
   const N = w * h, ctx = base.getContext('2d', { willReadFrequently: true });
   const im = ctx.getImageData(0, 0, w, h), d = im.data;
   const paper = PT || [252, 252, 250];
-  const lum = new Float32Array(N), sat = new Float32Array(N);
-  for (let i = 0; i < N; i++){ const j = i * 4, r = sd[j], g = sd[j+1], b = sd[j+2];
-    lum[i] = 0.2126*r + 0.7152*g + 0.0722*b; sat[i] = Math.max(r,g,b) - Math.min(r,g,b); }
+  const _ls = sdLumSat(sd, N), lum = _ls.lum, sat = _ls.sat;
   const erase = new Uint8Array(N);
   const stats = { crayon:0, crayonPx:0, ring:0, ringPx:0, cross:0, crossPx:0, box:0, boxPx:0 };
   const inside = i => (!pW || pW[i] >= 0.5) && !(guard && guard[i]);
@@ -3782,7 +3805,7 @@ function topoPost(base, w, h, pW, PT, guard, sd, st){
     let anyPx = 0;
     for (let i = 0; i < N; i++) if (mask[i]){ anyPx = 1; break; }
     if (!anyPx) return { lab: new Int32Array(N).fill(-1), comps: [] };
-    const lab = new Int32Array(N).fill(-1), comps = [], stack = new Int32Array(N);
+    const lab = new Int32Array(N).fill(-1), comps = [], stack = cclStack(N);
     for (let s = 0; s < N; s++){ if (!mask[s] || lab[s] >= 0) continue;
       const id = comps.length; let sp = 0; stack[sp++] = s; lab[s] = id;
       let area = 0, x0 = w, x1 = 0, y0 = h, y1 = 0, sS = 0, sL = 0;
@@ -4042,11 +4065,9 @@ function r8Post(base, w, h, pW, PT, guard, sd, st){
   const N = w * h, ctx = base.getContext('2d', { willReadFrequently: true });
   const im = ctx.getImageData(0, 0, w, h), d = im.data;
   const paper = PT || [252, 252, 250];
-  const lum = new Float32Array(N), sat = new Float32Array(N);
+  const _ls = sdLumSat(sd, N), lum = _ls.lum, sat = _ls.sat;
   const oLum = new Float32Array(N), oSat = new Float32Array(N);
   for (let i = 0; i < N; i++){ const j = i * 4;
-    lum[i] = 0.2126*sd[j] + 0.7152*sd[j+1] + 0.0722*sd[j+2];
-    sat[i] = Math.max(sd[j],sd[j+1],sd[j+2]) - Math.min(sd[j],sd[j+1],sd[j+2]);
     oLum[i] = 0.2126*d[j] + 0.7152*d[j+1] + 0.0722*d[j+2];
     oSat[i] = Math.max(d[j],d[j+1],d[j+2]) - Math.min(d[j],d[j+1],d[j+2]); }
   const erase = new Uint8Array(N);
@@ -4058,7 +4079,7 @@ function r8Post(base, w, h, pW, PT, guard, sd, st){
     let anyPx = 0;
     for (let i = 0; i < N; i++) if (mask[i]){ anyPx = 1; break; }
     if (!anyPx) return { lab: new Int32Array(N).fill(-1), comps: [] };
-    const lab = new Int32Array(N).fill(-1), comps = [], stack = new Int32Array(N);
+    const lab = new Int32Array(N).fill(-1), comps = [], stack = cclStack(N);
     for (let s = 0; s < N; s++){ if (!mask[s] || lab[s] >= 0) continue;
       const id = comps.length; let sp = 0; stack[sp++] = s; lab[s] = id;
       let area = 0, x0 = w, x1 = 0, y0 = h, y1 = 0, sL = 0, sR = 0, sG = 0, sB = 0, sX = 0, sY = 0;
@@ -4634,7 +4655,7 @@ function r8Post(base, w, h, pW, PT, guard, sd, st){
   return stats;
 }
 function trialPost(base, w, h, pW, PT, guard, sd, st){
-  const isPreset2 = st && (st.cleanProfile === 'deep' || (st.strength === 58 && st.print === 55 && st.sensN === 120 && st.sensR === 150 && st.sensB === 150));
+  const isPreset2 = st && st.cleanProfile === 'deep';
   const N=w*h, ctx=base.getContext('2d', { willReadFrequently: true });
   const im=ctx.getImageData(0,0,w,h), d=im.data;
   const paper = PT || [252,252,250];
@@ -4645,7 +4666,7 @@ function trialPost(base, w, h, pW, PT, guard, sd, st){
   for(let i=0;i<N;i++) ink[i]=(lum[i]<175||(sat[i]>55&&lum[i]<232))?1:0;
   // connected components (8-conn) over ink
   const lab=new Int32Array(N).fill(-1), comps=[];
-  const stack=new Int32Array(N);
+  const stack=cclStack(N);
   for(let s=0;s<N;s++){ if(!ink[s]||lab[s]>=0) continue;
     const id=comps.length; let sp=0; stack[sp++]=s; lab[s]=id;
     let area=0,x0=w,x1=0,y0=h,y1=0,sL=0,sS=0,sR=0,sG=0,sB=0,touchOut=0,touchEdge=0;
@@ -5045,23 +5066,23 @@ function trialPost(base, w, h, pW, PT, guard, sd, st){
        arcs / annotation strokes merged with the band) clear to
        paper except their glyph-dense cores; answer-box frames
        (tall components) and print glyphs are refused.
-   Preset 2 (signature match, as round 13) uses a wider film halo;
+   Preset 2 (cleanProfile 'deep') uses a wider film halo;
    preset 1 / manual keep the narrower halo. Skipped when the user
    selected only chromatic pens (no pencil/highlight/colour/black). */
 function hlPost(base, w, h, pW, PT, guard, sd, st){
   const flags = (typeof window !== 'undefined' && window.__HL) || { on: 1 };
   const stats = { bands: 0, filmPx: 0, clearDarkPx: 0, glyphPx: 0,
     printProtected: 0, uncertain: 0, squareProtected: 0, squareCleared: 0 };
-  /* preset split by the existing settings signature (no new UI):
+  /* preset split by explicit cleanProfile only (no slider inference):
      preset 1 protects print / square segments, preset 2 clears
      translucent handwriting film more aggressively. */
-  const isPreset2 = st && (st.cleanProfile === 'deep' || (st.strength === 58 && st.print === 55 && st.sensN === 120 && st.sensR === 150 && st.sensB === 150));
+  const isPreset2 = st && st.cleanProfile === 'deep';
   if (typeof window !== 'undefined') window.__hlComps = [];
   if (!flags.on) return stats;
   const pens = (st && st.pens && st.pens.length) ? st.pens : [(st && st.mode) || 'pencil'];
   if (!pens.some(pn => pn === 'pencil' || pn === 'highlight' || pn === 'color' || pn === 'black')) return stats;
   const N = w * h, s = w / 900;
-  const lum = new Float32Array(N), sat = new Float32Array(N);
+  const _ls = sdLumSat(sd, N), lum = _ls.lum, sat = _ls.sat;
   const cand = new Uint8Array(N);
   const D = new Uint8Array(N); /* dark layer, filled in this pass (r16-B perf merge) */
   /* r16-B: pink highlighter joins the same scoring. Pink film is
@@ -5076,15 +5097,18 @@ function hlPost(base, w, h, pW, PT, guard, sd, st){
      component that clears both. */
   for (let i = 0; i < N; i++){
     const j = i * 4, r = sd[j], g = sd[j+1], b = sd[j+2];
-    const L = 0.2126*r + 0.7152*g + 0.0722*b;
-    lum[i] = L; sat[i] = Math.max(r,g,b) - Math.min(r,g,b);
+    const L = lum[i];
     D[i] = (L < 168 && sat[i] < 92) ? 1 : 0;
     if (pW && pW[i] < 0.35) continue;
     const yellow = b < Math.min(r,g) - 40 && r < g + 38;
     const greenish = g > r + 22 && g >= b - 25;
     const pink = r > g + 34 && b > g + 10 && r > b + 8 && L > 76;
-    if (sat[i] > 55 && L < 242 && L > 50 && (yellow || greenish || pink))
-      cand[i] = pink ? 3 : (yellow && !greenish ? 1 : 2);
+    /* r8: blue/purple highlighter film (light, b clearly top);
+       solid blue print is darker and straight/pair scoring below
+       protects it, blue pen strokes are dark (L floor) */
+    const blueFilm = b > r + 30 && b > g + 12 && L > 95;
+    if (sat[i] > 40 && L < 242 && L > 50 && (yellow || greenish || pink || blueFilm))
+      cand[i] = pink ? 3 : (blueFilm && !greenish ? 4 : (yellow && !greenish ? 1 : 2));
   }
   /* median saturation of light paper pixels: a printed colour panel
      (cream box) stands out against the sheet, cream paper does not. */
@@ -5098,7 +5122,7 @@ function hlPost(base, w, h, pW, PT, guard, sd, st){
       for (let v = 0; v < 256; v++){ acc += hist[v];
         if (acc >= tot / 2){ paperSat = v; break; } } } }
   const compsOf = mask => {
-    const lab = new Int32Array(N).fill(-1), comps = [], stack = new Int32Array(N);
+    const lab = new Int32Array(N).fill(-1), comps = [], stack = cclStack(N);
     for (let s0 = 0; s0 < N; s0++){
       if (!mask[s0] || lab[s0] >= 0) continue;
       const id = comps.length; let sp = 0; stack[sp++] = s0; lab[s0] = id;
@@ -5252,7 +5276,13 @@ function hlPost(base, w, h, pW, PT, guard, sd, st){
     const squareClass = squareGeo && (c.bh >= 30*s || !primaryGeo);
     const translucent = fill <= 0.90 && ((stdL >= 22 && tintFrac >= 0.07 && darkFrac >= 0.10) || (stdL >= 26 && tintFrac >= 0.18));
     let admit = false, verdict = 'protect';
-    if (straightSolid){ verdict = 'print-straight'; stats.printProtected++; }
+    if (straightSolid && medL > 208 && !pair && !panel &&
+        (darkFrac >= 0.008 || tintFrac >= 0.008)){
+      stats.uncertain++;
+      if (isPreset2 || pens.includes('highlight')){ admit = true; verdict = 'film-light-p2'; }
+      else verdict = 'film-light-protect-p1';
+    }
+    else if (straightSolid){ verdict = 'print-straight'; stats.printProtected++; }
     else if (squareClass){
       if (isPreset2 && translucent && c.area >= 480*s*s && c.bh >= 30*s){ admit = true; verdict = 'square-clear-p2'; stats.squareCleared++; }
       else if (isPreset2 && translucent){ verdict = 'square-fragment'; }
@@ -5273,9 +5303,22 @@ function hlPost(base, w, h, pW, PT, guard, sd, st){
         darkFrac: +darkFrac.toFixed(3), tintFrac: +tintFrac.toFixed(3),
         pair, align, bgSat, paperSat, printScore, hlScore,
         primaryGeo, squareClass, verdict, admit });
-    records.push({ c, admit, verdict, medL, translucent, squareClass });
+    records.push({ c, admit, verdict, medL, translucent, squareClass, darkFrac });
   }
-  const severedMask = new Uint8Array(N); /* r18-B, see below */
+  /* r14: straight-edged segment whose hue matches >=3 admitted
+       film bands on the same page, with print-glyph holes inside
+       (darkFrac): film context outweighs straightness in preset 2;
+       preset 1 keeps protecting it (divergence preserved). */
+    if (isPreset2){
+      const filmHue = {};
+      for (const r of records) if (r.admit && r.c.hue) filmHue[r.c.hue] = (filmHue[r.c.hue] || 0) + 1;
+      for (const r of records)
+        if (!r.admit && r.verdict === 'print-straight' && r.darkFrac >= 0.085 &&
+            r.c.hue && (filmHue[r.c.hue] || 0) >= 3){
+          r.admit = true; r.verdict = 'straight-filmctx-p2'; stats.squareCleared++;
+        }
+    }
+    const severedMask = new Uint8Array(N); /* r18-B, see below */
   if (isPreset2){
     const admitted = records.filter(r => r.admit);
     for (const r of records){
@@ -5348,6 +5391,7 @@ function hlPost(base, w, h, pW, PT, guard, sd, st){
       const i = y * w + x; if (lab[i] === c.id){ band[i] = 1; bandMed[i] = r.medL; }
     }
   }
+  Object.defineProperty(stats, 'bandMask', { value: band });
   if (!stats.bands) return stats; /* printMask still handed on */
   const halo = Math.max(1, Math.round((isPreset2 ? 3 : 2) * s));
   const bandD = dilateRect(band, halo, halo);
@@ -5746,15 +5790,13 @@ function hlPost(base, w, h, pW, PT, guard, sd, st){
 function paperFillPost(base, w, h, pW, PT, guard, sd, st){
   const stats = { zonePx: 0, fillPx: 0, amp: 0 };
   const N = w * h, s = w / 900;
-  const isPreset2 = st && (st.cleanProfile === 'deep' || (st.strength === 58 && st.print === 55 && st.sensN === 120 && st.sensR === 150 && st.sensB === 150));
+  const isPreset2 = st && st.cleanProfile === 'deep';
   const ctx = base.getContext('2d', { willReadFrequently: true });
   const im = ctx.getImageData(0, 0, w, h), d = im.data;
-  const Ls = new Float32Array(N), Lo = new Float32Array(N);
-  const satS = new Float32Array(N), satO = new Float32Array(N);
+  const _ls = sdLumSat(sd, N), Ls = _ls.lum, satS = _ls.sat;
+  const Lo = new Float32Array(N), satO = new Float32Array(N);
   for (let i = 0; i < N; i++){
     const j = i * 4;
-    Ls[i] = 0.2126*sd[j] + 0.7152*sd[j+1] + 0.0722*sd[j+2];
-    satS[i] = Math.max(sd[j], sd[j+1], sd[j+2]) - Math.min(sd[j], sd[j+1], sd[j+2]);
     Lo[i] = 0.2126*d[j] + 0.7152*d[j+1] + 0.0722*d[j+2];
     satO[i] = Math.max(d[j], d[j+1], d[j+2]) - Math.min(d[j], d[j+1], d[j+2]);
   }
@@ -6009,6 +6051,1392 @@ function paperFillPost(base, w, h, pW, PT, guard, sd, st){
   ctx.putImageData(im, 0, 0);
   return stats;
 }
+/* r7 residual pass (2026-12-31): the three leftovers r6 named --
+   (04) tick fragments stuck to printed lines, (05) handwritten
+   label characters, faint ghost -- handled as one component pass
+   after hlPost (so the merged print guard + highlighter printMask
+   already exempt print) and before paperFillPost (so erased areas
+   still receive paper fill/grain). Design rules kept from earlier
+   rounds: handwriting evidence never excludes print -- every kill
+   needs positive hand evidence AND the absence of print evidence
+   (dark core / regular row / guard). Guard pixels are never
+   painted. Preset split: preset 1 uses the stricter grey floor
+   and no ghost sweep; preset 2 (deep) clears harder. */
+function residPost(base, w, h, pW, PT, guard, sd, st){
+  const stats = { tick: 0, tickPx: 0, speck: 0, speckPx: 0, label: 0, labelPx: 0, ghost: 0, ghostPx: 0, dbgG: [], dbgT: [] };
+  const isPreset2 = st && st.cleanProfile === 'deep';
+  const N = w * h, s = w / 900;
+  const ctx = base.getContext('2d', { willReadFrequently: true });
+  const im = ctx.getImageData(0, 0, w, h), d = im.data;
+  const paper = PT || [252, 252, 250];
+  const paperL = 0.2126 * paper[0] + 0.7152 * paper[1] + 0.0722 * paper[2];
+  const lum = new Float32Array(N), sat = new Float32Array(N);
+  const _ls = sdLumSat(sd, N), sLum = _ls.lum, sSat = _ls.sat;
+  for (let i = 0; i < N; i++){ const j = i * 4;
+    lum[i] = 0.2126 * d[j] + 0.7152 * d[j + 1] + 0.0722 * d[j + 2];
+    sat[i] = Math.max(d[j], d[j + 1], d[j + 2]) - Math.min(d[j], d[j + 1], d[j + 2]);
+  }
+  const inside = i => (!pW || pW[i] >= 0.5) && !(guard && guard[i]);
+  /* longest guard run per row/col: a tick stuck to a printed line
+     sits beside a long straight guard run (the line itself);
+     isolated print glyphs do not. */
+  const rowRun = new Int32Array(h), colRun = new Int32Array(w);
+  if (guard){
+    for (let y = 0; y < h; y++){ let run = 0, best = 0; const off = y * w;
+      for (let x = 0; x < w; x++){ run = guard[off + x] ? run + 1 : 0; if (run > best) best = run; }
+      rowRun[y] = best; }
+    for (let x = 0; x < w; x++){ let run = 0, best = 0;
+      for (let y = 0; y < h; y++){ run = guard[y * w + x] ? run + 1 : 0; if (run > best) best = run; }
+      colRun[x] = best; }
+  }
+  /* components of ink with guard pixels removed, so a tick merged
+     into a printed line separates from the line at the junction */
+  const ink = new Uint8Array(N);
+  for (let i = 0; i < N; i++) ink[i] = (inside(i) && (lum[i] < 192 || (sat[i] > 42 && lum[i] < 238))) ? 1 : 0;
+  const lab = new Int32Array(N).fill(-1), comps = [];
+  const stack = cclStack(N);
+  for (let s0 = 0; s0 < N; s0++){
+    if (!ink[s0] || lab[s0] >= 0) continue;
+    const id = comps.length; let sp = 0; stack[sp++] = s0; lab[s0] = id;
+    let area = 0, x0 = w, x1 = 0, y0 = h, y1 = 0, sumL = 0, sumS = 0, sumSS = 0, sumSL = 0, coreN = 0, touchG = 0, touchEdge = 0;
+    let mx = 0, my = 0, mxx = 0, myy = 0, mxy = 0;
+    while (sp){
+      const i = stack[--sp], y = (i / w) | 0, x = i - y * w;
+      area++; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+      sumL += lum[i]; sumS += sat[i]; sumSS += sSat[i]; sumSL += sLum[i]; if (sLum[i] < 80 && sSat[i] < 45) coreN++;
+      mx += x; my += y; mxx += x * x; myy += y * y; mxy += x * y;
+      if (x === 0 || y === 0 || x === w - 1 || y === h - 1) touchEdge = 1;
+      if (guard){
+        if ((x > 0 && guard[i - 1]) || (x < w - 1 && guard[i + 1]) ||
+            (y > 0 && guard[i - w]) || (y < h - 1 && guard[i + w])) touchG++;
+      }
+      for (let dy = -1; dy <= 1; dy++){ const yy = y + dy; if (yy < 0 || yy >= h) continue;
+        for (let dx = -1; dx <= 1; dx++){ if (!dx && !dy) continue; const xx = x + dx;
+          if (xx < 0 || xx >= w) continue; const k = yy * w + xx;
+          if (ink[k] && lab[k] < 0){ lab[k] = id; stack[sp++] = k; } } }
+    }
+    const bw = x1 - x0 + 1, bh = y1 - y0 + 1;
+    const cxm = mx / area, cym = my / area;
+    const vxx = mxx / area - cxm * cxm, vyy = myy / area - cym * cym, vxy = mxy / area - cxm * cym;
+    const tr = vxx + vyy, disc = Math.sqrt(Math.max(0, (vxx - vyy) * (vxx - vyy) / 4 + vxy * vxy));
+    const ev1 = tr / 2 + disc, ev2 = Math.max(0.01, tr / 2 - disc);
+    const ang = 0.5 * Math.atan2(2 * vxy, vxx - vyy); /* major-axis angle */
+    comps.push({ id, area, x0, x1, y0, y1, bw, bh, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2,
+      mL: sumL / area, mS: sumS / area, mSS: sumSS / area, mSL: sumSL / area, touchG, touchEdge,
+      coreFrac: coreN / area, fill: area / (bw * bh), elong: Math.sqrt(ev1 / ev2),
+      angDeg: Math.abs(ang * 180 / Math.PI) % 90 });
+  }
+  const kill = new Uint8Array(comps.length);
+  const printLike = c => c.bh >= 8 * s && c.bh <= 36 * s && c.bw <= 32 * s && c.mL < 80 && c.fill > 0.30 && c.mSL < 98;
+  /* --- tick fragments stuck to lines + junction specks --- */
+  for (const c of comps){
+    if (c.touchEdge) continue;
+    let nearLine = 0;
+    for (let y = Math.max(0, c.y0 - 3); y <= Math.min(h - 1, c.y1 + 3) && !nearLine; y++)
+      if (rowRun[y] >= 110 * s) nearLine = 1;
+    for (let x = Math.max(0, c.x0 - 3); x <= Math.min(w - 1, c.x1 + 3) && !nearLine; x++)
+      if (colRun[x] >= 110 * s) nearLine = 1;
+    if (!nearLine) continue;
+    const coloured = c.mSS > 42 || c.mS > 42;
+    if (stats.dbgT.length < 40) stats.dbgT.push({ a: c.area, bw: c.bw, bh: c.bh, mL: Math.round(c.mL), mSL: Math.round(c.mSL), mSS: Math.round(c.mSS), fill: +c.fill.toFixed(2), tg: c.touchG, el: +c.elong.toFixed(2), ang: Math.round(c.angDeg), x: c.x0, y: c.y0 });
+    /* junction sliver: the tick body clears in the main pass and
+       a thin coloured/grey sliver stays welded to the line. Source
+       colour separates it from the line's own unguarded segments
+       (source-dark neutral, mSL ~50) and from print fragments. */
+    if (c.area <= 44 * s * s && c.touchG >= 2 && Math.min(c.bw, c.bh) <= 5 * s &&
+        (c.mSS > 60 || (c.mSL > 92 && c.mL > (isPreset2 ? 70 : 82)))){
+      kill[c.id] = 2; stats.speck++; stats.speckPx += c.area; continue;
+    }
+    if (c.area <= 30 * s * s && c.touchG >= 2 && c.fill <= 0.78 &&
+        (coloured || c.mL > (isPreset2 ? 80 : 90))){
+      kill[c.id] = 2; stats.speck++; stats.speckPx += c.area; continue;
+    }
+    if (c.area < 10 * s * s || c.area > 720 * s * s) continue;
+    if (c.bw > 70 * s || c.bh > 70 * s || c.fill > 0.54) continue;
+    if (c.touchG < 2) continue;
+    if (!coloured && c.mL < (isPreset2 ? 60 : 76)) continue; /* dark neutral = print core territory */
+    /* shape: diagonal band occupancy (as trialPost n2Diag) or an
+       elongated stroke whose axis is clearly off the line axes;
+       taper shows up as low fill + elongation, print glyphs and
+       line-parallel fragments fail both */
+    let nearA = 0, nearB = 0, tot = 0;
+    for (let y = c.y0; y <= c.y1; y++) for (let x = c.x0; x <= c.x1; x++){
+      const i = y * w + x; if (lab[i] !== c.id) continue; tot++;
+      const u = (x - c.x0) / Math.max(1, c.bw - 1), v = (y - c.y0) / Math.max(1, c.bh - 1);
+      if (Math.abs(u - v) < 0.2) nearA++; if (Math.abs(u + v - 1) < 0.2) nearB++;
+    }
+    const diag = tot ? Math.max(nearA, nearB) / tot : 0;
+    const offAxis = Math.min(c.angDeg, 90 - c.angDeg) >= 16;
+    if (!(diag >= 0.50 || (c.elong >= 2.1 && offAxis))) continue;
+    /* printed slash/angle symbols sit in a text row: many dark
+       print-like peers at the same height refuse the kill */
+    let peers = 0;
+    for (const o of comps){
+      if (o === c || !printLike(o)) continue;
+      if (Math.abs(o.cy - c.cy) <= 10 * s && Math.max(o.x0 - c.x1, c.x0 - o.x1) <= 180 * s) peers++;
+    }
+    if (peers > 3) continue;
+    kill[c.id] = 1; stats.tick++; stats.tickPx += c.area;
+  }
+  /* --- handwritten label rows: glyph-sized components grouped
+     into rows; a row clears only when it is irregular (height
+     spread or baseline wander) AND grey/coloured rather than
+     dark print. Regular rows and dark rows are print evidence
+     and refuse -- the withdrawn soft-scoring lesson. --- */
+  const glyphs = comps.filter(c => !kill[c.id] && !c.touchEdge &&
+    c.bh >= 9 * s && c.bh <= 36 * s && c.bw >= 3 * s && c.bw <= 32 * s &&
+    c.area >= 22 * s * s && c.fill >= 0.16 && c.fill <= 0.64);
+  const parent = new Map(glyphs.map(c => [c.id, c.id]));
+  const find = a => { while (parent.get(a) !== a){ parent.set(a, parent.get(parent.get(a))); a = parent.get(a); } return a; };
+  for (let a = 0; a < glyphs.length; a++) for (let b = a + 1; b < glyphs.length; b++){
+    const A = glyphs[a], B = glyphs[b];
+    if (Math.abs(A.cy - B.cy) > 11 * s) continue;
+    const gap = Math.max(B.x0 - A.x1, A.x0 - B.x1);
+    if (gap > 50 * s) continue;
+    if (Math.max(A.bh, B.bh) / Math.min(A.bh, B.bh) > 2.3) continue;
+    parent.set(find(A.id), find(B.id));
+  }
+  const groups = new Map();
+  for (const c of glyphs){ const r = find(c.id); if (!groups.has(r)) groups.set(r, []); groups.get(r).push(c); }
+  for (const g of groups.values()){
+    if (g.length < 3 || g.length > 16) continue; /* long rows are print lines */
+    const gw = Math.max(...g.map(c => c.x1)) - Math.min(...g.map(c => c.x0)) + 1;
+    if (gw < 42 * s || gw > 340 * s) continue;
+    const hs = g.map(c => c.bh), bs = g.map(c => c.y1);
+    const mean = a => a.reduce((p, q) => p + q, 0) / a.length;
+    const sdOf = a => { const m = mean(a); return Math.sqrt(mean(a.map(v => (v - m) * (v - m)))); };
+    const cvH = sdOf(hs) / Math.max(1, mean(hs));
+    /* detrended baseline wander: a rotated print line has a
+       linearly sloping baseline (sd large, residual ~0); handwriting
+       jitter is non-linear and survives detrending */
+    let sdBase = sdOf(bs);
+    { const xs = g.map(c => c.cx), mx2 = mean(xs), my2 = mean(bs);
+      let sxy = 0, sxx = 0;
+      for (let q = 0; q < g.length; q++){ sxy += (xs[q] - mx2) * (bs[q] - my2); sxx += (xs[q] - mx2) * (xs[q] - mx2); }
+      const slope = sxx > 0 ? sxy / sxx : 0;
+      if (Math.abs(slope) <= 0.2) sdBase = sdOf(bs.map((v, q) => v - slope * (xs[q] - mx2)));
+    }
+    const totArea = g.reduce((p, c) => p + c.area, 0);
+    const meanML = g.reduce((p, c) => p + c.mL * c.area, 0) / totArea;
+    const colFrac = g.filter(c => c.mSS > 42 || c.mS > 42).length / g.length;
+    const printFrac = g.filter(printLike).length / g.length;
+    const meanMSL = g.reduce((p, c) => p + c.mSL * c.area, 0) / totArea;
+    /* exact shared baseline across most of the row is print
+       evidence (typeset glyphs sit on one baseline; handwriting
+       wanders) -- count comps within 1.5px of the median baseline */
+    const medBase = bs.slice().sort((a, b) => a - b)[bs.length >> 1];
+    const baseAlign = bs.filter(v => Math.abs(v - medBase) <= 1.5 * s).length / bs.length;
+    const irregular = sdBase >= 2.6 * s || (cvH >= 0.24 && sdBase >= 1.6 * s);
+    if (stats.dbgG.length < 30) stats.dbgG.push({ n: g.length, gw, x: Math.min(...g.map(c => c.x0)), y: Math.min(...g.map(c => c.y0)),
+      cvH: +cvH.toFixed(2), sdB: +sdBase.toFixed(1), mL: Math.round(meanML), mSL: Math.round(meanMSL),
+      col: +colFrac.toFixed(2), pr: +printFrac.toFixed(2), ba: +baseAlign.toFixed(2), irr: irregular ? 1 : 0 });
+    /* source-grey pencil row: print source means sit <= ~98 in
+       every measured case, pencil labels >= ~112. A large-glyph
+       grey row with any height/baseline spread is handwriting
+       even when a grid line truncates baselines into alignment.
+       The glyph-size floor keeps faint small print out. */
+    const meanBh = mean(hs);
+    /* r15: source-grey alone cannot override an aligned baseline.
+       On pink/shadow paper (03) print rows read meanMSL 112-123 --
+       inside the pencil-label band -- with baseAlign 0.60-0.75 and
+       detrended wander only 1.1-1.7px, and were eaten as labels
+       (table print core 98.8% -> 88.4%). Aligned baseline is print
+       evidence; a grey row must also wander (>=2.2px) or sit off
+       the shared baseline to clear. */
+    const greyRow = meanMSL >= 112 && meanMSL <= 142 && colFrac < 0.5 && printFrac === 0 &&
+      meanBh >= 11 * s && (cvH >= 0.13 || sdBase >= 1.2 * s) &&
+      (baseAlign < 0.6 || sdBase >= 2.2 * s);
+    if (!irregular && !greyRow) continue;
+    if (baseAlign >= 0.75 && colFrac < 0.5 && !greyRow) continue;
+    if (printFrac >= 0.6) continue;
+    if (meanML < 74 && colFrac < 0.5) continue; /* dark neutral row = print */
+    if (meanMSL < 70 && colFrac < 0.5) continue; /* source-dark row = print, however faded now */
+    if (meanML < (isPreset2 ? 58 : 66)) continue;
+    for (const c of g){
+      if (c.mL < 55 && c.mSS <= 42 && c.mS <= 42) continue; /* spare a dark core inside the row */
+      kill[c.id] = 3; stats.labelPx += c.area;
+    }
+    stats.label++;
+  }
+  /* --- individual coloured/grey glyphs (Chinese label chars,
+     inner-rect handwriting): source colour separates them from
+     print glyphs (source mean <= ~98) even when they share a row
+     with print and group rules refuse. A regular print row of
+     same-height baseline-aligned peers still refuses grey ones. */
+  for (const c of comps){
+    if (kill[c.id] || c.touchEdge) continue;
+    if (c.bh < 12 * s || c.bh > 50 * s || c.bw < 6 * s || c.bw > 50 * s) continue;
+    if (c.area < 60 * s * s || c.fill < 0.14 || c.fill > 0.68) continue;
+    const coloured = c.mSS > 75;
+    if (!coloured && !(c.mSL >= 122 && c.mSL <= 162 && c.coreFrac <= 0.25)) continue;
+    { /* dense glyph row = print line, however faded individual glyphs look */
+      let peers = 0, rowN = 0;
+      for (const o of comps){
+        if (o === c) continue;
+        if (Math.abs(o.cy - c.cy) <= 10 * s && Math.max(o.x0 - c.x1, c.x0 - o.x1) <= 260 * s &&
+            o.bh >= 8 * s && o.bh <= 50 * s) rowN++;
+        if (!printLike(o)) continue;
+        if (Math.abs(o.cy - c.cy) <= 10 * s && Math.abs(o.bh - c.bh) <= 0.18 * c.bh &&
+            Math.abs(o.y1 - c.y1) <= 2 * s) peers++;
+      }
+      if (rowN >= (coloured ? 14 : 9)) continue;
+      if (!coloured && peers >= 5) continue;
+    }
+    kill[c.id] = 3; stats.labelPx += c.area; stats.label++;
+  }
+  /* --- isolated tick / cross / circle-arc away from lines:
+     coloured or source-grey, diagonal/elongated/arc-sparse shape,
+     few print peers. Neutral-dark printed diagrams fail the
+     colour gate. --- */
+  for (const c of comps){
+    if (kill[c.id] || c.touchEdge) continue;
+    if (c.area < 40 * s * s || c.area > 1500 * s * s) continue;
+    if (c.bw > 270 * s || c.bh > 95 * s || c.fill > 0.5) continue;
+    if (!(c.mSS > 50 || c.mSL >= 100)) continue;
+    if (c.bh >= 12 * s && c.bw <= 50 * s && c.fill >= 0.14) continue; /* glyph territory, handled above */
+    let nearA = 0, nearB = 0, tot = 0;
+    for (let y = c.y0; y <= c.y1; y++) for (let x = c.x0; x <= c.x1; x++){
+      const i = y * w + x; if (lab[i] !== c.id) continue; tot++;
+      const u = (x - c.x0) / Math.max(1, c.bw - 1), v = (y - c.y0) / Math.max(1, c.bh - 1);
+      if (Math.abs(u - v) < 0.2) nearA++; if (Math.abs(u + v - 1) < 0.2) nearB++;
+    }
+    const diag = tot ? Math.max(nearA, nearB) / tot : 0;
+    const offAxis = Math.min(c.angDeg, 90 - c.angDeg) >= 14;
+    const arcLike = c.bw >= 90 * s && c.bh >= 28 * s && c.fill <= 0.22;
+    if (!(diag >= 0.5 || (c.elong >= 2.4 && offAxis) || arcLike)) continue;
+    let peers = 0;
+    for (const o of comps){
+      if (o === c || !printLike(o)) continue;
+      if (Math.abs(o.cy - c.cy) <= 10 * s && Math.max(o.x0 - c.x1, c.x0 - o.x1) <= 180 * s) peers++;
+    }
+    if (peers > 3) continue;
+    kill[c.id] = 1; stats.tick++; stats.tickPx += c.area;
+  }
+  /* paint kills + anti-aliased halo; guard never painted */
+  let painted = 0;
+  for (const c of comps){
+    if (!kill[c.id]) continue;
+    for (let y = Math.max(0, c.y0 - 1); y <= Math.min(h - 1, c.y1 + 1); y++)
+      for (let x = Math.max(0, c.x0 - 1); x <= Math.min(w - 1, c.x1 + 1); x++){
+        const i = y * w + x;
+        if (guard && guard[i]) continue;
+        /* spare source-dark neutral pixels merged into a tick/speck
+           comp: they are line/print core, not tick ink */
+        if (lab[i] === c.id && sSat[i] < 45 && sLum[i] < (kill[c.id] <= 2 ? 85 : 60)) continue;
+        if (lab[i] === c.id || (!ink[i] && lum[i] > 140 && lum[i] < 242 && sat[i] < 60)){
+          const j = i * 4;
+          /* tick pixel sitting in the printed line itself repaints
+             to line colour, not paper, so the line stays unbroken */
+          if (kill[c.id] <= 2 && sLum[i] < 175 && (rowRun[y] >= 110 * s || colRun[x] >= 110 * s)){
+            d[j] = d[j + 1] = d[j + 2] = 48;
+          } else { d[j] = paper[0]; d[j + 1] = paper[1]; d[j + 2] = paper[2]; }
+          painted++;
+        }
+      }
+  }
+  /* --- tick ink welded INTO the line: coloured source pixels
+     that landed in the guard because they sit on a printed line.
+     Repaint them to the line's own neutral colour, but only on
+     rows/cols whose guard is overwhelmingly neutral-dark (a
+     printed colour grid line is mostly coloured guard and is
+     never touched). --- */
+  if (guard){
+    const rowG = new Int32Array(h), rowN = new Int32Array(h);
+    const colG = new Int32Array(w), colN = new Int32Array(w);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++){
+      const i = y * w + x; if (!guard[i]) continue;
+      rowG[y]++; colG[x]++;
+      if (sSat[i] < 45 && sLum[i] < 150){ rowN[y]++; colN[x]++; }
+    }
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++){
+      const i = y * w + x;
+      if (!guard[i] || guard[i] === 2) continue;
+      if (sSat[i] <= 70 || sLum[i] >= 175) continue;
+      const rowOk = rowRun[y] >= 110 * s && rowG[y] > 0 && rowN[y] / rowG[y] >= 0.7;
+      const colOk = colRun[x] >= 110 * s && colG[x] > 0 && colN[x] / colG[x] >= 0.7;
+      if (!rowOk && !colOk) continue;
+      /* line colour from nearby neutral guard pixels */
+      let sr = 0, sg = 0, sb = 0, sn = 0;
+      for (let dx = -8; dx <= 8; dx++){
+        const xx = x + dx; if (xx < 0 || xx >= w) continue;
+        const q = y * w + xx;
+        if (guard[q] && sSat[q] < 45 && sLum[q] < 150){ const j = q * 4; sr += d[j]; sg += d[j + 1]; sb += d[j + 2]; sn++; }
+      }
+      if (!sn) for (let dy = -8; dy <= 8; dy++){
+        const yy = y + dy; if (yy < 0 || yy >= h) continue;
+        const q = yy * w + x;
+        if (guard[q] && sSat[q] < 45 && sLum[q] < 150){ const j = q * 4; sr += d[j]; sg += d[j + 1]; sb += d[j + 2]; sn++; }
+      }
+      const j = i * 4;
+      if (sn){ d[j] = sr / sn; d[j + 1] = sg / sn; d[j + 2] = sb / sn; }
+      else { d[j] = d[j + 1] = d[j + 2] = 45; }
+      stats.tickLinePx = (stats.tickLinePx || 0) + 1; painted++;
+    }
+  }
+  /* --- faint ghost sweep, preset 2 only: neutral residue well
+     below paper level in the output whose source pixel also sat
+     below paper (so clean-paper shading is untouched), in
+     stroke-sized components. A regular aligned row of similar
+     glyphs is faint print evidence and refuses. Preset 1 keeps
+     its protect-print behaviour byte-identical here. --- */
+  if (isPreset2 && paperL >= 225){
+    const cand = new Uint8Array(N);
+    for (let i = 0; i < N; i++)
+      cand[i] = (inside(i) && lum[i] > 186 && lum[i] < paperL - 8 && sat[i] < 30 &&
+                 sLum[i] < paperL - 13 && sSat[i] < 55) ? 1 : 0;
+    const glab = new Int32Array(N).fill(-1), gcomps = [];
+    for (let s0 = 0; s0 < N; s0++){
+      if (!cand[s0] || glab[s0] >= 0) continue;
+      const id = gcomps.length; let sp = 0; stack[sp++] = s0; glab[s0] = id;
+      let area = 0, x0 = w, x1 = 0, y0 = h, y1 = 0, touchEdge = 0;
+      while (sp){
+        const i = stack[--sp], y = (i / w) | 0, x = i - y * w;
+        area++; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+        if (x === 0 || y === 0 || x === w - 1 || y === h - 1) touchEdge = 1;
+        for (let dy = -1; dy <= 1; dy++){ const yy = y + dy; if (yy < 0 || yy >= h) continue;
+          for (let dx = -1; dx <= 1; dx++){ if (!dx && !dy) continue; const xx = x + dx;
+            if (xx < 0 || xx >= w) continue; const k = yy * w + xx;
+            if (cand[k] && glab[k] < 0){ glab[k] = id; stack[sp++] = k; } } }
+      }
+      gcomps.push({ id, area, x0, x1, y0, y1, bw: x1 - x0 + 1, bh: y1 - y0 + 1,
+        cy: (y0 + y1) / 2, fill: area / ((x1 - x0 + 1) * (y1 - y0 + 1)), touchEdge });
+    }
+    const glyphLike = gcomps.filter(c => c.bh >= 9 * s && c.bh <= 36 * s && c.area >= 22 * s * s);
+    for (const c of gcomps){
+      if (c.touchEdge || c.area < 45 * s * s || c.fill > 0.62) continue;
+      if (c.bw > 340 * s || c.bh > 170 * s) continue;
+      /* regular faint-print row refusal */
+      if (c.bh >= 9 * s && c.bh <= 36 * s){
+        const row = glyphLike.filter(o => Math.abs(o.cy - c.cy) <= 8 * s);
+        if (row.length >= 5){
+          const hs = row.map(o => o.bh), m = hs.reduce((p, q) => p + q, 0) / hs.length;
+          const cv = Math.sqrt(hs.reduce((p, q) => p + (q - m) * (q - m), 0) / hs.length) / Math.max(1, m);
+          if (cv < 0.12) continue;
+        }
+      }
+      stats.ghost++; stats.ghostPx += c.area;
+      for (let y = c.y0; y <= c.y1; y++) for (let x = c.x0; x <= c.x1; x++){
+        const i = y * w + x; if (glab[i] !== c.id) continue;
+        const j = i * 4;
+        d[j]     = paper[0] * 0.85 + d[j]     * 0.15;
+        d[j + 1] = paper[1] * 0.85 + d[j + 1] * 0.15;
+        d[j + 2] = paper[2] * 0.85 + d[j + 2] * 0.15;
+      }
+    }
+  }
+  if (painted || stats.ghostPx) ctx.putImageData(im, 0, 0);
+  return stats;
+}
+
+/* r13: heading descenders, same-row halftone outside, band fringe, ghost fragments. r12: band paint veto source-qualified, ghost dark sweep, short saturated heading, same-class peers, outside-art whole comps. r10 layered guard (2026-12-31 cycle 4): same-hue-family ink on
+   a panel/halftone base judged by luminance contrast + baseline
+   irregularity (blue-on-blue), same-hue halftone deviation,
+   show-through film-band sweep for bands hlPost did not admit
+   (saturated blue band), print-row restore for eaten titles,
+   preset-2 dark ghost-fragment sweep inside answer boxes.
+   r9 layered guard (2026-12-31 cycle 3 deepening of r8): dot-only
+   halftone base hue (red disc/green strip polluted the mean, so red
+   circle/sun! were never foreign-hue), grey-on-grey halftone neutral
+   judging after dot-lattice subtraction, irregular-baseline kill in
+   band/halftone contexts (caption/print rows cluster, hand rows do
+   not), tall light panel restored in preset 2 (band-shaped film and
+   explicit highlight pen still excluded), periodic printed grid
+   restore, faint-print row restore + preset-2 ghost residue sweep.
+   r8 layered guard (2026-12-31 cycle 2): the merged guard cannot
+   tell a printed colour panel's BASE from ink sitting on it, so
+   handwriting inside a panel survived whole (rect2 hand 84% dark,
+   gridhl inner "test!"), and upstream passes eat the base itself
+   (navy/cream panels and halftone dots whitened in r7 synthetics)
+   while the inner handwriting stays. This pass splits the layers:
+   a flat panel base / halftone dot field is protected and restored
+   from the source, inner ink components are judged on their own
+   evidence, kept inner print is restored with the base, and killed
+   hand ink repaints to the base colour / one dot period away --
+   never to paper, so a wrong kill cannot eat the rect. Print
+   evidence refuses exactly as in residPost: a regular aligned row
+   of same-class glyphs, dark neutral cores in preset 1, white
+   print rows, solid art shapes. Hand evidence is positive only:
+   hue far from the base hue, source-grey pencil on a saturated
+   base, light ink irregular on a dark base, an irregular glyph
+   row, a film-like band over the base, a sparse arc. Hard protect
+   regions (guard 2) and admitted highlighter band pixels are
+   never repainted, so print beneath a cleared band stays as
+   hlPost left it. Settled logic kept: handwriting evidence never
+   excludes print, halftone dots are the base layer (not print
+   protection for ink above them), preset 1 protects print /
+   preset 2 clears strong black and light film-like panels. No
+   withdrawn extra illumination flattening, no Telea form. */
+function layerPost(base, w, h, pW, PT, guard, sd, st, bandMask){
+  const t0 = (typeof performance !== 'undefined' ? performance.now() : 0);
+  const stats = { panels: 0, panelKill: 0, panelPx: 0, panelKeep: 0,
+    halfRegions: 0, halfKill: 0, halfPx: 0, halfKeep: 0, bandResPx: 0, bandInkKill: 0, bandInkPx: 0,
+    gridPx: 0, faintPx: 0, faintRows: 0, ghost9: 0, ghost9Px: 0, film10: 0, film10Px: 0, printRowPx: 0, ghostDark: 0, dbgB: [], dbgP: [], dbgH: [], dbgG9: [], dbgF: [], dbgPR: [] };
+  const isPreset2 = st && st.cleanProfile === 'deep';
+  const N = w * h, s = w / 900;
+  const ctx = base.getContext('2d', { willReadFrequently: true });
+  const im = ctx.getImageData(0, 0, w, h), d = im.data;
+  const paper = PT || [252, 252, 250];
+  const _ls = sdLumSat(sd, N), sLum = _ls.lum, sSat = _ls.sat;
+  const oLum = new Float32Array(N), oSat = new Float32Array(N);
+  for (let i = 0; i < N; i++){ const j = i * 4;
+    oLum[i] = 0.2126 * d[j] + 0.7152 * d[j + 1] + 0.0722 * d[j + 2];
+    oSat[i] = Math.max(d[j], d[j + 1], d[j + 2]) - Math.min(d[j], d[j + 1], d[j + 2]);
+  }
+  const inPaper = i => !pW || pW[i] >= 0.5;
+  const hard = i => guard && guard[i] === 2;
+  const hueOf = (r, g, b) => {
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b), df = mx - mn;
+    if (df < 12) return -1;
+    let hh = mx === r ? ((g - b) / df) % 6 : mx === g ? (b - r) / df + 2 : (r - g) / df + 4;
+    hh *= 60; return hh < 0 ? hh + 360 : hh;
+  };
+  const hueDist = (a, b) => { if (a < 0 || b < 0) return 999;
+    const dd = Math.abs(a - b) % 360; return dd > 180 ? 360 - dd : dd; };
+  const compsOf = (mask, within, statMask) => {
+    const lab = new Int32Array(N).fill(-1), comps = [], stack = cclStack(N);
+    for (let s0 = 0; s0 < N; s0++){
+      if (!mask[s0] || lab[s0] >= 0) continue;
+      if (within && !within(s0)) continue;
+      const id = comps.length; let sp = 0; stack[sp++] = s0; lab[s0] = id;
+      let area = 0, x0 = w, x1 = 0, y0 = h, y1 = 0;
+      let sr = 0, sg = 0, sb = 0, sSL = 0, sSS = 0, coreN = 0, statN = 0;
+      while (sp){
+        const i = stack[--sp], y = (i / w) | 0, x = i - y * w, j = i * 4;
+        area++; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+        if (!statMask || statMask[i]){
+          sr += sd[j]; sg += sd[j + 1]; sb += sd[j + 2]; sSL += sLum[i]; sSS += sSat[i];
+          if (sLum[i] < 80 && sSat[i] < 45) coreN++; statN++;
+        }
+        for (let dy = -1; dy <= 1; dy++){ const yy = y + dy; if (yy < 0 || yy >= h) continue;
+          for (let dx = -1; dx <= 1; dx++){ if (!dx && !dy) continue; const xx = x + dx;
+            if (xx < 0 || xx >= w) continue; const k = yy * w + xx;
+            if (mask[k] && lab[k] < 0 && (!within || within(k))){ lab[k] = id; stack[sp++] = k; } } }
+      }
+      const bw = x1 - x0 + 1, bh = y1 - y0 + 1;
+      const sn2 = Math.max(1, statN);
+      comps.push({ id, area, statN, x0, x1, y0, y1, bw, bh, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2,
+        mr: sr / sn2, mg: sg / sn2, mb: sb / sn2, mSL: sSL / sn2, mSS: sSS / sn2,
+        coreFrac: coreN / sn2, fill: area / (bw * bh) });
+    }
+    return { lab, comps };
+  };
+  const dilate = (mask, rad) => {
+    const tmp = new Uint8Array(N), out = new Uint8Array(N);
+    for (let y = 0; y < h; y++){ const off = y * w; let run = 0;
+      for (let x = 0; x < w + rad; x++){
+        if (x < w && mask[off + x]) run++;
+        if (x - 2 * rad - 1 >= 0 && mask[off + x - 2 * rad - 1]) run--;
+        const cx = x - rad; if (cx >= 0 && cx < w && run > 0) tmp[off + cx] = 1;
+      } }
+    for (let x = 0; x < w; x++){ let run = 0;
+      for (let y = 0; y < h + rad; y++){
+        if (y < h && tmp[y * w + x]) run++;
+        if (y - 2 * rad - 1 >= 0 && tmp[(y - 2 * rad - 1) * w + x]) run--;
+        const cy = y - rad; if (cy >= 0 && cy < h && run > 0) out[cy * w + x] = 1;
+      } }
+    return out;
+  };
+  /* judge inner-ink components against print evidence. A component
+     kills only with positive hand evidence and no print evidence;
+     regular aligned same-class rows are print, however coloured. */
+  const judgeInner = (comps, baseHue, baseSat, baseLum, dbg, bandInk, ctx9) => {
+    const kill = new Set();
+    const cls = c => c.mSS > 55 ? 'col' : (c.mSL < 95 ? 'dark' : (c.mSL > 195 ? 'light' : 'grey'));
+    for (const c of comps) c.cls = cls(c);
+    const glyphLike = c => c.bh >= 8 * s && c.bh <= 52 * s && c.bw >= 3 * s && c.bw <= 60 * s && c.area >= 25 * s * s;
+    for (const c of comps){
+      let peers = 0, aligned = 0; const bases = [], heights = [];
+      for (const o of comps){
+        if (o === c || !glyphLike(o)) continue;
+        if (Math.abs(o.cy - c.cy) > 13 * s) continue;
+        if (Math.max(o.x0 - c.x1, c.x0 - o.x1) > 300 * s) continue;
+        if (glyphLike(o)) heights.push(o.bh);
+        if (Math.abs(o.bh - c.bh) > 0.45 * c.bh) continue;
+        peers++; bases.push(o.y1);
+        if (Math.abs(o.y1 - c.y1) <= 3 * s) aligned++;
+      }
+      /* descenders/caps sit off the shared baseline: a row is still
+         regular when most peers share one baseline cluster and this
+         glyph's foot is within a descender's reach of it */
+      let cluster = 0, clusterBase = c.y1;
+      for (const b of bases){
+        const n = bases.filter(v => Math.abs(v - b) <= 3 * s).length;
+        if (n > cluster){ cluster = n; clusterBase = b; }
+      }
+      c.peers = peers; c.aligned = aligned;
+      c.sameClsPeers = comps.filter(o=>o!==c&&glyphLike(o)&&o.cls===c.cls&&Math.abs(o.cy-c.cy)<=13*s&&Math.max(o.x0-c.x1,c.x0-o.x1)<=300*s&&(c.cls!=='col'||hueDist(hueOf(o.mr,o.mg,o.mb),hueOf(c.mr,c.mg,c.mb))<=40)).length;
+      c.clusterFrac = peers ? cluster / peers : 0;
+      { const mh = heights.length ? heights.reduce((a2, b2) => a2 + b2, 0) / heights.length : 0;
+        c.peerBhCV = mh ? Math.sqrt(heights.reduce((a2, b2) => a2 + (b2 - mh) * (b2 - mh), 0) / heights.length) / mh : 0; }
+      c.regularRow = peers >= 3 && (aligned >= Math.max(3, peers * 0.6) ||
+        (peers >= 8 && cluster >= peers * 0.55 && Math.abs(c.y1 - clusterBase) <= 0.5 * c.bh));
+    }
+    for (const c of comps){
+      const hue = hueOf(c.mr, c.mg, c.mb);
+      const hueFar = c.cls === 'col' && hueDist(hue, baseHue) >= 38;
+      const bandLike = c.bw >= 170 * s && c.bh >= 16 * s && c.bh <= 85 * s &&
+        c.bw >= 2.6 * c.bh && c.fill >= 0.5 && c.mSL > 148;
+      const arcLike = c.area >= 60 * s * s && c.fill <= 0.32 &&
+        (c.bw >= 70 * s || c.bh >= 70 * s) && c.cls !== 'dark';
+      /* irregular baseline: typeset rows share one baseline cluster,
+         hand rows wander (dy + size jitter). Only used where the
+         context already says ink sits on a cleared layer (band /
+         halftone), never to override panel print protection. */
+      const irregular = c.peers >= 4 && c.clusterFrac < 0.5 && c.aligned < c.peers * 0.5;
+      /* r10 same-hue-family ink: dark-blue hand on a blue panel is
+         not foreign-hue, so hueFar never fires and keep-colprint /
+         keep default preserved it whole (r8 verdict). Luminance
+         contrast against the base + baseline irregularity separate
+         it from same-hue printed rows, which share one baseline
+         cluster with low height CV and still refuse below. */
+      const sameHueDark = c.cls === 'col' && baseHue >= 0 &&
+        (baseSat >= 55 || ctx9 === 'half') &&
+        hueDist(hue, baseHue) <= 40 && c.mSL <= baseLum - 30;
+      const regularPrintRow = (c.peers >= 12 && c.clusterFrac >= 0.85 && c.peerBhCV < 0.2) ||
+        (c.peers >= 10 && c.clusterFrac >= 0.8 && c.aligned >= c.peers * 0.7 && c.peerBhCV < 0.2) ||
+        (c.peers >= 4 && c.clusterFrac >= 0.8 && c.aligned >= c.peers * 0.7 &&
+         c.peerBhCV < 0.2 && c.mSS < baseSat + 28) ||
+        (c.peers >= 5 && c.clusterFrac >= 0.95 && c.peerBhCV < 0.2 && c.mSS < baseSat + 28);
+      const irregularRow = c.clusterFrac < 0.62 ||
+        (c.aligned < c.peers * 0.5 && c.clusterFrac < 0.9) ||
+        (c.peerBhCV >= 0.19 && c.clusterFrac < 0.9);
+      let verdict = 'keep';
+      if (bandLike && !bandInk) verdict = 'kill-band';
+      else if (c.area < 18 * s * s || c.bw > 360 * s || c.bh > 260 * s) verdict = 'keep-size';
+      else if (c.fill > 0.40 && c.area > 3500 * s * s) verdict = 'keep-art';
+      else if (bandInk && c.bw >= 70 * s && c.bw <= 380 * s && c.bh >= 14 * s && c.bh <= 64 * s &&
+               c.fill <= 0.48 && c.cls !== 'dark' && (c.clusterFrac < 0.65 || c.peerBhCV >= 0.15)) verdict = 'kill-bandword';
+      else if ((bandInk || ctx9 === 'half') && irregular && glyphLike(c) && c.cls !== 'light' &&
+               c.fill >= 0.14) verdict = 'kill-irregular';
+      else if (ctx9 === 'half' && (c.cls === 'dark' || c.cls === 'grey') && c.mSL >= 85 &&
+               glyphLike(c) && c.peers <= 9 && c.peerBhCV >= 0.11 && c.bh >= 17 * s) verdict = 'kill-halfgrey';
+      else if (bandInk && c.cls === 'grey' && glyphLike(c) && c.peers <= 12 &&
+               c.peerBhCV >= 0.15 && c.clusterFrac < 0.9 &&
+               (c.bh >= 13 * s || c.peerBhCV >= 0.20) &&
+               (isPreset2 || (c.peers <= 9 && c.peerBhCV >= 0.18 && c.bh >= 14 * s))) verdict = 'kill-bandgrey';
+      else if (bandInk && c.cls !== 'dark' && c.bw >= 36 * s && c.bw < 70 * s &&
+               c.bh >= 23 * s && c.bh <= 52 * s && c.fill <= 0.50 && c.peers <= 9) verdict = 'kill-bandmerged';
+      else if ((c.regularRow && (c.cls === 'dark' || c.cls === 'light')) || (c.cls==='grey'&&c.peers>=10&&c.clusterFrac>=0.8&&c.peerBhCV<0.2)) verdict = 'keep-printrow';
+      else if (c.regularRow && c.cls === 'col' && !(sameHueDark && (!regularPrintRow || (c.peers <= 3 && c.mSL <= baseLum - 50)) && (irregularRow || c.peers <= 5 || c.mSS >= baseSat + 28)) &&
+               !(bandInk && c.clusterFrac < 0.75) &&
+               (!hueFar || (c.peers >= 7 && !irregular) ||
+               (ctx9 === 'half' && c.clusterFrac >= 0.62 && c.aligned >= c.peers * 0.6))) verdict = 'keep-colprint';
+      else if (sameHueDark && c.bh >= 10 * s && c.bh <= 64 * s && c.bw >= 3 * s &&
+               c.area >= 25 * s * s && (!regularPrintRow || (c.peers <= 3 && c.mSL <= baseLum - 50)) && (irregularRow || c.peers <= 5 || c.mSS >= baseSat + 28 || !c.regularRow)) verdict = 'kill-samehue';
+      else if (arcLike && !c.regularRow) verdict = 'kill-arc';
+      else if (hueFar) verdict = 'kill-hue';
+      else if (c.cls === 'col' && c.mSL >= baseLum + 42 && !(c.regularRow&&c.peers>=8) && c.sameClsPeers <= 5) verdict = 'kill-lightcol';
+      else if (c.cls === 'grey' && baseSat >= 40 && !c.regularRow) verdict = 'kill-grey';
+      else if (c.cls === 'light' && baseSat >= 40 && !c.regularRow && c.sameClsPeers <= 2) verdict = 'kill-light';
+      else if ((c.cls === 'dark' || c.cls === 'grey') && c.mSL >= 82 && c.coreFrac <= 0.38 &&
+               (!(c.regularRow&&c.peers>=8) || (bandInk && c.peers >= 6 && (c.clusterFrac < 0.5 || c.peerBhCV >= 0.21 || (c.mSL >= 148 && c.clusterFrac < 0.65)))) &&
+               glyphLike(c) && c.fill >= 0.17 && (!c.regularRow || c.bh >= 16 * s)) verdict = 'kill-pencil';
+      else if (c.cls === 'grey' && !(c.regularRow&&c.peers>=8) && c.mSL >= 105 && (!c.regularRow || c.bh >= 16 * s)) verdict = 'kill-grey2';
+      else if (c.cls === 'dark' && baseSat >= 55 && c.mSL <= baseLum - 40 && !regularPrintRow && c.peers <= 3 && irregularRow && c.bw <= 380 * s && c.bh >= 10 * s && c.bh <= 64 * s) verdict = 'kill-darkpanel';
+      else if (c.cls === 'dark' && isPreset2 && !c.regularRow && c.sameClsPeers <= 5 &&
+               glyphLike(c)) verdict = 'kill-black-p2';
+      if (dbg && dbg.length < 160 && (c.area >= 35 * s * s || verdict.startsWith('kill'))) dbg.push({ x: c.x0, y: c.y0, bw: c.bw, bh: c.bh, a: c.area,
+        cls: c.cls, mSL: Math.round(c.mSL), mSS: Math.round(c.mSS), peers: c.peers,
+        al: c.aligned, cf: +c.clusterFrac.toFixed(2), cv: +c.peerBhCV.toFixed(2), hue: Math.round(hue), v: verdict });
+      if (verdict.startsWith('kill')) kill.add(c.id);
+    }
+    return kill;
+  };
+  let painted = 0;
+  const bandNear = bandMask ? dilate(bandMask, Math.max(2, Math.round(3 * s))) : null;
+  /* ---------- 1. flat colour panels ----------
+     Detection on an eroded candidate mask: printed grid lines over
+     a panel (gridhl) merge with the rect in the raw mask and hide
+     it, but thin lines erode away while a solid rect survives. */
+  const panelCand = new Uint8Array(N);
+  for (let i = 0; i < N; i++)
+    panelCand[i] = (inPaper(i) && sSat[i] > 27 && sLum[i] > 52 && sLum[i] < 246) ? 1 : 0; /* r9: pale pink panel sat~32 */
+  const er = Math.max(2, Math.round(3 * s));
+  const eroded = new Uint8Array(N);
+  { /* box-density erosion via integral image */
+    const II = new Float64Array((w + 1) * (h + 1));
+    for (let y = 0; y < h; y++){ let rowSum = 0;
+      for (let x = 0; x < w; x++){
+        rowSum += panelCand[y * w + x];
+        II[(y + 1) * (w + 1) + x + 1] = II[y * (w + 1) + x + 1] + rowSum;
+      } }
+    const box = (x0, y0, x1, y1) => {
+      x0 = Math.max(0, x0); y0 = Math.max(0, y0);
+      x1 = Math.min(w - 1, x1); y1 = Math.min(h - 1, y1);
+      return II[(y1 + 1) * (w + 1) + x1 + 1] - II[y0 * (w + 1) + x1 + 1] -
+             II[(y1 + 1) * (w + 1) + x0] + II[y0 * (w + 1) + x0];
+    };
+    const win = (2 * er + 1) * (2 * er + 1);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++)
+      if (panelCand[y * w + x] && box(x - er, y - er, x + er, y + er) >= win * 0.90)
+        eroded[y * w + x] = 1;
+  }
+  const pc = compsOf(eroded, null);
+  const panelMask = new Uint8Array(N), panelBoxMask = new Uint8Array(N);
+  for (const ec of pc.comps){
+    if (ec.area < 3500 * s * s || ec.bw < 110 * s || ec.bh < 42 * s || ec.fill < 0.55) continue;
+    const c = { x0: Math.max(0, ec.x0 - er), x1: Math.min(w - 1, ec.x1 + er),
+                y0: Math.max(0, ec.y0 - er), y1: Math.min(h - 1, ec.y1 + er) };
+    c.bw = c.x1 - c.x0 + 1; c.bh = c.y1 - c.y0 + 1;
+    if (c.bw > 0.94 * w || c.bh > 0.52 * h) continue;
+    /* a highlighter band blown up to panel size is hlPost's, not a panel */
+    if (bandMask){
+      let bandPx = 0;
+      for (let y = c.y0; y <= c.y1; y++) for (let x = c.x0; x <= c.x1; x++)
+        if (bandMask[y * w + x]) bandPx++;
+      if (bandPx > 0.30 * c.bw * c.bh) continue;
+    }
+    const histR = new Float64Array(256), histG = new Float64Array(256), histB = new Float64Array(256);
+    let candN = 0;
+    for (let y = c.y0; y <= c.y1; y++) for (let x = c.x0; x <= c.x1; x++){
+      const i = y * w + x; if (!panelCand[i]) continue; const j = i * 4;
+      histR[sd[j]]++; histG[sd[j + 1]]++; histB[sd[j + 2]]++; candN++;
+    }
+    if (candN < 0.45 * c.bw * c.bh) continue;
+    const med = hist => { let acc = 0;
+      for (let v = 0; v < 256; v++){ acc += hist[v]; if (acc >= candN / 2) return v; } return 0; };
+    const baseCol = [med(histR), med(histG), med(histB)];
+    const baseLum = 0.2126 * baseCol[0] + 0.7152 * baseCol[1] + 0.0722 * baseCol[2];
+    const baseSat = Math.max(...baseCol) - Math.min(...baseCol);
+    const baseHue = hueOf(baseCol[0], baseCol[1], baseCol[2]);
+    const nearBase = new Uint8Array(N);
+    let near = 0;
+    for (let y = c.y0; y <= c.y1; y++) for (let x = c.x0; x <= c.x1; x++){
+      const i = y * w + x; if (!panelCand[i]) continue; const j = i * 4;
+      const dr = sd[j] - baseCol[0], dg = sd[j + 1] - baseCol[1], db = sd[j + 2] - baseCol[2];
+      if (dr * dr + dg * dg + db * db < 34 * 34){ nearBase[i] = 1; near++; }
+    }
+    if (near / candN < 0.72 || near < 0.42 * c.bw * c.bh) continue;
+    /* straight edges: a printed rect fills its bbox borders; a
+       photo sky / clothing region does not */
+    const edgeFrac = (fixed, horiz) => {
+      let n = 0, tot = 0;
+      for (let t = 0; t < (horiz ? c.bw : c.bh); t++){
+        const x = horiz ? c.x0 + t : fixed, y = horiz ? fixed : c.y0 + t;
+        tot++; if (nearBase[y * w + x]) n++;
+      }
+      return tot ? n / tot : 0;
+    };
+    const edges = [edgeFrac(c.y0 + 1, true), edgeFrac(c.y1 - 1, true),
+                   edgeFrac(c.x0 + 1, false), edgeFrac(c.x1 - 1, false)];
+    if (edges.filter(e => e >= 0.45).length < 3) continue;
+    /* light film-like panel (pale band, or a cream panel --
+       genuinely ambiguous): preset 1 protects and restores,
+       preset 2 leaves it to the highlighter clear path */
+    /* r9: a TALL light panel with straight edges is a printed panel,
+       not film -- preset 2 restores it too (cream colprint collapsed
+       at s=2 when skipped). Short light panels stay film-ambiguous
+       in preset 2; band-shaped film is excluded below in both. */
+    if (isPreset2 && baseLum > 210 && baseSat >= 48 && c.bh <= 125 * s) continue;
+    /* band-shaped light film is highlighter, not a panel, in both
+       presets (lab highlight regression: restored band, removed
+       98.78 -> 3.25); a tall cream panel still restores in p1 */
+    if (baseLum > 205 && c.bh <= 78 * s && c.bw >= 2.5 * c.bh) continue;
+    if (st && st.pens && st.pens.includes('highlight') && baseLum > 205) continue;
+    stats.panels++;
+    for (let y = c.y0; y <= c.y1; y++) for (let x = c.x0; x <= c.x1; x++) panelBoxMask[y * w + x] = 1;
+    const mgn = Math.max(2, Math.round(4 * s));
+    const inner = new Uint8Array(N);
+    for (let y = c.y0 + mgn; y <= c.y1 - mgn; y++) for (let x = c.x0 + mgn; x <= c.x1 - mgn; x++){
+      const i = y * w + x; if (hard(i) || !inPaper(i) || nearBase[i]) continue; const j = i * 4;
+      const dr = sd[j] - baseCol[0], dg = sd[j + 1] - baseCol[1], db = sd[j + 2] - baseCol[2];
+      if (dr * dr + dg * dg + db * db < 52 * 52) continue;
+      inner[i] = 1;
+    }
+    const ic = compsOf(inner, i => {
+      const y = (i / w) | 0, x = i - y * w;
+      return x >= c.x0 + mgn && x <= c.x1 - mgn && y >= c.y0 + mgn && y <= c.y1 - mgn;
+    });
+    const inkComps = ic.comps.filter(k =>
+      !((k.x0 <= c.x0 + mgn + 1) + (k.x1 >= c.x1 - mgn - 1) +
+        (k.y0 <= c.y0 + mgn + 1) + (k.y1 >= c.y1 - mgn - 1) >= 2));
+    const kill = judgeInner(inkComps, baseHue, baseSat, baseLum, stats.dbgP);
+    const killMask = new Uint8Array(N), keepMask = new Uint8Array(N);
+    for (const k of inkComps){
+      const target = kill.has(k.id) ? killMask : keepMask;
+      if (kill.has(k.id)){ stats.panelKill++; stats.panelPx += k.area; }
+      else stats.panelKeep++;
+      for (let y = k.y0; y <= k.y1; y++) for (let x = k.x0; x <= k.x1; x++){
+        const i = y * w + x; if (ic.lab[i] === k.id) target[i] = 1;
+      }
+    }
+    const keepDil = dilate(keepMask, Math.max(1, Math.round(1.5 * s)));
+    const killDil = dilate(killMask, Math.max(1, Math.round(2 * s)));
+    for (let y = c.y0; y <= c.y1; y++) for (let x = c.x0; x <= c.x1; x++){
+      const i = y * w + x;
+      if (nearBase[i]) panelMask[i] = 1;
+      if (hard(i) || (bandNear && bandNear[i])) continue;
+      const j = i * 4;
+      if (killMask[i] || (killDil[i] && !keepMask[i] && !nearBase[i])){
+        d[j] = baseCol[0]; d[j + 1] = baseCol[1]; d[j + 2] = baseCol[2]; painted++;
+      } else if (nearBase[i] || keepMask[i] || keepDil[i]){
+        /* restore base + kept inner print from source: upstream
+           whitening of the base is undone, print exact */
+        if (keepDil[i] && !keepMask[i] && !nearBase[i]){
+          const dr = sd[j] - baseCol[0], dg = sd[j + 1] - baseCol[1], db = sd[j + 2] - baseCol[2];
+          if (dr * dr + dg * dg + db * db < 40 * 40) continue;
+        }
+        d[j] = sd[j]; d[j + 1] = sd[j + 1]; d[j + 2] = sd[j + 2]; painted++;
+      } else if (x > c.x0 + mgn && x < c.x1 - mgn && y > c.y0 + mgn && y < c.y1 - mgn){
+        const dr = sd[j] - baseCol[0], dg = sd[j + 1] - baseCol[1], db = sd[j + 2] - baseCol[2];
+        if (dr * dr + dg * dg + db * db < 85 * 85){
+          d[j] = baseCol[0]; d[j + 1] = baseCol[1]; d[j + 2] = baseCol[2]; painted++;
+        }
+      }
+    }
+  }
+  /* ---------- 2. halftone / textured art ----------
+     Dot fields: many small saturated or neutral-dark components on
+     a regular pitch. The dots are the base layer; deviation ink
+     above them is judged like panel ink. Base + kept print restore
+     from source; killed ink repaints from one dot period away in
+     the source so the dot phase survives. */
+  const halfMask = new Uint8Array(N);
+  {
+    const dotCand = new Uint8Array(N);
+    for (let i = 0; i < N; i++)
+      dotCand[i] = (inPaper(i) && !panelMask[i] && !(bandNear && bandNear[i]) &&
+        ((sSat[i] > 30 && sLum[i] > 50 && sLum[i] < 238) ||
+         (sSat[i] < 55 && sLum[i] < 188))) ? 1 : 0;
+    const dc0 = compsOf(dotCand, null);
+    const isDot = k => k.area >= 3 && k.area <= 115 * s * s &&
+      k.bw >= 2 && k.bw <= 17 * s && k.bh >= 2 && k.bh <= 17 * s && k.fill >= 0.26;
+    const bs = Math.max(10, Math.round(28 * s));
+    const bwB = Math.ceil(w / bs), bhB = Math.ceil(h / bs);
+    const blockDots = new Int32Array(bwB * bhB), blockDotPx = new Int32Array(bwB * bhB);
+    for (const k of dc0.comps){
+      if (!isDot(k)) continue;
+      const b = (((k.cy / bs) | 0) * bwB) + ((k.cx / bs) | 0);
+      blockDots[b]++; blockDotPx[b] += k.area;
+    }
+    const texBlock = new Uint8Array(bwB * bhB);
+    for (let b = 0; b < bwB * bhB; b++){
+      const cov = blockDotPx[b] / (bs * bs);
+      texBlock[b] = (blockDots[b] >= 5 && cov >= 0.05 && cov <= 0.72) ? 1 : 0;
+    }
+    const seenB = new Uint8Array(bwB * bhB), regions = [];
+    for (let b0 = 0; b0 < bwB * bhB; b0++){
+      if (!texBlock[b0] || seenB[b0]) continue;
+      const stackB = [b0]; seenB[b0] = 1; let nB = 0;
+      let bx0 = bwB, bx1 = 0, by0 = bhB, by1 = 0;
+      while (stackB.length){
+        const b = stackB.pop(), by = (b / bwB) | 0, bx = b - by * bwB;
+        nB++; if (bx < bx0) bx0 = bx; if (bx > bx1) bx1 = bx;
+        if (by < by0) by0 = by; if (by > by1) by1 = by;
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]){
+          const xx = bx + dx, yy = by + dy;
+          if (xx < 0 || xx >= bwB || yy < 0 || yy >= bhB) continue;
+          const k = yy * bwB + xx;
+          if (texBlock[k] && !seenB[k]){ seenB[k] = 1; stackB.push(k); }
+        }
+      }
+      if (nB >= 10) regions.push({ x0: bx0 * bs, x1: Math.min(w - 1, (bx1 + 1) * bs - 1),
+        y0: by0 * bs, y1: Math.min(h - 1, (by1 + 1) * bs - 1), nB });
+    }
+    for (const rg of regions){
+      for (let y = rg.y0; y <= rg.y1; y++) for (let x = rg.x0; x <= rg.x1; x++) halfMask[y * w + x] = 1;
+      /* r9: base colour from DOT-sized components only. Averaging all
+         dotCand pixels let a red disc + green strip drag the mean hue
+         toward red, so red handwriting was never foreign-hue and the
+         circle/sun! survived as keep-art. */
+      let sr = 0, sg = 0, sb = 0, sn = 0;
+      for (const k of dc0.comps){
+        if (!isDot(k) || k.cx < rg.x0 || k.cx > rg.x1 || k.cy < rg.y0 || k.cy > rg.y1) continue;
+        sr += k.mr * k.area; sg += k.mg * k.area; sb += k.mb * k.area; sn += k.area;
+      }
+      if (sn < 250){
+        sr = 0; sg = 0; sb = 0; sn = 0;
+        for (let y = rg.y0; y <= rg.y1; y += 2) for (let x = rg.x0; x <= rg.x1; x += 2){
+          const i = y * w + x; if (!dotCand[i]) continue; const j = i * 4;
+          sr += sd[j]; sg += sd[j + 1]; sb += sd[j + 2]; sn++;
+        }
+      }
+      if (sn < 250) continue;
+      const baseHue = hueOf(sr / sn, sg / sn, sb / sn);
+      const baseSat = Math.max(sr, sg, sb) / sn - Math.min(sr, sg, sb) / sn;
+      const baseLum = 0.2126 * sr / sn + 0.7152 * sg / sn + 0.0722 * sb / sn;
+      const mgn = Math.max(3, Math.round(6 * s));
+      /* deviation ink split by class: foreign-hue ink and neutral
+         ink judge separately, because a combined mask bridges
+         through the dot field itself (dots are deviation-shaped)
+         and merges glyphs, caption and art into one component.
+         Neutral judging only on a saturated base: on a grey dot
+         field the dots themselves are neutral deviation. */
+      const devF = new Uint8Array(N), devN = new Uint8Array(N), devS = new Uint8Array(N);
+      for (let y = rg.y0 + mgn; y <= rg.y1 - mgn; y++) for (let x = rg.x0 + mgn; x <= rg.x1 - mgn; x++){
+        const i = y * w + x;
+        if (hard(i) || panelMask[i] || !inPaper(i) || (bandNear && bandNear[i])) continue;
+        const j = i * 4;
+        const hue = hueOf(sd[j], sd[j + 1], sd[j + 2]);
+        if (sSat[i] > 45 && hueDist(hue, baseHue) >= 42 && sLum[i] < 222) devF[i] = 1;
+        /* r10: same-hue ink (blue hand on blue dots) was in neither
+           deviation class and never judged */
+        else if (sSat[i] > 55 && hueDist(hue, baseHue) <= 40 && sLum[i] <= baseLum - 34) devS[i] = 1;
+        /* r9: neutral judging also on a GREY dot field (grey hand on
+           grey halftone was undiscriminated). Dots are removed by
+           size below; what remains glyph-sized is caption or hand,
+           separated by baseline regularity, not by colour. */
+        else if (sSat[i] < 38 && sLum[i] < (baseSat >= 30 ? 175 : 168)) devN[i] = 1;
+      }
+      const inRg = i => {
+        const y = (i / w) | 0, x = i - y * w;
+        return x >= rg.x0 + mgn && x <= rg.x1 - mgn && y >= rg.y0 + mgn && y <= rg.y1 - mgn;
+      };
+      const killMask = new Uint8Array(N), keepMask = new Uint8Array(N);
+      /* dot-lattice subtraction for neutral ink: isolated dot-sized
+         components are the base, remove them before judging so they
+         cannot bridge glyphs or inflate a caption component. */
+      for (const devX of [devN, devS]) { const dcN = compsOf(devX, inRg);
+        for (const k of dcN.comps){
+          if (!isDot(k)) continue;
+          for (let y = k.y0; y <= k.y1; y++) for (let x = k.x0; x <= k.x1; x++){
+            const i = y * w + x; if (dcN.lab[i] === k.id) devX[i] = 0;
+          }
+        } }
+      for (const dev of [devF, devN, devS]){
+        const dc = compsOf(dev, inRg);
+        const inkComps = dc.comps.filter(k => k.area >= 12 * s * s &&
+          (dev === devF || !isDot(k)));
+        const kill = judgeInner(inkComps, baseHue, Math.max(baseSat, 42), baseLum, stats.dbgH, false, 'half');
+        for (const k of inkComps){
+          const target = kill.has(k.id) ? killMask : keepMask;
+          if (kill.has(k.id)){ stats.halfKill++; stats.halfPx += k.area; }
+          else stats.halfKeep++;
+          for (let y = k.y0; y <= k.y1; y++) for (let x = k.x0; x <= k.x1; x++){
+            const i = y * w + x; if (dc.lab[i] === k.id) target[i] = 1;
+          }
+        }
+      }
+      stats.halfRegions++;
+      let period = Math.max(5, Math.round(9 * s)), bestOv = -1;
+      for (let lag = Math.max(4, Math.round(5 * s)); lag <= Math.round(18 * s); lag++){
+        let ov = 0, tot = 0;
+        for (let y = rg.y0; y + lag <= rg.y1; y += 2) for (let x = rg.x0; x <= rg.x1; x += 2){
+          const i = y * w + x; if (!dotCand[i]) continue; tot++;
+          if (dotCand[i + lag * w]) ov++;
+        }
+        if (tot && ov / tot > bestOv){ bestOv = ov / tot; period = lag; }
+      }
+      stats.halfPeriod = period;
+      const keepDil = dilate(keepMask, Math.max(1, Math.round(1.5 * s)));
+      const keepDil2 = dilate(keepMask, Math.max(2, Math.round(3.4 * s)));
+      const killDilH = dilate(killMask, Math.max(1, Math.round(1.5 * s)));
+      for (let y = rg.y0; y <= rg.y1; y++) for (let x = rg.x0; x <= rg.x1; x++){
+        const i = y * w + x;
+        if (hard(i) || panelMask[i] || (bandNear && bandNear[i])) continue;
+        const j = i * 4;
+        const fringeForeign = sSat[i] > 40 && hueDist(hueOf(sd[j], sd[j + 1], sd[j + 2]), baseHue) >= 40;
+        if (killMask[i] || (killDilH[i] && !keepMask[i] && (!dotCand[i] || fringeForeign || (sSat[i] < 45 && sLum[i] < 185)))){
+          let done = 0;
+          for (const dy of [period, -period, 2 * period, -2 * period]){
+            const yy = y + dy; if (yy < rg.y0 || yy > rg.y1) continue;
+            const q = yy * w + x; if (killMask[q] || keepMask[q]) continue;
+            const qj = q * 4;
+            d[j] = sd[qj]; d[j + 1] = sd[qj + 1]; d[j + 2] = sd[qj + 2];
+            done = 1; break;
+          }
+          if (!done){ d[j] = paper[0]; d[j + 1] = paper[1]; d[j + 2] = paper[2]; }
+          painted++;
+        } else if (dotCand[i] || keepMask[i] || keepDil[i] ||
+                   (keepDil2[i] && sLum[i] < 195 && sSat[i] < 62 && !killMask[i] && !fringeForeign)){
+          /* keepDil2 restores caption anti-alias fringe upstream ate */
+          d[j] = sd[j]; d[j + 1] = sd[j + 1]; d[j + 2] = sd[j + 2]; painted++;
+        }
+      }
+    }
+  }
+  /* ---------- 3. highlighter band residue ----------
+     Feathered edges and stroke tails leave tint just outside an
+     admitted band. Only tint pixels (light, saturated, no dark
+     source core, no guard/print, not panel base) hugging the band
+     blend toward paper; print beneath is never touched. Preset 1
+     sweeps a narrower, stronger-tint fringe than preset 2. */
+  if (bandMask){
+    /* ink under an admitted band: hlPost rebuilds dark glyphs
+       under film indiscriminately, reviving handwriting the main
+       pass had cleared (hl3 blue hand 0 -> 34% dark). Judge that
+       ink like panel inner ink against paper: regular aligned
+       rows are print beneath the band and stay protected exactly
+       as settled; coloured/grey/irregular ink is handwriting and
+       repaints to paper. Guard pixels never repaint. */
+    const bandDil = dilate(bandMask, Math.max(1, Math.round(2 * s)));
+    const ink = new Uint8Array(N);
+    for (let i = 0; i < N; i++)
+      ink[i] = (bandDil[i] && inPaper(i) && !hard(i) && !panelMask[i] &&
+        sLum[i] < 190) ? 1 : 0;
+    const bc = compsOf(ink, i => bandDil[i] === 1);
+    const inkComps = bc.comps.filter(k => k.area >= 14 * s * s);
+    const kill = judgeInner(inkComps, -1, 0, 250, stats.dbgB, true);
+    const killMask = new Uint8Array(N);
+    for (const k of inkComps){
+      if (!kill.has(k.id)){
+        /* r14: kept print under film carries the film tint (green
+           glyphs); de-tint tinted-dark kept ink toward neutral,
+           preserving luminance/form. Strongly coloured print
+           (mSS > 110) keeps its colour. */
+        if (k.mSS >= 35 && k.mSS <= 110 && k.mSL < 150)
+          for (let y = k.y0; y <= k.y1; y++) for (let x = k.x0; x <= k.x1; x++){
+            const i = y * w + x; if (bc.lab[i] !== k.id || hard(i)) continue;
+            const j = i * 4, g = oLum[i];
+            d[j] = g * 0.78 + d[j] * 0.22; d[j + 1] = g * 0.78 + d[j + 1] * 0.22;
+            d[j + 2] = g * 0.78 + d[j + 2] * 0.22; painted++;
+          }
+        continue;
+      }
+      stats.bandInkKill++; stats.bandInkPx += k.area;
+      for (let y = k.y0; y <= k.y1; y++) for (let x = k.x0; x <= k.x1; x++){
+        const i = y * w + x; if (bc.lab[i] === k.id) killMask[i] = 1;
+      }
+    }
+    const killDil = dilate(killMask, Math.max(2, Math.round(2.4 * s)));
+    for (let i = 0; i < N; i++){
+      if (!killDil[i] || hard(i)) continue;
+      const fringe12 = !killMask[i] && (isPreset2 ? (sLum[i] >= 186 && sLum[i] <= 226) : (sLum[i] >= 198 && sLum[i] <= 212));
+      if (guard && guard[i] && !(killMask[i] && sLum[i] >= 105) && !fringe12) continue;
+      if (!killMask[i] && oLum[i] < 150 && !fringe12) continue;
+      const j = i * 4;
+      d[j] = paper[0]; d[j + 1] = paper[1]; d[j + 2] = paper[2]; painted++;
+    }
+  }
+  if (bandMask){
+    const rad = Math.max(2, Math.round((isPreset2 ? 7 : 4) * s));
+    const near = dilate(bandMask, rad);
+    const satFloor = isPreset2 ? 34 : 48;
+    for (let i = 0; i < N; i++){
+      if (!near[i] || bandMask[i] || hard(i) || (guard && guard[i])) continue;
+      if (!inPaper(i) || panelMask[i]) continue;
+      if (oSat[i] < satFloor || oLum[i] < 168 || oLum[i] > 246) continue;
+      if (sLum[i] < 150) continue;
+      const j = i * 4;
+      const f = isPreset2 ? 0.82 : 0.62;
+      d[j]     = paper[0] * f + d[j]     * (1 - f);
+      d[j + 1] = paper[1] * f + d[j + 1] * (1 - f);
+      d[j + 2] = paper[2] * f + d[j + 2] * (1 - f);
+      stats.bandResPx++; painted++;
+    }
+  }
+  /* ---------- 3c. show-through film band sweep (r10) ----------
+     A saturated blue band over a print line is straight and solid
+     enough that hlPost calls it print-straight and never admits it
+     (r8 verdict: blue band sat 82 kept). Film over glyphs still
+     shows through: tinted dark glyph pixels inside the band bbox
+     and luminance variance a solid printed strip (text ON it,
+     neutral dark, uniform field) does not have. Only band-shaped
+     comps with that show-through, not paired stacked strips, not
+     panel/halftone base, clear here; ink inside is judged like
+     band ink, kept print de-tints to neutral, hand repaints paper. */
+  {
+    const candF = new Uint8Array(N);
+    for (let i = 0; i < N; i++)
+      candF[i] = (inPaper(i) && !hard(i) && !halfMask[i] &&
+        !(bandNear && bandNear[i]) && sSat[i] > 52 && sLum[i] > 118 && sLum[i] < 244) ? 1 : 0;
+    const fc = compsOf(candF, null);
+    const geo = fc.comps.filter(c => c.bw >= 150 * s && c.bh >= 14 * s && c.bh <= 92 * s &&
+      c.bw >= 2.2 * c.bh && c.fill >= 0.45 && c.mSL >= 138);
+    for (const c of geo){
+      let tintDark = 0, darkHole = 0, sL2 = 0;
+      for (let y = c.y0; y <= c.y1; y++) for (let x = c.x0; x <= c.x1; x++){
+        const i = y * w + x;
+        if (fc.lab[i] === c.id){ sL2 += sLum[i] * sLum[i];
+          if (sLum[i] < c.mSL - 42) tintDark++; }
+        else if (sLum[i] < 150) darkHole++;
+      }
+      const boxN = c.bw * c.bh;
+      const stdL = Math.sqrt(Math.max(0, sL2 / Math.max(1, c.area) - c.mSL * c.mSL));
+      const filmHue = hueOf(c.mr, c.mg, c.mb);
+      const tintFrac = tintDark / Math.max(1, c.area);
+      const paired = geo.some(o => o !== c &&
+        Math.max(o.y0 - c.y1, c.y0 - o.y1) <= 6 * s &&
+        Math.min(o.x1, c.x1) - Math.max(o.x0, c.x0) >= 0.4 * Math.min(o.bw, c.bw));
+      /* r11: blue/purple/pink both presets; yellow/green preset 2
+         only (preset-1 uncertain-band protect stays). Show-through
+         evidence distinguishes film over dark glyphs from printed
+         header bars (white holes, no dark show-through). */
+      const hueOk = (filmHue >= 195 && filmHue <= 355) ||
+        (isPreset2 && filmHue >= 32 && filmHue <= 168);
+      const admit = !paired && hueOk && c.mSS >= 58 &&
+        darkHole / boxN >= 0.028 && tintFrac >= 0.006 && stdL >= 7;
+      if (stats.dbgF.length < 24) stats.dbgF.push({ x: c.x0, y: c.y0, bw: c.bw, bh: c.bh,
+        fill: +c.fill.toFixed(2), mSL: Math.round(c.mSL), stdL: +stdL.toFixed(1),
+        tint: +tintFrac.toFixed(3), darkHole, paired: paired ? 1 : 0, admit: admit ? 1 : 0 });
+      if (!admit) continue;
+      stats.film10++;
+      const ink = new Uint8Array(N);
+      for (let y = c.y0; y <= c.y1; y++) for (let x = c.x0; x <= c.x1; x++){
+        const i = y * w + x;
+        ink[i] = (inPaper(i) && !hard(i) && sLum[i] < c.mSL - 34) ? 1 : 0;
+      }
+      const ic2 = compsOf(ink, i => { const y = (i / w) | 0, x = i - y * w;
+        return x >= c.x0 && x <= c.x1 && y >= c.y0 && y <= c.y1; });
+      const inkComps = ic2.comps.filter(k => k.area >= 14 * s * s);
+      const kill = judgeInner(inkComps, -1, 0, 250, stats.dbgB, true);
+      const killMask = new Uint8Array(N), keepMask = new Uint8Array(N);
+      for (const k of inkComps){
+        const target = kill.has(k.id) ? killMask : keepMask;
+        for (let y = k.y0; y <= k.y1; y++) for (let x = k.x0; x <= k.x1; x++){
+          const i = y * w + x; if (ic2.lab[i] === k.id) target[i] = 1;
+        }
+      }
+      const keepDil = dilate(keepMask, Math.max(1, Math.round(1.5 * s)));
+      for (let y = Math.max(0, c.y0 - 2); y <= Math.min(h - 1, c.y1 + 2); y++)
+      for (let x = Math.max(0, c.x0 - 2); x <= Math.min(w - 1, c.x1 + 2); x++){
+        const i = y * w + x, j = i * 4;
+        /* guard here is hlPost's printMask for the very band this
+           sweep re-judges; hard protect (guard 2) still refuses */
+        if (hard(i)) continue;
+        if (keepMask[i] || (keepDil[i] && sLum[i] < c.mSL - 20)){
+          const g = Math.max(0, Math.min(255, sLum[i] * 0.78));
+          d[j] = g; d[j + 1] = g; d[j + 2] = g; painted++;
+        } else if (fc.lab[i] === c.id || killMask[i] ||
+                   (sSat[i] > 40 && sLum[i] > 140 && y >= c.y0 && y <= c.y1 && x >= c.x0 && x <= c.x1)){
+          d[j] = paper[0]; d[j + 1] = paper[1]; d[j + 2] = paper[2];
+          stats.film10Px++; painted++;
+        }
+      }
+    }
+  }
+  /* ---------- 4. periodic printed grid restore (r9) ----------
+     Upstream erases coloured grid lines around a restored panel
+     (gridhl). A printed grid is periodic: many long straight
+     light-coloured lines at a regular pitch. Only erased source
+     pixels ON such lines restore; a single hand underline, ticks
+     and glyphs never form >=4 periodic long lines. */
+  {
+    const gridCand = new Uint8Array(N);
+    for (let i = 0; i < N; i++)
+      gridCand[i] = (inPaper(i) && !panelMask[i] && !halfMask[i] &&
+        !(bandNear && bandNear[i]) && sSat[i] > 42 && sLum[i] > 95 && sLum[i] < 222) ? 1 : 0;
+    const linePos = (horiz) => {
+      const lim = horiz ? h : w, span = horiz ? w : h, pos = [];
+      for (let t = 0; t < lim; t++){
+        let cnt = 0, run = 0, best = 0;
+        for (let u = 0; u < span; u++){
+          const i = horiz ? t * w + u : u * w + t;
+          if (gridCand[i]){ cnt++; run++; if (run > best) best = run; } else run = 0;
+        }
+        if (cnt >= 170 * s && best >= 130 * s) pos.push(t);
+      }
+      /* collapse thick lines to centres */
+      const centres = [];
+      for (const t of pos){
+        if (centres.length && t - centres[centres.length - 1].last <= 3 * s + 1){
+          const c0 = centres[centres.length - 1]; c0.sum += t; c0.n++; c0.last = t;
+        } else centres.push({ sum: t, n: 1, last: t });
+      }
+      return centres.map(c0 => Math.round(c0.sum / c0.n));
+    };
+    const periodic = (pos) => {
+      if (pos.length < 4) return false;
+      const gaps = [];
+      for (let k = 1; k < pos.length; k++) gaps.push(pos[k] - pos[k - 1]);
+      const med = gaps.slice().sort((a2, b2) => a2 - b2)[gaps.length >> 1];
+      if (med < 18 * s || med > 130 * s) return false;
+      return gaps.filter(g => Math.abs(g - med) <= Math.max(3, med * 0.18)).length >= gaps.length * 0.6;
+    };
+    const rows = linePos(true), cols = linePos(false);
+    const onLine = new Uint8Array(N);
+    const tol = Math.max(2, Math.round(2.2 * s));
+    if (periodic(rows)) for (const y of rows)
+      for (let yy = Math.max(0, y - tol); yy <= Math.min(h - 1, y + tol); yy++)
+        for (let x = 0; x < w; x++) onLine[yy * w + x] = 1;
+    if (periodic(cols)) for (const x of cols)
+      for (let xx = Math.max(0, x - tol); xx <= Math.min(w - 1, x + tol); xx++)
+        for (let y = 0; y < h; y++) onLine[y * w + xx] = 1;
+    if (periodic(rows) || periodic(cols)){
+      stats.gridRows = rows.length; stats.gridCols = cols.length;
+      /* dominant grid hue: band tint / tick ink sitting on a grid
+         line must not restore with the line */
+      const hueHist = new Float64Array(36);
+      for (let i = 0; i < N; i++){
+        if (!gridCand[i] || !onLine[i]) continue; const j = i * 4;
+        const hh = hueOf(sd[j], sd[j + 1], sd[j + 2]);
+        if (hh >= 0) hueHist[Math.floor(hh / 10) % 36]++;
+      }
+      let gridHue = -1, bestH = 0;
+      for (let k = 0; k < 36; k++) if (hueHist[k] > bestH){ bestH = hueHist[k]; gridHue = k * 10 + 5; }
+      stats.gridHue = gridHue;
+      for (let i = 0; i < N; i++){
+        if (!gridCand[i] || !onLine[i] || hard(i)) continue;
+        const jj = i * 4;
+        if (gridHue >= 0 && hueDist(hueOf(sd[jj], sd[jj + 1], sd[jj + 2]), gridHue) > 30) continue;
+        /* light grid ink only: saturated blue hand fringe on a grid
+           line (lab grid removed 87.0 -> 84.4) must not restore */
+        if (sSat[i] > 84 || sLum[i] < 150) continue;
+        const j = i * 4;
+        const curL = 0.2126 * d[j] + 0.7152 * d[j + 1] + 0.0722 * d[j + 2];
+        if (curL < 224) continue; /* only restore what upstream erased */
+        d[j] = sd[j]; d[j + 1] = sd[j + 1]; d[j + 2] = sd[j + 2];
+        stats.gridPx++; painted++;
+      }
+    }
+  }
+  /* ---------- 5. faint-print restore + ghost residue (r9) ----------
+     Faint small print (P.11 / Hint rows) is eaten upstream while
+     erased-pencil ghost at similar luminance must stay gone. Source
+     separates them: faint print is small,
+     and sits on one baseline cluster; ghost hand is soft (no core),
+     larger and baseline-irregular. Restore only sharp regular rows
+     upstream actually ate; then, preset 2 only (settled), sweep
+     soft neutral residue still below paper. Preset 1 ghost
+     behaviour unchanged. */
+  {
+    const paperL = 0.2126 * paper[0] + 0.7152 * paper[1] + 0.0722 * paper[2];
+    const rowStats = (comps, glyphLike) => {
+      for (const c of comps){
+        let peers = 0, aligned = 0; const bases = [], heights = [];
+        for (const o of comps){
+          if (o === c || !glyphLike(o)) continue;
+          if (Math.abs(o.cy - c.cy) > 11 * s) continue;
+          if (Math.max(o.x0 - c.x1, c.x0 - o.x1) > 320 * s) continue;
+          heights.push(o.bh);
+          if (Math.abs(o.bh - c.bh) > 0.45 * c.bh) continue;
+          peers++; bases.push(o.y1);
+          if (Math.abs(o.y1 - c.y1) <= 3 * s) aligned++;
+        }
+        let cluster = 0, clusterBase = c.y1;
+        for (const b of bases){ const n = bases.filter(v => Math.abs(v - b) <= 3 * s).length;
+          if (n > cluster){ cluster = n; clusterBase = b; } }
+        c.peers = peers; c.aligned = aligned; c.alTight = bases.filter(v=>Math.abs(v-c.y1)<=1.5*s).length;
+        c.clusterBase = clusterBase; c.clusterN = cluster;
+        c.descPeers = bases.filter(v => v - clusterBase > 3 * s && v - clusterBase <= 16 * s).length;
+        c.alignedEff = cluster + c.descPeers;
+        c.clusterFrac = peers ? cluster / peers : 0;
+        const mh = heights.length ? heights.reduce((a2, b2) => a2 + b2, 0) / heights.length : 0;
+        c.peerBhCV = mh ? Math.sqrt(heights.reduce((a2, b2) => a2 + (b2 - mh) * (b2 - mh), 0) / heights.length) / mh : 0;
+      }
+    };
+    const restored = new Uint8Array(N);
+    if (paperL >= 225){
+      const srcInk = new Uint8Array(N);
+      for (let i = 0; i < N; i++)
+        srcInk[i] = (inPaper(i) && !hard(i) && !panelMask[i] && !halfMask[i] &&
+          !(bandNear && bandNear[i]) && sSat[i] < 42 && sLum[i] > 88 && sLum[i] < 198) ? 1 : 0;
+      const sc = compsOf(srcInk, null);
+      const glyphLike = c => c.bh >= 9 * s && c.bh <= 34 * s && c.bw >= 3 * s && c.bw <= 36 * s && c.area >= 20 * s * s;
+      const glyphs = sc.comps.filter(glyphLike);
+      rowStats(glyphs, glyphLike);
+      for (const c of glyphs){
+        if (c.peers < 10 || c.clusterFrac < 0.62 || c.peerBhCV >= 0.24) continue;
+        /* small glyphs, many peers, one baseline, source not near-paper:
+           faint print. Ghost words are larger with few peers; bleed
+           sits nearer paper (mSL ~197) and is excluded by the cap. */
+        if (c.bh > 19 * s || c.bw > 16 * s || c.mSL > 188 || c.mSL < 100) continue; /* hand rows are larger glyphs */
+        /* only when upstream ate it: output much lighter than source */
+        let so = 0, sn2 = 0;
+        for (let y = c.y0; y <= c.y1; y++) for (let x = c.x0; x <= c.x1; x++){
+          const i = y * w + x; if (sc.lab[i] !== c.id) continue; const j = i * 4;
+          so += 0.2126 * d[j] + 0.7152 * d[j + 1] + 0.0722 * d[j + 2]; sn2++;
+        }
+        if (!sn2 || so / sn2 < c.mSL + 26) continue;
+        stats.faintRows++;
+        for (let y = c.y0; y <= c.y1; y++) for (let x = c.x0; x <= c.x1; x++){
+          const i = y * w + x; if (sc.lab[i] !== c.id) continue; const j = i * 4;
+          d[j] = sd[j]; d[j + 1] = sd[j + 1]; d[j + 2] = sd[j + 2];
+          restored[i] = 1; stats.faintPx++; painted++;
+        }
+      }
+      if (stats.dbgG9.length < 40)
+        for (const c of glyphs.slice(0, 40)) stats.dbgG9.push({ x: c.x0, y: c.y0, bw: c.bw, bh: c.bh,
+          peers: c.peers, cf: +c.clusterFrac.toFixed(2), cv: +c.peerBhCV.toFixed(2),
+          core: +c.coreFrac.toFixed(2), mSL: Math.round(c.mSL) });
+    }
+    /* r10 print-row restore: upstream eats parts of regular print
+       rows the faint pass cannot reach -- a bold title glyph
+       (halftone2 "The" -> "fhe") and a saturated blue printed
+       heading. Source row regularity is the evidence: many peers,
+       one baseline cluster, low height CV, most feet aligned.
+       Hand rows wander on all three and are not restored. Only
+       components upstream actually lightened restore, from source. */
+    if (paperL >= 225){
+      const panelDil = dilate(panelBoxMask, Math.max(2, Math.round(4 * s)));
+      const halfDil = dilate(halfMask, Math.max(2, Math.round(4 * s)));
+      const srcInk2 = new Uint8Array(N);
+      for (let i = 0; i < N; i++)
+        srcInk2[i] = (inPaper(i) && !hard(i) && !panelDil[i] && !halfDil[i] &&
+          !(bandNear && bandNear[i]) && sLum[i] < 196 &&
+          (sSat[i] < 50 || sLum[i] < 150)) ? 1 : 0;
+      const sc2 = compsOf(srcInk2, null);
+      const glyphLike2 = c => c.bh >= 9 * s && c.bh <= 60 * s && c.bw >= 3 * s &&
+        c.bw <= 52 * s && c.area >= 20 * s * s;
+      const glyphs2 = sc2.comps.filter(glyphLike2);
+      rowStats(glyphs2, glyphLike2);
+      for (const c of glyphs2){
+        const descFoot = c.y1 - (c.clusterBase ?? c.y1);
+        const shortHead12 = c.peers>=1 && c.peers<=5 && c.bh>=18*s && c.bh<=60*s && c.mSS>=65 && c.mSL<=100 && c.clusterFrac>=0.99 && c.peerBhCV<=0.35 && (c.alTight>=1 || (c.peers>=3 && descFoot > 3*s && descFoot <= 0.45*c.bh));
+        const descRow = c.peers >= 10 && c.clusterN >= 7 && c.alignedEff >= c.peers * 0.7 && c.mSS >= 55;
+        if (!shortHead12 && ((c.peers < 10 && !(c.bh >= 30 * s && c.peers >= 5)) || (c.clusterFrac < 0.8 && !descRow) || (c.peerBhCV >= 0.19 && !(descRow && c.peerBhCV < 0.32)) ||
+            (c.aligned < c.peers * 0.65 && !(descRow && c.alignedEff >= c.peers * 0.65)) || c.mSL > 172)) continue;
+        let so = 0, sn2 = 0, surv = 0;
+        for (let y = c.y0; y <= c.y1; y++) for (let x = c.x0; x <= c.x1; x++){
+          const i = y * w + x; if (sc2.lab[i] !== c.id) continue; const j = i * 4;
+          const curL = 0.2126 * d[j] + 0.7152 * d[j + 1] + 0.0722 * d[j + 2];
+          so += curL; sn2++; if (curL < 190) surv++;
+        }
+        if (stats.dbgPR.length < 60) stats.dbgPR.push({ x: c.x0, y: c.y0, bw: c.bw, bh: c.bh,
+          peers: c.peers, al: c.aligned, cf: +c.clusterFrac.toFixed(2), cv: +c.peerBhCV.toFixed(2),
+          mSL: Math.round(c.mSL), mSS: Math.round(c.mSS), out: sn2 ? Math.round(so / sn2) : 0,
+          surv: sn2 ? +(surv / sn2).toFixed(2) : 0 });
+        if (!sn2 || so / sn2 < c.mSL + ((c.mSS >= 55 && c.bh >= 18*s) ? 8 : 24)) continue;
+        if (surv / sn2 < 0.10 && c.mSL >= 88) continue; /* fully gone + not dark print: ambiguous */
+        for (let y = c.y0; y <= c.y1; y++) for (let x = c.x0; x <= c.x1; x++){
+          const i = y * w + x; if (sc2.lab[i] !== c.id) continue; const j = i * 4;
+          d[j] = sd[j]; d[j + 1] = sd[j + 1]; d[j + 2] = sd[j + 2];
+          restored[i] = 1; stats.printRowPx++; painted++;
+        }
+        /* r11 glyph-blob repair: inside a restored large glyph's
+           bbox only, source ink pixels upstream lightened (fringe
+           stems) restore too; bbox never expands, hand titles
+           never reach here (peers/cluster/CV gates above). */
+        if ((c.bh >= 26 * s && c.mSS >= 40) || (c.bh>=14*s && c.mSS>=55 && (c.peers>=8||shortHead12))) for (let y = c.y0; y <= c.y1; y++) for (let x = c.x0; x <= c.x1; x++){
+          const i = y * w + x; if (restored[i] || hard(i)) continue; const j = i * 4;
+          if (sLum[i] >= 205 || (sSat[i] >= 50 && sLum[i] >= 165)) continue;
+          const curL = 0.2126 * d[j] + 0.7152 * d[j + 1] + 0.0722 * d[j + 2];
+          if (curL < sLum[i] + 10) continue;
+          d[j] = sd[j]; d[j + 1] = sd[j + 1]; d[j + 2] = sd[j + 2];
+          restored[i] = 1; stats.printRowPx++; painted++;
+        }
+      }
+    }
+    if (isPreset2 && paperL >= 225){
+      const cand = new Uint8Array(N);
+      for (let i = 0; i < N; i++){
+        if (!inPaper(i) || hard(i) || (guard && guard[i]) || panelMask[i] || halfMask[i] ||
+            restored[i] || (bandNear && bandNear[i])) continue;
+        const j = i * 4;
+        const curL = 0.2126 * d[j] + 0.7152 * d[j + 1] + 0.0722 * d[j + 2];
+        const curS = Math.max(d[j], d[j + 1], d[j + 2]) - Math.min(d[j], d[j + 1], d[j + 2]);
+        cand[i] = (curL > 172 && curL < paperL - 6 && curS < 34 &&
+                   sLum[i] < paperL - 16 && sSat[i] < 55) ? 1 : 0;
+      }
+      const gc = compsOf(cand, null);
+      const glyphLike = c => c.bh >= 9 * s && c.bh <= 36 * s && c.bw >= 3 * s && c.bw <= 36 * s && c.area >= 20 * s * s;
+      const glyphs = gc.comps.filter(glyphLike);
+      rowStats(glyphs, glyphLike);
+      for (const c of gc.comps){
+        if (c.area < 40 * s * s || c.fill > 0.62 || c.bw > 380 * s || c.bh > 190 * s) continue;
+        if (c.x0 <= 1 || c.y0 <= 1 || c.x1 >= w - 2 || c.y1 >= h - 2) continue;
+        /* faint-print refusal: regular sharp row stays */
+        if (glyphLike(c) && c.peers >= 5 && c.clusterFrac >= 0.6) continue;
+        stats.ghost9++; stats.ghost9Px += c.area;
+        for (let y = c.y0; y <= c.y1; y++) for (let x = c.x0; x <= c.x1; x++){
+          const i = y * w + x; if (gc.lab[i] !== c.id) continue; const j = i * 4;
+          d[j]     = paper[0] * 0.88 + d[j]     * 0.12;
+          d[j + 1] = paper[1] * 0.88 + d[j + 1] * 0.12;
+          d[j + 2] = paper[2] * 0.88 + d[j + 2] * 0.12;
+          painted++;
+        }
+      }
+    }
+    /* r10 dark ghost fragments: preset-2 residue inside answer
+       boxes can be darker than the soft sweep's floor (ghost7
+       box 2 fragments, output lum <172). Source separates ghost
+       from print: no dark core, mean source lum >=92, irregular
+       or few peers. Regular faint-print rows refuse; black print
+       punctuation has a core and refuses. Preset 2 only. */
+    if (isPreset2 && paperL >= 225){
+      const cand2 = new Uint8Array(N);
+      for (let i = 0; i < N; i++){
+        if (!inPaper(i) || hard(i) || (guard && guard[i]) || panelMask[i] || halfMask[i] ||
+            restored[i] || (bandNear && bandNear[i])) continue;
+        const j = i * 4;
+        const curL = 0.2126 * d[j] + 0.7152 * d[j + 1] + 0.0722 * d[j + 2];
+        const curS = Math.max(d[j], d[j + 1], d[j + 2]) - Math.min(d[j], d[j + 1], d[j + 2]);
+        cand2[i] = (curL > 84 && curL < 208 && curS < 42 &&
+                    sLum[i] > 84 && sLum[i] < 212 && sSat[i] < 58) ? 1 : 0;
+      }
+      const gc2 = compsOf(cand2, null);
+      const glyphLike3 = c => c.bh >= 9 * s && c.bh <= 40 * s && c.bw >= 3 * s &&
+        c.bw <= 40 * s && c.area >= 20 * s * s;
+      const glyphs3 = gc2.comps.filter(glyphLike3);
+      rowStats(glyphs3, glyphLike3);
+      for (const c of gc2.comps){
+        if (c.area < 25 * s * s || c.area > 3400 * s * s || c.fill > 0.62 ||
+            c.bw > 150 * s || c.bh > 58 * s) continue;
+        if (c.x0 <= 1 || c.y0 <= 1 || c.x1 >= w - 2 || c.y1 >= h - 2) continue;
+        if (c.coreFrac > 0.10 || c.mSL < 88) continue;
+        if (glyphLike3(c) && (c.bh<=20*s && c.bw<=18*s && c.peers >= 5 && c.clusterFrac >= 0.6) || (c.peers>=8 && c.clusterFrac>=0.8)) continue;
+        stats.ghostDark++; stats.ghost9Px += c.area;
+        for (let y = c.y0; y <= c.y1; y++) for (let x = c.x0; x <= c.x1; x++){
+          const i = y * w + x; if (gc2.lab[i] !== c.id || (guard && guard[i] && sLum[i] < 105)) continue; const j = i * 4;
+          d[j]     = paper[0] * 0.97 + d[j]     * 0.03;
+          d[j + 1] = paper[1] * 0.97 + d[j + 1] * 0.03;
+          d[j + 2] = paper[2] * 0.97 + d[j + 2] * 0.03;
+          painted++;
+        }
+      }
+    }
+  }
+  /* r11 halftone outside-art hand (preset 2): black hand just
+     outside the art box was skipped by box proximity; preset 1
+     keeps it by design. Irregular dark glyphs near (not in) the
+     halftone region repaint paper; regular caption/print rows
+     refuse via regularRow. */
+  if (isPreset2 && (0.2126*paper[0]+0.7152*paper[1]+0.0722*paper[2]) >= 225){
+    const nearHalf = dilate(halfMask, Math.max(4, Math.round(170 * s)));
+    const cand3 = new Uint8Array(N);
+    for (let i = 0; i < N; i++){
+      if (halfMask[i] || panelMask[i] || hard(i) || (bandNear && bandNear[i])) continue;
+      const j = i * 4;
+      const curL = 0.2126 * d[j] + 0.7152 * d[j + 1] + 0.0722 * d[j + 2];
+      cand3[i] = (curL < 205 && sLum[i] < 205) ? 1 : 0;
+    }
+    const oc = compsOf(cand3, null);
+    const glyphLike4 = c => c.bh >= 12 * s && c.bh <= 52 * s && c.bw >= 3 * s &&
+      c.bw <= 60 * s && c.area >= 25 * s * s;
+    const glyphs4 = oc.comps.filter(glyphLike4);
+    /* row stats inline (rowStats is scoped to section 5) */
+    for (const c of glyphs4){
+      let peers = 0, aligned = 0; const bases = [], heights = [];
+      for (const o of glyphs4){
+        if (o === c || Math.abs(o.cy - c.cy) > 13 * s) continue;
+        if (Math.max(o.x0 - c.x1, c.x0 - o.x1) > 300 * s) continue;
+        heights.push(o.bh);
+        if (Math.abs(o.bh - c.bh) > 0.45 * c.bh) continue;
+        peers++; bases.push(o.y1);
+        if (Math.abs(o.y1 - c.y1) <= 3 * s) aligned++;
+      }
+      let cluster = 0;
+      for (const b of bases) cluster = Math.max(cluster, bases.filter(v => Math.abs(v - b) <= 3 * s).length);
+      c.peers = peers; c.aligned = aligned;
+      c.clusterFrac = peers ? cluster / peers : 0;
+      const mh = heights.length ? heights.reduce((a2, b2) => a2 + b2, 0) / heights.length : 0;
+      c.peerBhCV = mh ? Math.sqrt(heights.reduce((a2, b2) => a2 + (b2 - mh) * (b2 - mh), 0) / heights.length) / mh : 0;
+      c.regularRow = peers >= 3 && aligned >= Math.max(3, peers * 0.6);
+      const same = glyphs4.filter(o=>o!==c&&Math.abs(o.cy-c.cy)<=13*s&&Math.max(o.x0-c.x1,c.x0-o.x1)<=300*s&&Math.abs(o.mSL-c.mSL)<=40&&Math.abs(o.bh-c.bh)<=0.45*c.bh);
+      c.samePeers = same.length;
+      let sc2 = 0; for (const o of same) sc2 = Math.max(sc2, same.filter(v=>Math.abs(v.y1-o.y1)<=3*s).length);
+      c.sameClusterFrac = same.length ? sc2 / same.length : 0;
+      c.sameAligned = same.filter(o=>Math.abs(o.y1-c.y1)<=3*s).length;
+    }
+    for (const c of glyphs4){
+      let near12=0; for(let y=c.y0;y<=c.y1;y++)for(let x=c.x0;x<=c.x1;x++) if(nearHalf[y*w+x]) near12++;
+      if(!near12) continue;
+      const sameIrreg = c.samePeers >= 4 && c.sameClusterFrac < 0.55 && c.sameAligned < c.samePeers * 0.5;
+      if ((c.clusterFrac >= 0.62 || c.aligned >= Math.max(3,c.peers*0.6)) && !sameIrreg) continue;
+      const row12=(c.peers>=4&&c.peers<=16&&c.bh>=22*s&&(c.mSL>=48||c.mSS>=55)&&((c.clusterFrac<0.55&&c.aligned<c.peers*0.5)||sameIrreg)) ||
+        (c.peers>=4&&c.peers<=16&&c.bh>=24*s&&c.mSL<48&&c.clusterFrac<0.55&&c.aligned<c.peers*0.5&&c.peerBhCV>=0.08);
+      const bases12=glyphs4.filter(o=>o!==c&&Math.abs(o.cy-c.cy)<=13*s).map(o=>o.y1);
+      const spread12=bases12.length?Math.max(...bases12,c.y1)-Math.min(...bases12,c.y1):0;
+      const short12=c.peers>=2&&c.peers<=3&&c.bh>=24*s&&spread12>=7*s&&c.peerBhCV>=0.13;
+      if(!row12&&!short12) continue;
+      stats.halfOut = (stats.halfOut || 0) + 1;
+      const dil = Math.max(1, Math.round(1.6 * s));
+      for (let y = Math.max(0, c.y0 - dil); y <= Math.min(h - 1, c.y1 + dil); y++)
+      for (let x = Math.max(0, c.x0 - dil); x <= Math.min(w - 1, c.x1 + dil); x++){
+        const i = y * w + x; if (oc.lab[i] !== c.id && !(sLum[i] < 205)) continue;
+        if (hard(i) || (guard && guard[i] && sLum[i]<105)) continue;
+        const j = i * 4;
+        d[j] = paper[0]; d[j + 1] = paper[1]; d[j + 2] = paper[2]; painted++;
+      }
+    }
+    /* single arc/tick outside art, any colour */
+    for(const c of oc.comps){ if(c.area<120*s*s||c.fill>0.32||(c.bw<55*s&&c.bh<55*s))continue; let n12=0;for(let y=c.y0;y<=c.y1;y++)for(let x=c.x0;x<=c.x1;x++)if(nearHalf[y*w+x]&&!halfMask[y*w+x])n12++; if(n12<c.area*0.5)continue; stats.halfOut=(stats.halfOut||0)+1; for(let y=c.y0;y<=c.y1;y++)for(let x=c.x0;x<=c.x1;x++){const i=y*w+x;if(oc.lab[i]!==c.id||hard(i))continue;const j=i*4;d[j]=paper[0];d[j+1]=paper[1];d[j+2]=paper[2];painted++;} }
+  }
+  if (painted) ctx.putImageData(im, 0, 0);
+  stats.ms = Math.round((typeof performance !== 'undefined' ? performance.now() : 0) - t0);
+  return stats;
+}
+
 function processPage(p, srcOverride){
   const src = srcOverride || p.work, st = p.settings;
   const w = src.width, h = src.height, N = w * h;
@@ -6263,6 +7691,7 @@ function processPage(p, srcOverride){
   const bgF = st.edgeShadow ? estimateBGClosed(bgSrc, 9, 1) : null;
   const bfd = bgF ? bgF.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, w, h).data : null;
   const edgeW = Math.max(10, Math.round(Math.min(w, h) * 0.10));
+  if (globalThis.__procProg) __procProg(12);
   // 1) flatten illumination
   const flat = new Uint8ClampedArray(N * 4);
   const mask = new Float32Array(N);
@@ -7307,6 +8736,7 @@ function processPage(p, srcOverride){
       }
     } catch(e){}
   }
+  if (globalThis.__procProg) __procProg(38);
   // 2) neutral pens (pencil / black pen): protect dark print cores and their
   //    anti-aliased edges, so printed glyphs are not eroded with the strokes.
   //    Colour-only selections get a softer version: the mask is damped near
@@ -8127,6 +9557,7 @@ function processPage(p, srcOverride){
       .map(k => ({ k, pct: Math.round(buckets[k] / removed * 100) }));
     p.lastStats = { removed: N ? removed / N * 100 : 0, ink };
   }
+  if (globalThis.__procProg) __procProg(58);
   // 3) erase: OpenCV inpaint when available, else whiten toward local paper
   // paper colour target: a fixed tone (pure white / cream) or the local
   // paper estimate ('orig' keeps the photographed paper colour)
@@ -8250,7 +9681,7 @@ function processPage(p, srcOverride){
              paler than the median); repaint paper, border centre
              row untouched. */
           const darkTick = !(tp & 0x1000000) && medL < 135 && penDom2 < 28 &&
-            flatL < medL - ((st.cleanProfile==='deep' || (st.strength===58 && st.print===55 && st.sensN===120)) ? 38 : 45); /* r18a p1 stricter */
+            flatL < medL - (st.cleanProfile==='deep' ? 38 : 45); /* r18a p1 stricter */
           if (penDom2 >= 28 || gap || offCentreTick || neutralTick || darkTick){
             if ((tp & 0x1000000) || gap){ d2[j] = mr; d2[j+1] = mg; d2[j+2] = mb; }
             else if (medL < 120) { const pc2 = paperAt(j); d2[j] = pc2[0]; d2[j+1] = pc2[1]; d2[j+2] = pc2[2]; }
@@ -8456,6 +9887,7 @@ function processPage(p, srcOverride){
     }
     bx5.putImageData(im5, 0, 0);
   }
+  if (globalThis.__procProg) __procProg(68);
   // 4) print darkness (gamma) + output mode
   const bx = base.getContext('2d', { willReadFrequently: true });
   const img = bx.getImageData(0, 0, w, h), od = img.data;
@@ -8581,7 +10013,7 @@ function processPage(p, srcOverride){
   if ((photoW || artW || cpW) && st.out !== 'bw'){
     const bx7 = base.getContext('2d', { willReadFrequently: true });
     const im7 = bx7.getImageData(0, 0, w, h), d7 = im7.data;
-    const isPreset2 = st.cleanProfile === 'deep' || (st.strength === 58 && st.print === 55 && st.sensN === 120 && st.sensR === 150 && st.sensB === 150);
+    const isPreset2 = st.cleanProfile === 'deep';
     for (let i = 0; i < N; i++){
       /* v0.91e: geometry-confirmed handwriting never restores —
          the Doctors cursive sits inside the pink blotch's false
@@ -8758,6 +10190,7 @@ function processPage(p, srcOverride){
   // 4b) printed-line thickness: positive fattens print strokes (faint
   //     photocopies), negative slims them (over-inked scans)
   if (st.strokeW) applyStrokeWidth(base, st.strokeW, PT, bg);
+  if (globalThis.__procProg) __procProg(74);
   // 5) optional denoise (half-scale blend) + sharpen (3x3 convolution)
   if (st.denoise > 0) applyDenoise(base, st.denoise);
   if (st.sharpen > 0) applySharpen(base, st.sharpen);
@@ -8992,12 +10425,17 @@ function processPage(p, srcOverride){
       for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) guard[y * w + x] = 2;
     }
   }
+  if (globalThis.__procProg) __procProg(80);
   try{ p.topoStats=topoPost(base,w,h,pW,PT,guard,sd,st); }catch(e){ p.topoStats={error:String(e&&e.message||e)}; }
   try{ p.r8Stats=r8Post(base,w,h,pW,PT,guard,sd,st); }catch(e){ p.r8Stats={error:String(e&&e.message||e)}; }
   try{ p.trialStats=trialPost(base,w,h,pW,PT,guard,sd,st); if(p.paperInfo)p.paperInfo.trial=p.trialStats; }catch(e){ p.trialStats={error:String(e&&e.message||e)}; }
   try{ p.hlStats=hlPost(base,w,h,pW,PT,guard,sd,st); }catch(e){ p.hlStats={error:String(e&&e.message||e)}; }
   try{ const pm=p.hlStats&&p.hlStats.printMask; if(pm){ if(!guard)guard=pm; else for(let i=0;i<N;i++) if(pm[i])guard[i]=1; } }catch(e){}
+  if (globalThis.__procProg) __procProg(93);
+  try{ p.residStats=residPost(base,w,h,pW,PT,guard,sd,st); }catch(e){ p.residStats={error:String(e&&e.message||e)}; }
+  if (globalThis.__procProg) __procProg(96);
   try{ p.paperStats=paperFillPost(base,w,h,pW,PT,guard,sd,st); }catch(e){ p.paperStats={error:String(e&&e.message||e)}; }
+  try{ p.layerStats=layerPost(base,w,h,pW,PT,guard,sd,st,p.hlStats&&p.hlStats.bandMask); }catch(e){ p.layerStats={error:String(e&&e.message||e)}; }
   /* r19: gray/bw conversion LAST — post passes work in colour and
      must not write colour/grey back into a bw/gray output */
   if (st.out && st.out !== 'color'){
@@ -9011,6 +10449,129 @@ function processPage(p, srcOverride){
   }
   return base;
 }
+/* r7: processPage off the main thread. The cleaning pipeline is a
+   pure function of (pixels, settings, regions, OCR symbols) plus
+   canvas scratch space, so it runs in an inline Blob worker built
+   from the same function sources the page itself uses -- one
+   codebase, no duplicated pipeline to drift. OffscreenCanvas
+   stands in for mkCanvas; window=self satisfies the feature-flag
+   reads (all default-off in the worker). OpenCV Telea stays on
+   the main thread: when cv is wanted+ready the sync path runs,
+   exactly as before. Any worker failure (old Safari without
+   OffscreenCanvas-in-worker, Blob worker blocked, crash) falls
+   back to the synchronous path for that page and disables the
+   worker for the session. Progress comes from __procProg stage
+   hooks inside processPage; cancel terminates the worker (the
+   previous result stays on screen) and a fresh worker is built
+   lazily for the next run. */
+let _procWorker = null, _procWorkerOff = false, _procSeq = 0, _procBusyId = 0;
+const _procPending = new Map();
+function procWorkerSource(){
+  const fns = [estimateSkew, detectCrop, fitPaperQuad, isFullQuad, solve8, warpPerspective,
+    detectPaper, paperWeight, estimateBG, estimateBGClosed, dilateMask, inkScore,
+    tryInpaint, blackFactorMap, sdLumSat, cclStack, topoPost, photoCoach, r8Post, trialPost, hlPost,
+    residPost, layerPost, paperFillPost, applyStrokeWidth, applyDenoise, applySharpen, processPage];
+  return "'use strict';\nconst window = self;\n" +
+    "const clamp = (v, a, b) => v < a ? a : (v > b ? b : v);\n" +
+    "const mkCanvas = (w, h) => { const c = new OffscreenCanvas(Math.max(1, Math.round(w)), Math.max(1, Math.round(h))); c.getContext('2d', { willReadFrequently: true }); return c; };\n" +
+    "let cvWanted = false, cvState = 'off';\n" +
+    "const _paperWeightCache = new WeakMap();\n" +
+    "const _sdLumSatCache = new WeakMap(); let _cclStackBuf = null;\n" +
+    "let CUSTOM_INK = " + JSON.stringify(typeof CUSTOM_INK !== 'undefined' ? CUSTOM_INK : null) + ";\n" +
+    "const TRIAL = " + JSON.stringify(TRIAL) + ";\n" +
+    fns.map(f => f.toString()).join("\n") + "\n" +
+    "onmessage = e => { const m = e.data; try {\n" +
+    "  globalThis.__procProg = n => postMessage({ id: m.id, prog: n });\n" +
+    "  const src = new OffscreenCanvas(m.w, m.h);\n" +
+    "  src.getContext('2d', { willReadFrequently: true }).putImageData(new ImageData(new Uint8ClampedArray(m.buf), m.w, m.h), 0, 0);\n" +
+    "  const p = { settings: m.settings, regions: m.regions || [], ocrSymbols: m.ocrSymbols || null,\n" +
+    "              work: { width: m.workW, height: m.workH } };\n" +
+    "  const out = processPage(p, src);\n" +
+    "  const od = out.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, out.width, out.height);\n" +
+    "  const stats = { paperInfo: p.paperInfo, paperWhite: p.paperWhite, lowT: p.lowT, lowLight: p.lowLight,\n" +
+    "    guardStats: p.guardStats, topoStats: p.topoStats, r8Stats: p.r8Stats, trialStats: p.trialStats,\n" +
+    "    hlStats: p.hlStats && { bands: p.hlStats.bands, labelPx: p.hlStats.labelPx },\n" +
+    "    residStats: p.residStats, layerStats: p.layerStats, paperStats: p.paperStats, lastStats: p.lastStats,\n" +
+    "    handPct: p.handPct, noiseSigma: p.noiseSigma, gridPeaks: p.gridPeaks };\n" +
+    "  postMessage({ id: m.id, ok: 1, w: out.width, h: out.height, buf: od.data.buffer, stats }, [od.data.buffer]);\n" +
+    "} catch (err) { postMessage({ id: m.id, ok: 0, error: String(err && err.message || err) }); } };\n";
+}
+function procWorkerGet(){
+  if (_procWorkerOff) return null;
+  if (_procWorker) return _procWorker;
+  try {
+    if (typeof Worker === 'undefined' || typeof OffscreenCanvas === 'undefined') throw new Error('no worker canvas');
+    const url = URL.createObjectURL(new Blob([procWorkerSource()], { type: 'text/javascript' }));
+    const wk = new Worker(url);
+    wk.onmessage = e => {
+      const m = e.data, pend = _procPending.get(m.id);
+      if (!pend) return;
+      if (m.prog != null){ if (pend.onProg) pend.onProg(m.prog); return; }
+      _procPending.delete(m.id);
+      if (_procBusyId === m.id) _procBusyId = 0;
+      if (m.ok) pend.resolve(m); else pend.reject(new Error(m.error || 'worker failed'));
+    };
+    wk.onerror = () => {
+      _procWorkerOff = true;
+      try { wk.terminate(); } catch (e) {}
+      if (_procWorker === wk) _procWorker = null;
+      for (const [id, pend] of _procPending){ _procPending.delete(id); pend.reject(new Error('worker error')); }
+      _procBusyId = 0;
+    };
+    _procWorker = wk;
+    return wk;
+  } catch (e){ _procWorkerOff = true; return null; }
+}
+/* Cancel the in-flight worker run, if any. Returns true when a run
+   was actually cancelled; the caller's promise rejects with
+   __cancelled so it can keep the previous result quietly. */
+function procCancel(){
+  if (!_procWorker || !_procBusyId) return false;
+  const pend = _procPending.get(_procBusyId);
+  _procPending.delete(_procBusyId); _procBusyId = 0;
+  try { _procWorker.terminate(); } catch (e) {}
+  _procWorker = null; /* rebuilt lazily; not a failure, keep enabled */
+  if (pend){ const err = new Error('cancelled'); err.__cancelled = true; pend.reject(err); }
+  return true;
+}
+function procWorkerUsable(){
+  return !_procWorkerOff && typeof Worker !== 'undefined' && typeof OffscreenCanvas !== 'undefined' &&
+         !(typeof cvWanted !== 'undefined' && cvWanted && cvState === 'ready');
+}
+/* Async twin of processPage(p, src): same result canvas, computed
+   in the worker when possible. Falls back to the synchronous
+   pipeline on any worker problem (except user cancel). */
+async function processPageAsync(p, src, onProg){
+  const wk = procWorkerUsable() ? procWorkerGet() : null;
+  if (!wk) return processPage(p, src);
+  const w = src.width, h = src.height;
+  let buf;
+  try {
+    buf = src.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, w, h).data.buffer.slice(0);
+  } catch (e){ return processPage(p, src); }
+  const id = ++_procSeq; _procBusyId = id;
+  try {
+    const m = await new Promise((resolve, reject) => {
+      _procPending.set(id, { resolve, reject, onProg });
+      wk.postMessage({ id, w, h, buf, settings: p.settings, regions: p.regions || [],
+        ocrSymbols: p.ocrSymbols || null,
+        workW: p.work ? p.work.width : w, workH: p.work ? p.work.height : h }, [buf]);
+    });
+    const out = mkCanvas(m.w, m.h);
+    out.getContext('2d', { willReadFrequently: true })
+       .putImageData(new ImageData(new Uint8ClampedArray(m.buf), m.w, m.h), 0, 0);
+    if (m.stats) for (const k of Object.keys(m.stats)) if (m.stats[k] !== undefined) p[k] = m.stats[k];
+    p.procRoute = 'worker';
+    return out;
+  } catch (e){
+    if (e && e.__cancelled) throw e;
+    _procWorkerOff = true; /* one failure disables for the session */
+    p.procError = String(e && e.message || e);
+    p.procRoute = 'sync-fallback';
+    return processPage(p, src);
+  }
+}
+
 /* Morphological print thickness: thicken blends paper pixels touching a
    dark core toward that core; thin blends edge-of-stroke dark pixels
    toward paper. One pass over 4-neighbours — cheap and edge-safe. */
@@ -9397,13 +10958,16 @@ function scheduleProcess(immediate){
     if (p.result && p.resultKey === key) { renderStage(); return; }
     const token = ++procToken;
     showBusy(true);
-    setTimeout(() => {
+    $('#busyCancel').hidden = false;
+    setTimeout(async () => {
       if (token !== procToken) return;
       try {
         const srcC = previewSource(p);
         p.resultPreview = srcC !== p.work;
         const t0 = performance.now();
-        p.result = processPage(p, srcC);
+        p.result = await processPageAsync(p, srcC, n => {
+          if (token === procToken) $('#busyMsg').textContent = T('processing') + ' ' + n + '%';
+        });
         p.perfMs = Math.round(performance.now() - t0);
         p.perfRes = { w: srcC.width, h: srcC.height, full: !p.resultPreview };
         if (p.perfMs > 1100 && previewMax > 1000) previewMax -= 250;
@@ -9413,8 +10977,8 @@ function scheduleProcess(immediate){
         updateUndoBtns();
         if (p.resultPreview) setStatus(T('previewNote'));
       }
-      catch(e){ errStatus(e); }
-      showBusy(false);
+      catch(e){ if (e && e.__cancelled) setStatus(T('cancelled')); else errStatus(e); }
+      if (token === procToken){ $('#busyCancel').hidden = true; showBusy(false); }
       try { renderStage(); renderThumbs(); showStats(p); } catch(e){ errStatus(e); }
     }, 30);
   } catch(e){ errStatus(e); showBusy(false); } };
@@ -9427,7 +10991,9 @@ async function ensureProcessed(p){
   else if (p.fullResult && p.fullKey === key) base = p.fullResult;
   else {
     const t0 = performance.now();
-    p.fullResult = processPage(p, p.work);
+    p.fullResult = await processPageAsync(p, p.work, n => {
+      const bm = $('#busyMsg'); if (bm && !$('#busy').hidden) bm.textContent = T('processing') + ' ' + n + '%';
+    });
     p.perfMs = Math.round(performance.now() - t0);
     p.perfRes = { w: p.work.width, h: p.work.height, full: true };
     p.fullKey = key;
@@ -9782,12 +11348,12 @@ $('#tglCV').addEventListener('click', async e => {
 });
 /* batch jobs: progress in the busy overlay + a working cancel button */
 const batchState = { cancel: false };
-$('#busyCancel').addEventListener('click', () => { batchState.cancel = true; });
+$('#busyCancel').addEventListener('click', () => { batchState.cancel = true; procCancel(); });
 /* (its label is localised by applyLang) */
-function processPreviewPage(o){
+async function processPreviewPage(o){
   const srcC = previewSource(o);
   o.resultPreview = srcC !== o.work;
-  o.result = processPage(o, srcC);
+  o.result = await processPageAsync(o, srcC);
   o.resultKey = settingsKey(o);
   o.fullResult = null; o.fullKey = '';
   /* v1.4: strokes are resolution-independent records — kept on purpose */
@@ -9805,8 +11371,8 @@ $('#btnApplyAll').addEventListener('click', async () => {
       await new Promise(r => setTimeout(r, 10));
       try {
         if (o !== p){ o.settings = JSON.parse(JSON.stringify(p.settings)); o.resultKey = ''; }
-        processPreviewPage(o);
-      } catch(e){ failed++; }
+        await processPreviewPage(o);
+      } catch(e){ if (e && e.__cancelled){ batchState.cancel = true; break; } failed++; }
       n++; renderThumbs();
     }
     if (cur()){ renderStage(); showStats(cur()); updateUndoBtns(); }
@@ -11497,7 +13063,7 @@ function applyDetect(p, preRes){
     /* round 9: the one-tap preset lands exactly on the tuned print value
        for the detected pen (blue 40 / highlighter 35 / pencil 45 …) */
     print: res.fallback ? 45 : (typeof PEN_TUNED !== 'undefined' && PEN_TUNED[res.mode]) ? PEN_TUNED[res.mode].print : Math.max(p.settings.print, 40),
-    deshadow: true
+    deshadow: true, cleanProfile: 'safe'
   });
   p.resultKey = '';
   return res;
@@ -11532,8 +13098,8 @@ $('#btnAutoAll').addEventListener('click', async () => {
       try {
         if (!pg.work) buildWork(pg);
         applyDetect(pg, await detectInkAsync(pg));
-        processPreviewPage(pg);
-      } catch(e){ failed++; }
+        await processPreviewPage(pg);
+      } catch(e){ if (e && e.__cancelled){ batchState.cancel = true; break; } failed++; }
       n++; renderThumbs();
     }
     if (cur()) runClusterAnalysis(cur());
@@ -12300,7 +13866,7 @@ $$('#schoolRow button').forEach(b => b.addEventListener('click', () => {
   const p = cur(); if (!p){ setStatus(T('errNoPage'), 'err'); return; }
   const pr = SCHOOL_PRESETS[b.dataset.school]; if (!pr) return;
   pushSettingsHistory(p);
-  p.settings = Object.assign({}, p.settings, JSON.parse(JSON.stringify(pr)), { mode: pr.pens[0], deshadow: true, preserveLines: true });
+  p.settings = Object.assign({}, p.settings, JSON.parse(JSON.stringify(pr)), { mode: pr.pens[0], deshadow: true, preserveLines: true, cleanProfile: 'safe' });
   p.resultKey = '';
   savePrefs(); syncControls(); scheduleProcess(true);
   setStatus(T('schoolApplied') + '：' + b.textContent, 'ok');
